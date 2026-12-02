@@ -1,19 +1,16 @@
 # 05. Restricciones - UniMarket
 
-Condicionan el diseño y la implementación; cada una tiene un impacto directo en la arquitectura.
 
-| ID | Categoría | Restricción | Impacto en la arquitectura |
-| :--- | :--- | :--- | :--- |
-| **RC01** | Financiera | El costo operativo mensual de infraestructura no debe superar S/ 100 como objetivo. | Obliga a usar capas gratuitas y a elegir un solo proveedor por capa de despliegue, con alertas de consumo. |
-| **RC02** | Seguridad / dominio | Acceso exclusivo a miembros de la universidad mediante correo institucional verificado con Supabase Auth. | Validación obligatoria del dominio institucional y emisión de JWT. SSO/OAuth solo con proveedor, autorización y documentación técnica de la universidad. |
-| **RC03** | Negocio / legal | Transacciones directas Peer-to-Peer (Yape, Plin o transferencia). | La plataforma no procesa, captura ni retiene fondos; opera con comprobantes y confirmación manual del proveedor. |
-| **RC04** | Tecnológica | Web en Next.js (PWA, responsive); app móvil en React Native como cliente previsto de la misma API. | Un único ecosistema JavaScript/TypeScript; la app móvil puede diferirse si el plazo es corto. |
-| **RC05** | Arquitectura | Backend como monolito modular en Node.js con Express y TypeScript (Fastify descartado para mantener un solo framework). | Prohíbe dividir en microservicios al inicio; separación por carpetas de dominio (DDD). |
-| **RC06** | Tecnológica | Persistencia en PostgreSQL administrado (Supabase). | Consistencia transaccional ACID para usuarios, catálogo, órdenes, reservas y auditoría. |
-| **RC07** | Tecnológica / Infraestructura | Imágenes y comprobantes en Supabase Storage (base); Cloudinary solo como alternativa justificada para optimizar imágenes públicas. | Desacopla los archivos del servidor y mantiene privados los vouchers. |
-| **RC08** | Tecnológica | Dominio `.PE` con DNS, HTTPS/SSL, CDN, caché y protección perimetral en Cloudflare. | Delega a Cloudflare la resolución DNS, el enrutamiento y la caché de contenido público. Funciones de pago (Argo, Load Balancing) quedan fuera del presupuesto base. |
-| **RC09** | Tecnológica | IA opcional, con servicios gratuitos o modelos de código abierto, sujeta a límites vigentes. | El sistema funciona sin IA; el proveedor se integra tras una interfaz intercambiable y con límites de consumo. |
-| **RC10** | Integración | Comunicación cliente-servidor mediante API REST en JSON, versionada bajo `/api/v1`. | Contrato estándar de endpoints con autenticación Bearer en todas las peticiones privadas. |
-| **RC11** | Operativa | Código, documentación y esquemas C4 versionados con Git en un repositorio compartido. | Trazabilidad del código, integración continua y mantenimiento colaborativo. |
-| **RC12** | Legal | Cumplimiento de la Ley N.º 29733 de protección de datos personales. | Datos mínimos, consentimiento y política de privacidad, acceso restringido a vouchers y eliminación o anonimización a solicitud. |
-| **RC13** | Despliegue | Una combinación concreta: Vercel (frontend), Render (backend; Railway como alternativa) y Supabase (base de datos y archivos). | Evita leer los proveedores alternativos como si se contrataran todos a la vez; se revalida contra límites vigentes antes de publicar. |
+
+| ID | Restricción | Descripción |
+|---|---|---|
+| RC-01 | Aplicación web | El sistema debe desarrollarse como una aplicación accesible mediante un navegador web, adaptable a computadora y móvil, sin aplicación nativa. |
+| RC-02 | Arquitectura monolítica modular | El backend debe organizarse como un único sistema dividido en módulos, sin separarlo en servicios independientes. |
+| RC-03 | Servicios de datos gestionados | La identidad, la base de datos y el almacenamiento de archivos deben apoyarse en servicios gestionados, sin administrar servidores propios. |
+| RC-04 | API REST | La comunicación entre el frontend y el backend debe realizarse mediante una API REST en formato JSON, con autenticación y autorización para las operaciones privadas. |
+| RC-05 | Pagos P2P externos | Los pagos deben realizarse directamente entre estudiantes, fuera de la plataforma; el sistema no se integra con APIs bancarias, no custodia dinero ni ejecuta devoluciones. |
+| RC-06 | Reuniones externas | Las reuniones virtuales deben crearse fuera de UniMarket; el sistema solo registra el enlace. |
+| RC-07 | Presupuesto limitado | El costo de operación no debe superar S/ 100 mensuales. |
+| RC-08 | Control de versiones | El código debe gestionarse con Git en un repositorio compartido por el equipo. |
+| RC-09 | Plazo del curso | El sistema debe entregarse dentro del plazo del curso, con un alcance que un equipo de dos estudiantes pueda completar. |
+| RC-10 | Protección de datos | El tratamiento de datos personales y comprobantes debe respetar la normativa peruana de protección de datos personales. |
