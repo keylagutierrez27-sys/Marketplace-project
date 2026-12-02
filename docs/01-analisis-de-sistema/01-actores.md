@@ -25,8 +25,6 @@ En este documento se definen los actores que interactúan con el sistema **UniMa
 | **Supabase PostgreSQL** | Persistencia y transacciones coordinadas de acuerdos, pagos y reservas. |
 | **Supabase Storage** |  Fotografías del catálogo con acceso controlado y comprobantes o evidencias privados. |
 | **Servicio de correo** |  Verificación, recuperación y avisos con acceso al detalle autenticado |
-| **Cloudflare y alojamiento** | DNS y entrega HTTPS; Vercel para frontend y Render para backend, sujetos a configuración 
-y presupuesto. | 
-| **Meet u otra plataforma** |  El tutor crea o programa la reunión fuera de UniMarket y registra su enlace. Sin integración 
-para crear reuniones. |
+| **Cloudflare y alojamiento** | DNS y entrega HTTPS; Vercel para frontend y Render para backend, sujetos a configuración y presupuesto. | 
+| **Meet u otra plataforma** |  El tutor crea o programa la reunión fuera de UniMarket y registra su enlace. Sin integración para crear reuniones. |
 | **Yape, Plin o banco** |  Uso directo por participantes. No existe comunicación por API desde UniMarket. |
