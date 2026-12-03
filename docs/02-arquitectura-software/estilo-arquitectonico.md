@@ -1,38 +1,17 @@
 # Estilo arquitectónico
 
-**Monolito modular** con **Clean Architecture** y **Arquitectura Hexagonal** dentro de cada módulo (ADR-001, ADR-002, ADR-004). Clean Architecture fija la dirección de las dependencias; la Hexagonal aporta puertos y adaptadores para aislar el dominio de bases de datos, frameworks y APIs externas.
+**Monolito modular** con **Clean Architecture**
 
-## Capas por módulo
+| Elemento | Descripción aplicada a UniMarket |
+|---|---|
+| Estilo arquitectónico | Monolito modular organizado en capas (ADR-01). |
+| Descripción | Un único backend (un proceso y un despliegue) dividido en ocho módulos de negocio. Cada módulo se organiza internamente en cuatro capas: presentación, aplicación, dominio e infraestructura. |
+| Módulos | Usuarios y acceso, Publicaciones y catálogo, Servicios y tutorías, Acuerdos y operaciones, Pagos P2P, Reputación e incidencias, Notificaciones y Administración. |
+| ¿Por qué este estilo? | El equipo es de dos estudiantes y el plazo es el del curso (DA-12). Un solo despliegue reduce la complejidad y el costo (DA-11), y los módulos permiten cambiar funcionalidades sin afectar innecesariamente a las demás (DA-06). |
+| Cómo se comunican las partes | El frontend llama a la API mediante REST/JSON (DA-10). Entre módulos, las llamadas son en memoria y solo mediante la interfaz pública de cada uno; las notificaciones se activan por eventos. |
+| Datos | Una única base de datos PostgreSQL con un esquema por módulo. Cada módulo es dueño de sus tablas y no accede a las de otro. |
+| Alternativa descartada | **Microservicios:** exigen varios despliegues, comunicación por red y más infraestructura, algo que el equipo, el presupuesto (S/ 100 mensuales) y el plazo no permiten. |
+| Beneficios | • Un solo despliegue, simple de operar y de probar.<br>• Límites claros entre módulos que permiten separarlos en servicios más adelante si fuera necesario.<br>• Transacciones en una sola base de datos, útiles para la validación de reservas y para los estados del acuerdo. |
+| Limitaciones | • Todo el sistema escala junto: no se puede escalar un módulo por separado.<br>• Exige disciplina para respetar los límites entre módulos (reglas 2 y 3 del diagrama).<br>• Una falla grave en el proceso afecta a todos los módulos. |
 
-| Capa | Contiene | No debe hacer |
-|---|---|---|
-| Dominio | Entidades, objetos de valor, invariantes y reglas esenciales | Importar Express, Supabase, SDK de IA ni detalles HTTP |
-| Aplicación | Casos de uso, coordinación, DTO y transacciones a través de puertos | Contener reglas de transporte HTTP ni consultas SQL |
-| Infraestructura | Repositorios, almacenamiento, correo y clientes de APIs | Decidir políticas de negocio |
-| Presentación | Rutas, controladores, validación de entrada y respuestas HTTP | Acceder directo a la BD o duplicar reglas de negocio |
-
-**Regla de dependencias:** presentación e infraestructura dependen de aplicación y de los contratos hacia el núcleo; el dominio no depende de frameworks ni de servicios externos. Las implementaciones se conectan en el *composition root*.
-
-![Capas de Clean Architecture](../../img/Clean-arquitecture.png)
-
-## Estructura de carpetas
-
-```
-src/modules/orders/
-  domain/          entities/ value-objects/ services/ ports/
-  application/     use-cases/ dto/ ports/
-  infrastructure/  persistence/ integrations/
-  presentation/http/  controllers/ routes/ validators/
-```
-
-## Patrones y adaptadores
-
-Strategy (medios P2P), Adapter (IA, almacenamiento, correo), Facade (búsqueda asistida) y Observer (notificaciones por evento). Detalle en `03-diseño-de-software`.
-
-## Seguridad transversal
-
-- Validar autenticación y permisos en el backend; ocultar un botón en el frontend no es autorización.
-- Validar entradas, tamaño y tipo MIME de archivos; controlar el acceso a comprobantes y limitar el abuso.
-- Secretos en variables de entorno del hosting, nunca en el repositorio ni en el frontend.
-- Auditoría sin contraseñas, tokens completos ni datos bancarios sensibles.
-- La caché de Cloudflare se limita a contenido público; las rutas privadas de la API se excluyen.
+![Estilo arquitectonico de UniMarket](../../img/estilo_monolitico_capas.png)
