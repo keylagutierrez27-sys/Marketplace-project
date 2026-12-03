@@ -1,17 +1,18 @@
 # Enfoque arquitectónico: DDD dentro del monolito
 
-Domain-Driven Design organiza el dominio; no es una tecnología independiente. Se aplica de forma ligera dentro del monolito modular (ADR-001, ADR-002).
-
-- **Lenguaje ubicuo:** usar de forma consistente *Publicación, Orden, Comprobante, Reserva, Proveedor* y *Estado de la orden*. En código los nombres van en inglés (`Listing`, `Order`, `PaymentEvidence`, `Reservation`).
-- **Límites de contexto:** Catalog administra publicaciones, Orders el ciclo de compra y Booking las citas y la disponibilidad. Una orden no modifica directamente las tablas internas de Booking.
-- **Dependencias entre módulos:** solo mediante servicios de aplicación o interfaces públicas, sin importar repositorios ni entidades internas de otro módulo.
-- **Persistencia:** PostgreSQL es compartido, pero cada módulo accede a sus datos con sus propios repositorios. La separación es lógica, no bases de datos independientes.
-- **Eventos internos:** `OrderStatusChanged` notifica a Notifications después de confirmar la transacción. Si se necesita mayor fiabilidad, puede añadirse Transactional Outbox (diferido).
-
-## Por qué este enfoque (drivers)
-
-| Driver | Cómo lo atiende el enfoque |
+Se utiliza el enfoque **Clean Architecture** para separar las reglas del negocio de los detalles tecnológicos en el backend de UniMarket.
+ 
+| Elemento | Descripción aplicada a UniMarket |
 |---|---|
-| DA05 Modificabilidad | Límites de contexto claros: cambiar un módulo no afecta a otros |
-| DA01 Costo | Un solo despliegue; sin la complejidad operativa de microservicios |
-| DA07 Reservas sin cruces | Las reglas de agenda viven en el dominio de Booking y se refuerzan con restricción de exclusión en PostgreSQL (ADR-006) |
+| Patrón / enfoque arquitectónico | Clean Architecture (Arquitectura Limpia), aplicada dentro de cada módulo del monolito modular (ADR-02). |
+| Objetivo | Separar responsabilidades y controlar las dependencias para que siempre apunten hacia el dominio. |
+| ¿Qué problema resuelve? | Evita el acoplamiento entre la API REST, las reglas del negocio (estados del acuerdo, del pago y de la reserva) y las tecnologías externas, como la base de datos, el almacenamiento de archivos, la autenticación y el servicio de correo. |
+| Capas definidas | Presentación, Aplicación, Dominio e Infraestructura. |
+| Contenido de cada capa | **Presentación:** rutas, controladores y middlewares. **Aplicación:** casos de uso. **Dominio:** entidades, reglas de negocio y contratos (puertos). **Infraestructura:** adaptadores a PostgreSQL, almacenamiento, autenticación y correo. |
+| Reglas de dependencia | 1. El dominio no importa nada de las capas externas. 2. Los casos de uso solo conocen entidades y contratos. 3. Los adaptadores implementan los contratos del dominio y son intercambiables. 4. Cambiar de tecnología es cambiar la raíz de composición, no el dominio. |
+| Drivers que atiende | DA-06 (modificar funcionalidades sin afectar otros módulos), DA-02 (integridad: las reglas de estado viven en el dominio) y DA-12 (equipo de dos estudiantes y plazo del curso). |
+| Beneficios | • Facilita el mantenimiento y las pruebas unitarias: las reglas de estado se prueban sin base de datos ni red.<br>• Permite cambiar implementaciones técnicas (por ejemplo, el servicio de correo) sin modificar las reglas del negocio.<br>• Mejora la organización del código y respalda la regla de que cada módulo se comunica con otro solo por su interfaz pública. |
+ 
+![Clean Architecture de UniMarket](../../img/clean_architecture_unimarket.png)
+ 
+> El diagrama muestra como ejemplo los módulos Acuerdos y Pagos P2P. Los demás módulos siguen la misma estructura.
