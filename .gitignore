@@ -1,0 +1,34 @@
+# Integration safety: local credentials, dependencies and generated artifacts.
+.env
+.env.*
+!.env.example
+\!.env.example
+.dev.vars
+.dev.vars.*
+.npmrc
+.netrc
+.pgpass
+pgpass.conf
+*.key
+*.pfx
+*.p12
+.tools/
+node_modules/
+dist/
+dist-worker/
+coverage/
+test-results/
+playwright-report/
+.wrangler/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+*.log
+*.tmp
+supabase/.temp/
+supabase/.branches/
+# Runtime state is not source evidence.
+checkpoint.json
+origin.json
+phase-controller.lock
+unimarket-t034-*.lock

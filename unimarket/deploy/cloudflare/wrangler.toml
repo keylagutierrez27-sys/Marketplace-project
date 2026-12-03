@@ -1,0 +1,13 @@
+# Preparation only. No account/project references, keys or cloud connections.
+name = "unimarket-api-development"
+main = "../../apps/api/dist-worker/index.mjs"
+compatibility_date = "2026-11-25"
+compatibility_flags = ["nodejs_compat"]
+no_bundle = true
+workers_dev = true
+preview_urls = false
+keep_vars = true
+
+# Configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and UNIMARKET_WEB_ORIGIN
+# in the chosen Worker's settings after authorization. No D1/KV/SQL bindings.
+# This file has no secret defaults. A missing binding returns 503/no-store.

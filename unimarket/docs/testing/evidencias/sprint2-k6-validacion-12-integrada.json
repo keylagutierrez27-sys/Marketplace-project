@@ -1,0 +1,284 @@
+{
+  "scope": "wrangler-dev-local",
+  "deployed": false,
+  "providerContacted": false,
+  "rlsVerified": false,
+  "status": "passed-local-native-k6",
+  "wranglerVersion": "4.170.0",
+  "checks": 0,
+  "loopbackOnly": true,
+  "configurationSource": "synthetic-process-isolated",
+  "startupAcceptance": {
+    "startupPath": "direct",
+    "generation": 0,
+    "initialReplacements": 0
+  },
+  "measurementExecuted": true,
+  "k6ExitCode": 0,
+  "metrics": {
+    "http_req_duration{scope:local-worker}": {
+      "max": 264.7716,
+      "p(95)": 236.50433999999996,
+      "p(99)": 259.1181479999999,
+      "min": 10.5709,
+      "med": 23.57665
+    },
+    "http_reqs{scope:local-worker}": {
+      "rate": 1.7750051933693618,
+      "count": 18
+    },
+    "http_req_failed{scope:local-worker}": {
+      "rate": 0
+    },
+    "checks{scope:local-worker}": {
+      "rate": 1
+    },
+    "http_reqs": {
+      "count": 19,
+      "rate": 1.873616593000993
+    },
+    "vus": {
+      "min": 1,
+      "max": 1,
+      "value": 1
+    },
+    "vus_max": {
+      "min": 1,
+      "max": 1,
+      "value": 1
+    }
+  },
+  "setupDiagnostic": {
+    "stage": "setup",
+    "category": "marker_validated",
+    "httpStatus": 200,
+    "transportCode": 0
+  },
+  "iterationDiagnostic": {
+    "stage": "iteration",
+    "category": "read_validated",
+    "httpStatus": 200,
+    "transportCode": 0
+  },
+  "k6ReportedRunDurationMs": 10140.8154,
+  "timedWindowStarted": true,
+  "provider": "in-memory-double",
+  "syntheticProducts": 1,
+  "durationSeconds": 10,
+  "maxTotalRequests": 20,
+  "technicalChecksSkipped": "already-validated",
+  "readiness": "proxy-play-acknowledged-no-http-preflight",
+  "supervision": {
+    "playConfirmed": true,
+    "k6Started": true,
+    "category": null,
+    "generation": 0,
+    "workerOrdinal": 2,
+    "replacements": 0,
+    "maxInitialUpdates": 8,
+    "events": [
+      {
+        "stage": "preparation",
+        "event": "observer_ready",
+        "role": "supervisor",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": null
+      },
+      {
+        "stage": "preparation",
+        "event": "bundle_event_received",
+        "role": "worker",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0,
+        "bundleEventOrdinal": 1,
+        "bundleOrdinal": 1,
+        "configurationOrdinal": 1,
+        "bundlePhase": "received",
+        "bundleProducer": "bundle_callback",
+        "deliveryRelation": "first_delivery",
+        "entrySourceRelation": "first",
+        "moduleSourceRelation": "first",
+        "publicConfigRelation": "first",
+        "bundleClassification": "first_observation",
+        "configurationFullyCompared": false
+      },
+      {
+        "stage": "preparation",
+        "event": "bundle_event_classified",
+        "role": "worker",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0,
+        "bundleEventOrdinal": 1,
+        "bundleOrdinal": 1,
+        "configurationOrdinal": 1,
+        "bundlePhase": "construct",
+        "bundleProducer": "bundle_callback",
+        "deliveryRelation": "first_delivery",
+        "entrySourceRelation": "first",
+        "moduleSourceRelation": "first",
+        "publicConfigRelation": "first",
+        "bundleClassification": "first_observation",
+        "configurationFullyCompared": false
+      },
+      {
+        "stage": "preparation",
+        "event": "runtime_spawned",
+        "role": "proxy",
+        "ordinal": 1,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0
+      },
+      {
+        "stage": "preparation",
+        "event": "runtime_spawned",
+        "role": "worker",
+        "ordinal": 2,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0,
+        "bundleEventOrdinal": 1
+      },
+      {
+        "stage": "preparation",
+        "event": "proxy_paused",
+        "role": "proxy",
+        "ordinal": 1,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0
+      },
+      {
+        "stage": "preparation",
+        "event": "proxy_paused",
+        "role": "proxy",
+        "ordinal": 1,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0
+      },
+      {
+        "stage": "preparation",
+        "event": "runtime_ready",
+        "role": "worker",
+        "ordinal": 2,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0,
+        "bundleEventOrdinal": 1
+      },
+      {
+        "stage": "preparation",
+        "event": "wrangler_ready_log",
+        "role": "supervisor",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": null
+      },
+      {
+        "stage": "preparation",
+        "event": "play_requested",
+        "role": "proxy",
+        "ordinal": 1,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0
+      },
+      {
+        "stage": "preparation",
+        "event": "play_acknowledged",
+        "role": "proxy",
+        "ordinal": 1,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": 0
+      },
+      {
+        "stage": "load",
+        "event": "k6_started",
+        "role": "supervisor",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": null
+      },
+      {
+        "stage": "load",
+        "event": "k6_returned",
+        "role": "supervisor",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": null
+      },
+      {
+        "stage": "cleanup",
+        "event": "cleanup_started",
+        "role": "supervisor",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": null,
+        "terminationOrigin": null,
+        "generation": null
+      },
+      {
+        "stage": "cleanup",
+        "event": "termination_requested",
+        "role": "wrangler",
+        "ordinal": null,
+        "exitCode": null,
+        "signal": null,
+        "errorCategory": "forced_tree_cleanup_requested",
+        "terminationOrigin": "harness_cleanup",
+        "generation": null
+      },
+      {
+        "stage": "cleanup",
+        "event": "wrangler_exited",
+        "role": "wrangler",
+        "ordinal": null,
+        "exitCode": 1,
+        "signal": null,
+        "errorCategory": "process_exit_nonzero",
+        "terminationOrigin": "unobserved",
+        "generation": null
+      }
+    ]
+  },
+  "temporaryResourcesRemoved": true,
+  "commandExitCode": 0
+}

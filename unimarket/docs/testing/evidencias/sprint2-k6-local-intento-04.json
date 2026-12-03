@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-02",
+  "attempt": 4,
+  "preparationsThisIntervention": 1,
+  "profileExecutionsThisIntervention": 0,
+  "completed": false,
+  "scope": "loopback-worker-synthetic-only",
+  "configuredVUs": 1,
+  "configuredDurationSeconds": 10,
+  "maxTotalGET": 20,
+  "httpTimeoutSeconds": 2,
+  "loopbackOnly": null,
+  "provider": "in-memory-double",
+  "providerContacted": false,
+  "k6ExitCode": null,
+  "commandExitCode": 1,
+  "category": "local_worker_exited",
+  "setupDiagnostic": null,
+  "iterationDiagnostic": null,
+  "supervision": {
+    "playConfirmed": false,
+    "k6Started": false,
+    "category": "local_worker_exited",
+    "events": [
+      {
+        "event": "observer_ready",
+        "elapsedMs": 131
+      },
+      {
+        "event": "worker_spawned",
+        "elapsedMs": 3331
+      },
+      {
+        "event": "worker_spawned",
+        "elapsedMs": 3448
+      },
+      {
+        "event": "local_worker_exited",
+        "elapsedMs": 4598
+      }
+    ]
+  },
+  "temporaryResourcesRemoved": true,
+  "historicalAttemptsTasksAndProfileUnchanged": true
+}

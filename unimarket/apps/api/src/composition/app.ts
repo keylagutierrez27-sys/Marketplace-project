@@ -1,0 +1,78 @@
+import express from 'express';
+import type { Router } from 'express';
+import { createAccess } from '../modules/users/public.js';
+import type { AccessPorts } from '../modules/users/application/access-ports.js';
+import { createSupabaseAccess } from '../modules/users/infrastructure/supabase-access.js';
+import { createSessionRouter, createBusinessGuard } from '../modules/users/presentation/session-routes.js';
+import { createProductCases } from '../modules/catalog/public.js';
+import { createPublicProductCases } from '../modules/catalog/application/public-products.js';
+import type { PublicProductRepository } from '../modules/catalog/application/public-products.js';
+import { createSupabasePublicProducts, createPublicCatalogClient } from '../modules/catalog/infrastructure/supabase-public-products.js';
+import type { ProductRepository } from '../modules/catalog/application/products.js';
+import type { CatalogCache } from '../modules/catalog/application/catalog-cache.js';
+import { createSupabaseProducts } from '../modules/catalog/infrastructure/supabase-products.js';
+import { createCatalogCache } from '../modules/catalog/infrastructure/catalog-cache.js';
+import { createProductRouter } from '../modules/catalog/presentation/product-routes.js';
+import { createSendRequest, createDecideRequest, createReadRequests } from '../modules/agreements/public.js';
+import type { RequestRepository } from '../modules/agreements/application/request-ports.js';
+import { createSupabaseRequests } from '../modules/agreements/infrastructure/supabase-requests.js';
+import { createRequestRouter } from '../modules/agreements/presentation/request-routes.js';
+import { createRequestSupabaseClient } from '../shared/infrastructure/supabase-client.js';
+import type { SupabaseRequestConfiguration } from '../shared/infrastructure/supabase-client.js';
+import { noStore, notFound, httpErrors } from '../shared/presentation/http-errors.js';
+
+export interface ApiDependencies {
+  access: AccessPorts;
+  products: ProductRepository;
+  publicProducts: PublicProductRepository;
+  requests: RequestRepository;
+}
+
+// Lazy per-request clients preserve the actor JWT and never read environment files.
+export function createApiDependencies(configuration: SupabaseRequestConfiguration, transport: { fetch?: typeof globalThis.fetch } = {}): ApiDependencies {
+  const clientForJwt = (jwt: string) => createRequestSupabaseClient(configuration, jwt, transport);
+  return {
+    // M01 intentionally exposes a small SDK facade; avoid expanding Supabase's
+    // recursive query generics through that structural interface.
+    access: createSupabaseAccess(clientForJwt as unknown as Parameters<typeof createSupabaseAccess>[0]),
+    products: createSupabaseProducts(clientForJwt),
+    publicProducts: createSupabasePublicProducts(() => createPublicCatalogClient(configuration, undefined, transport.fetch)),
+    requests: createSupabaseRequests(clientForJwt),
+  };
+}
+
+export function createApp(dependencies?: ApiDependencies, docs?: Router, options: { catalogCache?: CatalogCache | null } = {}) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.use(noStore);
+  app.use(express.json({ limit: '64kb' }));
+  if (docs) app.use(docs);
+
+  // Technical liveness only: does not claim database connectivity or readiness.
+  app.get('/api/v1/health', (_request, response) => {
+    response.set('Cache-Control', 'no-store').json({ status: 'ok' });
+  });
+
+  // No-argument form deliberately retains the isolated technical health smoke.
+  // The local server always supplies the real infrastructure dependencies.
+  if (dependencies) {
+    const access = createAccess(dependencies.access);
+    const guard = createBusinessGuard(access);
+    // Local mode keeps its cache. Worker composition can explicitly bypass it
+    // until coordination across isolates is implemented and verified.
+    const cache = options.catalogCache === null ? undefined
+      : options.catalogCache ?? createCatalogCache({ namespace: 'catalog:local:v1' });
+    const products = createProductCases(access, dependencies.products, cache);
+    app.use('/api/v1', createSessionRouter(access));
+    app.use('/api/v1', createProductRouter({ cases: products, publicCases: createPublicProductCases(dependencies.publicProducts), guard }));
+    app.use('/api/v1', createRequestRouter({
+      send: createSendRequest(access, products, dependencies.requests),
+      decide: createDecideRequest(access, dependencies.requests),
+      reads: createReadRequests(access, dependencies.requests), guard,
+    }));
+  }
+  app.use(notFound);
+  app.use(httpErrors);
+
+  return app;
+}

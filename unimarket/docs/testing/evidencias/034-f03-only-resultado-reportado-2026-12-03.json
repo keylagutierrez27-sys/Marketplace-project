@@ -1,0 +1,22 @@
+{
+  "category": "F03_catalog_only_completed",
+  "stage": "completed",
+  "scope": "catalog_only",
+  "F03Historical": "failed",
+  "catalogChecks": "passed",
+  "httpAttempted": 5,
+  "httpChecksPassed": 5,
+  "denialsPassed": 3,
+  "dataUnchanged": true,
+  "artifactsUnchanged": true,
+  "checks": [
+    {"method": "GET", "status": 200, "sqlstate": null, "category": "public_read_allowed"},
+    {"method": "HEAD", "status": 200, "sqlstate": null, "category": "public_read_allowed"},
+    {"method": "POST", "status": 401, "sqlstate": "42501", "category": "anonymous_write_denied"},
+    {"method": "PATCH", "status": 401, "sqlstate": "42501", "category": "anonymous_write_denied"},
+    {"method": "DELETE", "status": 401, "sqlstate": "42501", "category": "anonymous_write_denied"}
+  ],
+  "applicationEnabled": false,
+  "T034Complete": false,
+  "remoteAttempted": true
+}

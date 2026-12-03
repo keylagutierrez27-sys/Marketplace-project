@@ -1,0 +1,239 @@
+--- a/scripts/worker-lifecycle.mjs
++++ b/scripts/worker-lifecycle.mjs
+@@ -2,7 +2,7 @@
+ import {runtimeEvent,exitDetails,processErrorDetails} from './runtime-diagnostic.mjs';
+ export class WorkerLifecycle{
+   constructor(token){this.token=token;this.runtimes=new Map();this.listeners=new Set();this.waiters=new Set();this.observer=false;this.readyLog=false;this.play=false;this.failure=null;this.started=false;this.closed=false;this.events=[];
+-    this.generation=0;this.workerOrdinal=null;this.workerReady=false;this.pendingUpdate=null;this.updateCount=0;this.proxyPaused=false;this.preparationDeadline=null;}
++    this.generation=0;this.workerOrdinal=null;this.workerReady=false;this.pendingUpdate=null;this.updateCount=0;this.proxyPaused=false;this.playRequested=false;this.acknowledgedOnce=false;this.preparationDeadline=null;}
+   note(event,details){const entry=runtimeEvent(this.closed?'cleanup':this.started?'load':'preparation',event,details);if(entry&&this.events.length<64)this.events.push(entry);}
+   fail(category){if(this.closed||this.failure)return;this.failure=category;this.note('supervision_failed',{errorCategory:category});this.update();for(const callback of this.listeners)callback(category);}
+   onFailure(callback){this.listeners.add(callback);return ()=>this.listeners.delete(callback);}
+@@ -27,8 +27,9 @@
+     if(event==='update_started'){
+       this.note(event,value);
+       if(this.started){this.fail('local_update_during_load');return;}
++      if(this.acknowledgedOnce){this.fail('local_update_after_ack');return;}
+       if(this.updateCount>=1||this.pendingUpdate){this.fail('local_startup_update_limit');return;}
+-      if(role!=='worker'||id!==this.workerOrdinal||!known?.live||generation!==this.generation+1||!this.proxyPaused){this.fail('local_update_invalid');return;}
++      if(role!=='worker'||id!==this.workerOrdinal||!known?.live||generation!==this.generation+1||(!this.proxyPaused&&!this.playRequested)){this.fail('local_update_invalid');return;}
+       this.updateCount++;this.generation=generation;this.workerReady=false;this.play=false;
+       this.pendingUpdate={oldOrdinal:id,generation,requested:false,accepted:false,exited:false,replacement:null,completed:false};this.update();return;
+     }
+@@ -53,7 +54,11 @@
+       if(role!=='worker'||generation!==this.generation||id!==this.workerOrdinal||known?.generation!==generation||!known.live){this.fail('local_generation_mismatch');return;}
+       this.workerReady=true;this.update();return;
+     }
+-    if(event==='stale_play_ignored'){this.note(event,value);this.fail('local_generation_mismatch');return;}
++    if(event==='stale_play_ignored'){
++      this.note(event,value);
++      if(!this.acknowledgedOnce&&!this.started&&this.pendingUpdate&&generation===this.generation-1)return;
++      this.fail('local_generation_mismatch');return;
++    }
+     if(observational.includes(event)&&!['runtime_exited','runtime_error'].includes(event)){this.note(event,value);return;}
+     if(event==='runtime_spawned'){
+       if(this.runtimes.has(id)){this.fail('local_runtime_restarted');return;}
+@@ -76,7 +81,11 @@
+       this.fail('local_'+role+(event==='runtime_exited'?'_exited':'_error'));return;
+     }else if(event==='proxy_paused'||event==='play_requested'){
+       if(role!=='proxy'){this.fail('local_runtime_unidentified');return;}
++      // A queued initial play can reach the proxy after the one replacement.
++      // It never confirms readiness and must retain its original generation.
++      if(event==='play_requested'&&!this.acknowledgedOnce&&!this.started&&this.pendingUpdate&&generation===this.generation-1){this.note(event,value);return;}
+       this.play=false;this.note(event,value);this.proxyPaused=event==='proxy_paused';
++      this.playRequested=event==='play_requested';
+       if(this.started){this.fail('local_proxy_readiness_lost');return;}
+       if(event==='play_requested'&&generation!==this.generation){this.fail('local_generation_mismatch');return;}
+     }else if(event==='proxy_control_failed'){this.note(event,value);this.fail('local_proxy_control_failed');return;
+@@ -86,7 +95,7 @@
+       if(generation!==this.generation){this.fail('local_generation_mismatch');return;}
+       if(!this.workerReady||!this.runtimes.get(this.workerOrdinal)?.live||this.pendingUpdate&&!this.pendingUpdate.completed){this.fail('local_play_before_worker_ready');return;}
+       this.pendingUpdate=null;this.proxyPaused=false;
+-      this.play=true;this.note(event,value);
++      this.play=true;this.acknowledgedOnce=true;this.note(event,value);
+     }else return;
+     this.update();
+   }
+--- a/scripts/wrangler-runtime-observer.mjs
++++ b/scripts/wrangler-runtime-observer.mjs
+@@ -4,7 +4,7 @@
+ import {generationKey} from './wrangler-control-generation.mjs';
+ import {createBundleObserver} from './wrangler-bundle-observer.mjs';
+ export function installRuntimeObserver({Module,childProcess,send}){
+-  const storage=new AsyncLocalStorage();let serial=0,cached,application=null,applicationGeneration=0,applicationReady=null,pendingBundleSelection=null;
++  const storage=new AsyncLocalStorage();let serial=0,cached,application=null,applicationGeneration=0,applicationReady=null,pendingBundleSelection=null,applicationAcknowledged=false;
+   const originalLoad=Module._load,originalSpawn=childProcess.spawn;
+   const emit=(event,record,details={})=>send({event,id:record?.id??0,role:record?.role??'unknown',
+     exitCode:details.exitCode??null,signal:details.signal??null,errorCategory:details.errorCategory??null,
+@@ -89,9 +89,10 @@
+           catch(error){if(action)emit('proxy_control_failed',liveProcess());throw error;}
+           if(action==='play'){
+             const process=liveProcess();
+-            if(Number.isInteger(generation)&&generation<applicationGeneration)emit('stale_play_ignored',process,{generation});
+-            else if(response?.status===204&&epoch===record.controlEpoch&&process.id>0&&generation===applicationGeneration&&applicationReady?.generation===generation)
+-              emit('play_acknowledged',process,{generation});
++            if(response?.status===204&&Number.isInteger(generation)&&generation<applicationGeneration)emit('stale_play_ignored',process,{generation});
++            else if(response?.status===204&&epoch===record.controlEpoch&&process.id>0&&generation===applicationGeneration&&applicationReady?.generation===generation&&[...application.processes].some(p=>p.live&&p.id===applicationReady.ordinal)){
++              applicationAcknowledged=true;emit('play_acknowledged',process,{generation});
++            }
+             else emit('proxy_control_failed',process,{generation:Number.isInteger(generation)?generation:-1});
+           }
+           return response;
+@@ -105,7 +106,7 @@
+               bundleEventOrdinal=consumeBundle('set_options');
+               generation=++applicationGeneration;const previous=liveProcess();previousProcess=previous;
+               emit('update_started',previous,{generation,terminationOrigin:origin,bundleEventOrdinal});
+-              if(generation>1||!previous.id)throw new Error('LOCAL_STARTUP_UPDATE_BLOCKED');
++              if(applicationAcknowledged||generation>1||!previous.id)throw new Error('LOCAL_STARTUP_UPDATE_BLOCKED');
+               record.configurationGeneration=generation;record.bundleEventOrdinal=bundleEventOrdinal;applicationReady=null;
+             }
+             const notify=event=>{for(const process of record.processes)if(process.live)emit(event,process,{terminationOrigin:origin,errorCategory:event,generation,bundleEventOrdinal});};
+--- a/scripts/runtime-diagnostic.mjs
++++ b/scripts/runtime-diagnostic.mjs
+@@ -23,7 +23,7 @@
+   'local_proxy_exited','local_proxy_error','local_worker_exited','local_worker_error','local_proxy_readiness_lost','local_proxy_control_failed','local_proxy_not_alive',
+   'local_proxy_play_missing','local_preparation_timeout','termination_requested','kill_request_accepted','kill_request_rejected',
+   'forced_tree_cleanup_requested','lifecycle_operation_started','lifecycle_operation_finished','lifecycle_operation_failed',
+-  'kill_permission_denied','kill_target_missing','kill_error_unclassified','local_startup_update_limit','local_update_during_load','local_update_invalid',
++  'kill_permission_denied','kill_target_missing','kill_error_unclassified','local_startup_update_limit','local_update_during_load','local_update_after_ack','local_update_invalid',
+   'local_startup_update_failed','local_startup_replacement_timeout','local_generation_mismatch','local_play_before_worker_ready','local_unexpected_termination_request']);
+ export function runtimeEvent(stage,event,details={}){
+   if(!events.has(event))return null;
+--- a/tests/worker-lifecycle.test.mjs
++++ b/tests/worker-lifecycle.test.mjs
+@@ -245,11 +245,11 @@
+   const s=await integrated();try{
+     await s.update();await s.play();const children=s.h.children.length;
+     assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
+-    assert.equal(s.guard.failure,'local_startup_update_limit');assert.equal(s.h.children.length,children);assert.equal(s.guard.isReady(),false);
++    assert.equal(s.guard.failure,'local_update_after_ack');assert.equal(s.h.children.length,children);assert.equal(s.guard.isReady(),false);
+   }finally{s.h.restore();}
+ });
+ test('actualización durante k6 simulado se detiene aunque sea la primera',async()=>{
+-  const s=await integrated();try{await s.play();s.guard.startLoad();await s.app.setOptions({killExisting:true});s.deliver();assert.equal(s.guard.failure,'local_update_during_load');assert.equal(s.guard.isReady(),false);}finally{s.h.restore();}
++  const s=await integrated();try{await s.play();s.guard.startLoad();assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();assert.equal(s.guard.failure,'local_update_during_load');assert.equal(s.guard.isReady(),false);}finally{s.h.restore();}
+ });
+ test('setOptions rechazado no habilita reemplazo o play',async()=>{
+   const s=await integrated();try{await assert.rejects(s.app.setOptions({failUpdate:true}),/DO_NOT_FORWARD/);s.deliver();assert.equal(s.guard.failure,'local_startup_update_failed');assert.equal(s.guard.isReady(),false);assert.ok(!JSON.stringify(s.guard.events).includes('DO_NOT_FORWARD'));}finally{s.h.restore();}
+@@ -286,7 +286,7 @@
+     Object.assign(controller,{runtimeMessageMutex:{runWith:callback=>mutex.then(callback)},ready:{promise:Promise.resolve({proxyWorker:s.proxy})},secret:'DO_NOT_FORWARD',emitErrorEvent(){throw new Error('unexpected_control_error');}});
+     const queued=controller.sendMessageToProxyWorker({type:'play',proxyData:{}}); // Stamped 0 now, before mutex.
+     await s.update();release();await queued;s.deliver();
+-    assert.equal(s.guard.failure,'local_generation_mismatch');assert.ok(s.h.events.some(e=>e.event==='stale_play_ignored'&&e.generation===0));
++    assert.equal(s.guard.failure,null);assert.equal(s.guard.isReady(),false);assert.ok(s.h.events.some(e=>e.event==='stale_play_ignored'&&e.generation===0));
+     assert.ok(!s.h.events.some(e=>e.event==='play_acknowledged'&&e.generation===1));
+     const tagged=s.h.restore.tagControlMessage({type:'play'});assert.equal(tagged[generationKey],1);
+     assert.equal(s.h.restore.tagControlMessage({...tagged,[generationKey]:0})[generationKey],0); // retry never retags.
+@@ -298,12 +298,13 @@
+   assert.equal(runtimeEvent('preparation','update_started',{generation:Infinity}).generation,null);
+   assert.throws(()=>instrumentControlEnqueue('unrecognized source'),/source_mismatch/);
+ });
+-test('revalidar readiness tras un ACK previo usa el plazo restante, no 35 segundos nuevos',async()=>{
+-  const guard=ready();let tick=0;const delays=[],callbacks=[];
++test('revalidar readiness pre-ACK usa el plazo restante, no 35 segundos nuevos',async()=>{
++  const guard=preparing();guard.logReady();let tick=0;const delays=[],callbacks=[];
+   const clock={timeoutMs:35000,now:()=>tick,setTimer:(callback,delay)=>{delays.push(delay);callbacks.push(callback);return callbacks.length;},clearTimer:()=>{}};
+-  await guard.waitReady(clock);tick=12000;
+-  message(guard,'proxy_paused');guard.message({type:'unimarket-lifecycle-v1',token,event:'update_started',role:'worker',id:2,generation:1});
++  const initial=guard.waitReady(clock);tick=12000;
++  message(guard,'play_requested');guard.message({type:'unimarket-lifecycle-v1',token,event:'update_started',role:'worker',id:2,generation:1});
+   const waiting=guard.waitReady(clock);assert.deepEqual(delays,[35000,23000]);callbacks[1]();
++  await assert.rejects(initial,e=>e.category==='local_startup_replacement_timeout');
+   await assert.rejects(waiting,e=>e.category==='local_startup_replacement_timeout');assert.equal(guard.started,false);
+ });
+ test('fallo de actualización después del cierre conserva ordinal anterior y generación',async()=>{
+@@ -338,7 +339,7 @@
+     await app.setOptions({killExisting:true});deliver();
+     const accepted=guard.events.find(e=>e.event==='termination_request_accepted');assert.equal(accepted.bundleEventOrdinal,2);
+     assert.equal(guard.events.find(e=>e.event==='expected_runtime_exit').bundleEventOrdinal,2);
+-    await proxy.dispatchFetch(input,h.control(init));deliver();assert.equal(guard.isReady(),true);
++    assert.equal(guard.isReady(),false); // No ACK: still reject a second replacement.
+     trace.observe(next,'received');const classification=trace.observe(next,'set_options');assert.equal(classification.bundleClassification,'repeated_event_identity');
+     assert.throws(()=>app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);deliver();
+     assert.equal(guard.failure,'local_startup_update_limit');
+@@ -358,3 +359,85 @@
+     const exited=h.events.find(e=>e.event==='runtime_exited');assert.equal(exited.bundleEventOrdinal,undefined);
+   }finally{h.restore();}
+ });
++
++test('play solicitado sin ACK permite un reemplazo inicial; exige ACK nuevo de la generación viva',async()=>{
++  const s=await integrated();try{
++    s.h.defer();const oldPlay=s.proxy.dispatchFetch(input,s.h.control(init));s.deliver();
++    assert.equal(s.guard.playRequested,true);assert.equal(s.guard.acknowledgedOnce,false);assert.equal(s.guard.proxyPaused,false);
++    await s.update();assert.equal(s.guard.failure,null);assert.equal(s.guard.pendingUpdate.completed,true);
++    assert.equal(s.guard.workerOrdinal,3);assert.equal(s.guard.runtimes.get(3).live,true);assert.equal(s.guard.workerReady,true);
++    assert.equal(s.guard.isReady(),false);
++    s.h.resolve();await oldPlay;s.deliver();
++    assert.equal(s.guard.failure,null);assert.equal(s.guard.acknowledgedOnce,false);assert.equal(s.guard.isReady(),false);
++    assert.ok(s.guard.events.some(e=>e.event==='stale_play_ignored'&&e.generation===0));
++    await s.play();assert.equal(s.guard.isReady(),true);assert.equal(s.guard.acknowledgedOnce,true);
++    assert.equal(s.guard.events.filter(e=>e.event==='play_acknowledged').length,1);
++    assert.equal(s.guard.events.find(e=>e.event==='play_acknowledged').generation,1);
++    assert.equal(s.guard.started,false);
++  }finally{s.h.restore();}
++});
++
++test('ACK inicial cierra reemplazos aun sin k6 y una pausa posterior no reabre la puerta',async()=>{
++  for(const pause of [false,true]){
++    const s=await integrated();try{
++      await s.play();if(pause){await s.proxy.dispatchFetch('http://dummy/cdn-cgi/ProxyWorker/pause',s.h.control({cf:{hostMetadata:{type:'pause'}}}));s.deliver();}
++      const children=s.h.children.length,kills=s.h.children[1].kills;
++      assert.equal(s.guard.started,false);
++      assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
++      assert.equal(s.guard.failure,'local_update_after_ack');assert.equal(s.h.children.length,children);assert.equal(s.h.children[1].kills,kills);
++      assert.ok(!s.h.events.some(e=>e.event==='termination_requested'));assert.equal(s.guard.updateCount,0);
++    }finally{s.h.restore();}
++  }
++});
++
++test('sin pausa ni play observado no se admite actualización inicial',()=>{
++  const guard=preparing();guard.message({type:'unimarket-lifecycle-v1',token,event:'update_started',id:2,role:'worker',generation:1});
++  assert.equal(guard.failure,'local_update_invalid');assert.equal(guard.updateCount,0);
++});
++
++test('ACK nuevo antes de completar reemplazo o ready continúa siendo inválido tras play solicitado',()=>{
++  for(const omitted of ['runtime_ready','update_completed']){
++    const guard=preparing(),send=(event,id,generation,extra={})=>guard.message({type:'unimarket-lifecycle-v1',token,event,id,role:id===1?'proxy':'worker',generation,...extra});
++    guard.logReady();send('play_requested',1,0);send('update_started',2,1);
++    const request={signal:'SIGKILL',terminationOrigin:'miniflare_set_options'};
++    send('termination_requested',2,1,request);send('termination_request_accepted',2,1,request);send('runtime_exited',2,1,{exitCode:null,signal:'SIGKILL'});send('runtime_spawned',3,1);
++    if(omitted!=='runtime_ready')send('runtime_ready',3,1);if(omitted!=='update_completed')send('update_completed',3,1);
++    send('play_acknowledged',1,1);assert.equal(guard.failure,'local_play_before_worker_ready');assert.equal(guard.acknowledgedOnce,false);
++  }
++});
++
++test('ACK antiguo tras ACK vigente no se ignora como inicialización',async()=>{
++  const s=await integrated();try{
++    await s.update();await s.play();
++    await s.proxy.dispatchFetch(input,{cf:{hostMetadata:{type:'play',[generationKey]:0}}});s.deliver();
++    assert.equal(s.guard.failure,'local_generation_mismatch');assert.equal(s.guard.isReady(),false);
++  }finally{s.h.restore();}
++});
++
++test('respuesta antigua no 204 falla aunque exista reemplazo inicial pendiente de ACK',async()=>{
++  const s=await integrated();try{
++    s.h.defer();const old=s.proxy.dispatchFetch(input,s.h.control(init));s.deliver();await s.update();
++    s.h.resolve(500);await old;s.deliver();assert.equal(s.guard.failure,'local_proxy_control_failed');
++    assert.ok(!s.h.events.some(e=>e.event==='play_acknowledged'));
++  }finally{s.h.restore();}
++});
++
++test('runtime nuevo muerto antes de responder play no puede producir ACK',async()=>{
++  const s=await integrated();try{
++    await s.update();s.h.defer();const play=s.proxy.dispatchFetch(input,s.h.control(init));s.deliver();
++    s.h.children[2].emit('exit',null,'SIGKILL');s.deliver();s.h.resolve();await play;s.deliver();
++    assert.equal(s.guard.failure,'local_worker_exited');assert.ok(!s.h.events.some(e=>e.event==='play_acknowledged'));
++  }finally{s.h.restore();}
++});
++
++test('Wrangler fijado publica reloadComplete después de setOptions y ready, y play sigue a reloadComplete',async()=>{
++  const source=await readFile(new URL('../node_modules/wrangler/wrangler-dist/cli.js',import.meta.url),'utf8');
++  const start=source.indexOf('LocalRuntimeController = class extends RuntimeController');
++  const region=source.slice(start,source.indexOf('//#endregion',start));
++  const update=region.indexOf('await this.#mf.setOptions(miniflareOptions);'),ready=region.indexOf('const userWorkerUrl = await this.#mf.ready;'),reload=region.indexOf('this.emitReloadCompleteEvent({');
++  assert.ok(update>0&&ready>update&&reload>ready);
++  const proxyStart=source.indexOf('ProxyController = class extends Controller');
++  const proxy=source.slice(proxyStart,source.indexOf('//#endregion',proxyStart));
++  const handler=proxy.slice(proxy.indexOf('onReloadComplete(data) {'));
++  assert.match(handler,/sendMessageToProxyWorker\(\{\s*type: "play"/);
++});

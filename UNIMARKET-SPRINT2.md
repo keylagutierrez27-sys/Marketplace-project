@@ -1,0 +1,37 @@
+# UniMarket — integración local propuesta del Sprint 2
+
+Se conservan intactos los documentos existentes de Marketplace-project (Sprint 1)
+y se añade el proyecto Sprint 2 bajo `unimarket/`. Es una copia para revisión,
+sin commit de integración ni push. No acredita CI o despliegue.
+
+## Entradas del proyecto
+
+- [README](unimarket/README.md).
+- [Informe Sprint 2](unimarket/docs/entregables/sprint2-informe-final-borrador.md).
+- [Presentación](unimarket/docs/entregables/sprint2-presentacion-borrador.pptx).
+- [Tareas SDD](unimarket/specs/002-first-delivery/tasks.md).
+- [Constitución](unimarket/.specify/memory/constitution.md).
+
+El directorio de trabajo de Node/npm es `unimarket/`, no la raíz documental.
+No se copiaron dependencias instaladas ni se ejecutó instalación o pruebas.
+
+## Límites conservados
+
+React/TypeScript/Vite; una API Express/TypeScript como monolito modular con ocho
+módulos y arquitectura limpia; Supabase Auth/PostgreSQL/RLS/Storage, sin D1.
+Pages y Workers conservan preparación local; publicación, dominio, tokens y
+GitHub Secrets quedan para Sprint 3. No hay despliegue acreditado.
+
+El workflow se conserva en `unimarket/.github/workflows/ci.yml`. GitHub Actions
+no lo descubre allí: trasladarlo/adaptarlo a la raíz requiere revisar por separado
+working-directory, caché y artefactos. Esta integración no activa CI/CD.
+
+T034 sigue pendiente; 52/69 tareas completas. Se conserva F03 failed histórico
+y la evidencia aislada de catálogo por separado. El contrato por fases mantiene
+el hash anterior de package-lock y phase_hash_mismatch pendiente. No cambiar
+hashes, checkpoint, manifiesto o lock para hacer pasar esa puerta.
+
+No se incluyen .env, credenciales, node_modules, builds, herramientas instaladas,
+resultados temporales ni archivos privados de corrida. .env.example es una
+plantilla pública revisada. Candidatas y migración se copian sin alterar bytes;
+copiarlas no autoriza aplicar SQL. Evidencias curadas no equivalen a CI o RLS real.

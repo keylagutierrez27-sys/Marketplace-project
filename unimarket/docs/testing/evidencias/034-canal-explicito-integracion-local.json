@@ -1,0 +1,30 @@
+{
+  "status": "passed_local_cli_integration",
+  "exitCode": 0,
+  "cliVersion": "3.4.0",
+  "cliPlatform": "linux-x64",
+  "cliBinarySha256": "51bbcf2f1ff6be9e192e65e457507e15672b2369fe91083f641a984bd7fa21a4",
+  "postgresVersion": "17.12",
+  "network": "none_shared_loopback_namespace_no_published_ports",
+  "positiveLabMigrationVerified": true,
+  "cases": [
+    {"case":"valid","operation":"query","exitCode":0,"category":"success","sqlTlsRequests":2,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true,"identity":{"current_user":"postgres","session_user":"postgres","tls":true,"version":"17.12"}},
+    {"case":"valid","operation":"push","exitCode":0,"category":"success","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":false,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_password","operation":"query","exitCode":1,"category":"password_rejected","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_password","operation":"push","exitCode":1,"category":"password_rejected","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_ca","operation":"query","exitCode":1,"category":"tls_ca_or_certificate","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_ca","operation":"push","exitCode":1,"category":"tls_ca_or_certificate","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_hostname","operation":"query","exitCode":1,"category":"tls_hostname","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"wrong_hostname","operation":"push","exitCode":1,"category":"tls_hostname","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"expired","operation":"query","exitCode":1,"category":"tls_expired","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true},
+    {"case":"expired","operation":"push","exitCode":1,"category":"tls_expired","sqlTlsRequests":1,"plaintextOrFallbackRequests":0,"snapshotUnchanged":true,"secretAbsentFromArgumentsAndOutput":true}
+  ],
+  "labResourcesRemoved": true,
+  "temporaryFilesRemoved": true,
+  "finalInventory": {"remainingLabContainers":0,"temporaryLabDirectories":0,"residualLabProxiesStopped":0},
+  "supabaseContacted": false,
+  "helperIntegrated": false,
+  "F03": "failed",
+  "runState": "blocked",
+  "T034": "pending"
+}

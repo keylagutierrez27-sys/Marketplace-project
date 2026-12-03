@@ -1,0 +1,9 @@
+{
+  "wranglerVersion": "4.170.0",
+  "miniflareVersion": "5.20261129.0-beta",
+  "files": {
+    "node_modules/wrangler/wrangler-dist/cli.js": "83d56ed57fc2843ad04bd375e91904d08bdb21dabf5604adf471bf9c74f499fd",
+    "node_modules/wrangler/wrangler-dist/ProxyWorker.js": "164d7fef07c6732e1efc983bcb1953da2e6f356a8e7d0e9a05cc004c0a5d0875",
+    "node_modules/miniflare/dist/src/index.js": "278dd8ce88ad82b0c4d3d0c8c4cb04a1cbb128b5ab5efbf7202dd4de187c2e41"
+  }
+}

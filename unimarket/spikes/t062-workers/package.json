@@ -1,0 +1,8 @@
+{
+  "name": "unimarket-t062-workers-probe",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24 <25" },
+  "devDependencies": { "workerd": "1.20261125.1" }
+}

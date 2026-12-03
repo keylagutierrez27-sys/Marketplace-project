@@ -1,0 +1,16 @@
+{
+  "stage": "preparation_acceptance",
+  "category": "required_initial_replacement_not_observed",
+  "commandExitCode": 0,
+  "harnessStatus": "prepared-no-load",
+  "generation": 0,
+  "replacements": 0,
+  "setOptionsCompleted": false,
+  "currentWorkerAliveBeforeCleanup": true,
+  "proxyAliveBeforeCleanup": true,
+  "playAck204Confirmed": true,
+  "k6Started": false,
+  "providerContacted": false,
+  "temporaryResourcesRemoved": true,
+  "historicalFilesTasksProfileUnchanged": true
+}

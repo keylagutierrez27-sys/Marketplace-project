@@ -1,0 +1,227 @@
+--- a/scripts/check-wrangler-local.mjs
++++ b/scripts/check-wrangler-local.mjs
+@@ -12,6 +12,7 @@
+ import { localK6Metrics,localK6BudgetConfirmed,localK6SetupDiagnostic,localK6IterationDiagnostic,localK6AbortCategory } from './local-k6-summary.mjs';
+ import {WorkerLifecycle,runSupervisedK6} from './worker-lifecycle.mjs';
+ import {maxInitialUpdates} from './local-startup-policy.mjs';
++import {monitorFrozenInputs} from './frozen-worker-inputs.mjs';
+ 
+ const root = fileURLToPath(new URL('../', import.meta.url));
+ const argumentsPassed=process.argv.slice(2);
+@@ -22,7 +23,7 @@
+ const supervised=nativeLoad||prepareOnly;
+ const measurement=preview||supervised;
+ const directory = await mkdtemp(path.join(tmpdir(), 'unimarket-wrangler-smoke-'));
+-let child,k6Child,lifecycle, logs = '', stage = 'local_setup', lastStatus=null, lastConnectionCode=null, boundPort=null;
++let child,k6Child,lifecycle,inputMonitor, logs = '', stage = 'local_setup', lastStatus=null, lastConnectionCode=null, boundPort=null;
+ let report = { scope:'wrangler-dev-local', deployed:false, providerContacted:false, rlsVerified:false };
+ const need = (value, category) => { if(!value) throw Object.assign(new Error(category),{category}); };
+ try {
+@@ -71,6 +72,7 @@
+   Object.assign(env,{WRANGLER_SEND_METRICS:'false',CI:'true',NO_COLOR:'1',CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV:'false'});
+   const nonce=randomUUID();
+   if(supervised){env.UNIMARKET_LOCAL_OBSERVER_NONCE=nonce;lifecycle=new WorkerLifecycle(nonce);}
++  if(supervised)inputMonitor=await monitorFrozenInputs(directory,category=>lifecycle.fail(category));
+   const entry=supervised?['--no-warnings','--import',pathToFileURL(path.join(root,'scripts/wrangler-play-preload.mjs')).href,path.join(root,'node_modules/wrangler/wrangler-dist/cli.js')]:[path.join(root,'node_modules/wrangler/bin/wrangler.js')];
+   const args = [...entry,'dev','--local','--config',path.join(directory,'wrangler.toml'),
+     '--env-file',path.join(directory,'configuration.fixture'),'--ip','127.0.0.1','--port',String(port),'--inspector-port','0',
+@@ -145,6 +147,7 @@
+       // Revalidate within the original deadline; no writes to the watched
+       // directory between ACK and starting the one local k6 process.
+       await lifecycle.waitReady();
++      await inputMonitor.check();
+       report.startupAcceptance=lifecycle.startupAcceptance();
+       const run=await runSupervisedK6({guard:lifecycle,spawn,command:argumentsPassed[1],
+         args:['run','--config',path.join(directory,'k6-config.json'),'--quiet','--no-color','--log-output=none','--new-machine-readable-summary=false',path.join(directory,'worker-local.k6.js')],
+@@ -157,6 +160,8 @@
+       const duration=summary?.k6ReportedRunDurationMs;
+       report.k6ReportedRunDurationMs=typeof duration==='number'&&Number.isFinite(duration)&&duration>=0?duration:null;
+       report.timedWindowStarted=(report.metrics?.['http_reqs{scope:local-worker}']?.count??0)>0;
++      await inputMonitor.check();
++      need(!lifecycle.failure,lifecycle.failure??'local_update_invalid');
+       need(!run.errorCategory&&run.status===0&&report.metrics,run.errorCategory??localK6AbortCategory(summary,run.status,report.timedWindowStarted));
+       need(report.setupDiagnostic?.category==='marker_validated','local_k6_setup_unconfirmed');
+       need(localK6BudgetConfirmed(report.metrics),'local_k6_budget_unconfirmed');
+@@ -177,6 +182,7 @@
+   errorCode:['ECONNRESET','ECONNREFUSED','ETIMEDOUT','EPIPE'].includes(error.code)?error.code:null,
+   diagnosticCodes:[...new Set(logs.match(/\b(?:ERR_[A-Z_]+|[A-Z][A-Za-z]+Error)\b/g)??[])].slice(0,8)};process.exitCode=1;}
+ finally {
++  inputMonitor?.stop();
+   lifecycle?.finish();
+   if(k6Child?.exitCode===null&&!k6Child.signalCode&&k6Child.pid){
+     lifecycle?.note('termination_requested',{role:'k6',errorCategory:'forced_tree_cleanup_requested',terminationOrigin:'harness_cleanup'});
+--- a/scripts/wrangler-play-preload.mjs
++++ b/scripts/wrangler-play-preload.mjs
+@@ -8,6 +8,7 @@
+ import {installRuntimeObserver} from './wrangler-runtime-observer.mjs';
+ import {instrumentControlEnqueue,generationHook} from './wrangler-control-generation.mjs';
+ import {instrumentBundleEvents,bundleHook} from './wrangler-bundle-observer.mjs';
++import {instrumentFrozenWorker} from './frozen-worker-inputs.mjs';
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const token=process.env.UNIMARKET_LOCAL_OBSERVER_NONCE;
+ const send=message=>{if(process.connected)process.send?.({type:'unimarket-lifecycle-v1',token,...message},()=>{});};
+@@ -23,7 +24,7 @@
+   const extension=Module._extensions['.js'];
+   const cliFile=path.join(root,'node_modules/wrangler/wrangler-dist/cli.js');
+   Module._extensions['.js']=function(module,filename){
+-    if(path.resolve(filename)===path.resolve(cliFile))return module._compile(instrumentControlEnqueue(instrumentBundleEvents(readFileSync(filename,'utf8'))),filename);
++    if(path.resolve(filename)===path.resolve(cliFile))return module._compile(instrumentControlEnqueue(instrumentBundleEvents(instrumentFrozenWorker(readFileSync(filename,'utf8')))),filename);
+     return extension(module,filename);
+   };
+ }catch{send({event:'observer_unsupported',id:0,role:'unknown'});process.exitCode=1;throw new Error('LOCAL_OBSERVER_UNAVAILABLE');}
+--- a/scripts/runtime-diagnostic.mjs
++++ b/scripts/runtime-diagnostic.mjs
+@@ -24,7 +24,7 @@
+   'local_proxy_play_missing','local_preparation_timeout','termination_requested','kill_request_accepted','kill_request_rejected',
+   'forced_tree_cleanup_requested','lifecycle_operation_started','lifecycle_operation_finished','lifecycle_operation_failed',
+   'kill_permission_denied','kill_target_missing','kill_error_unclassified','local_startup_update_limit','local_update_during_load','local_update_after_ack','local_update_invalid',
+-  'local_startup_update_failed','local_startup_replacement_timeout','local_generation_mismatch','local_play_before_worker_ready','local_unexpected_termination_request','local_unexpected_bundle_producer']);
++  'local_startup_update_failed','local_startup_replacement_timeout','local_generation_mismatch','local_play_before_worker_ready','local_unexpected_termination_request','local_unexpected_bundle_producer','local_frozen_input_changed','local_frozen_input_unreadable']);
+ export function runtimeEvent(stage,event,details={}){
+   if(!events.has(event))return null;
+   return {stage:['preparation','load','cleanup'].includes(stage)?stage:'preparation',event,
+--- a/playwright.config.ts
++++ b/playwright.config.ts
+@@ -1,9 +1,12 @@
+ import { defineConfig } from '@playwright/test';
+ import { offlineEnvironment, remoteEnvironment } from './scripts/test-environment.mjs';
++import { existsSync } from 'node:fs';
++import { localBrowserChannel } from './scripts/local-browser.mjs';
+ 
+ const remote = process.env.UNIMARKET_TEST_MODE === 'remote';
+ const environment = remote ? remoteEnvironment() : offlineEnvironment();
+ Object.assign(process.env, environment);
++const channel=localBrowserChannel(environment,process.platform,existsSync);
+ 
+ export default defineConfig({
+   testDir: './tests/e2e',
+@@ -20,7 +23,7 @@
+   preserveOutput: 'never',
+   use: {
+     browserName: 'chromium',
+-    ...(['msedge', 'chrome'].includes(process.env.PLAYWRIGHT_CHANNEL ?? '') ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
++    ...(channel ? { channel } : {}),
+     trace: 'off',
+     video: 'off',
+     screenshot: 'off',
+--- /dev/null
++++ b/scripts/frozen-worker-inputs.mjs
+@@ -0,0 +1,33 @@
++import {readFile} from 'node:fs/promises';
++import {createHash} from 'node:crypto';
++import path from 'node:path';
++
++// Only inputs of the prebuilt, self-contained local measurement fixture.
++const names=['application.mjs','wrangler.toml','configuration.fixture'];
++export async function monitorFrozenInputs(directory,onFailure,{read=readFile,setTimer=setInterval,clearTimer=clearInterval}={}){
++  const digest=async()=>Promise.all(names.map(async name=>createHash('sha256').update(await read(path.join(directory,name))).digest('hex')));
++  const initial=await digest();let stopped=false,failed=false,inFlight=null;
++  const check=()=>{
++    if(stopped||failed)return Promise.resolve();
++    if(inFlight)return inFlight;
++    inFlight=(async()=>{
++      try{const current=await digest();if(!stopped&&current.some((value,i)=>value!==initial[i])){failed=true;onFailure('local_frozen_input_changed');}}
++      catch{if(!stopped){failed=true;onFailure('local_frozen_input_unreadable');}}
++      finally{inFlight=null;}
++    })();
++    return inFlight;
++  };
++  const timer=setTimer(()=>{void check();},100);
++  return {check,stop(){stopped=true;clearTimer(timer);}};
++}
++
++// No CLI --no-watch option is assumed. Use the pinned setupDevEnv input field.
++// This alters only the owned local CLI in memory; it does not suppress callbacks.
++export function instrumentFrozenWorker(source){
++  const start=source.indexOf('async function setupDevEnv(devEnv, configPath, auth, args) {');
++  if(start<0||source.includes('/* unimarket frozen input */'))throw new Error('local_frozen_source_mismatch');
++  const offset=source.indexOf('\n\t\tdev: {\n\t\t\tauth,',start);
++  if(offset<0)throw new Error('local_frozen_source_mismatch');
++  const prefix=source.slice(0,offset),suffix=source.slice(offset);
++  return prefix+suffix.replace('\n\t\tdev: {\n\t\t\tauth,','\n\t\tdev: {\n\t\t\twatch: false, /* unimarket frozen input */\n\t\t\tauth,');
++}
+--- /dev/null
++++ b/scripts/local-browser.mjs
+@@ -0,0 +1,6 @@
++// Local browser selection only. CI and remote suites keep their existing defaults.
++export function localBrowserChannel(env,platform,exists){
++  if(['msedge','chrome'].includes(env.PLAYWRIGHT_CHANNEL??''))return env.PLAYWRIGHT_CHANNEL;
++  if(env.CI||platform!=='win32'||env.UNIMARKET_TEST_MODE!=='offline')return undefined;
++  return ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe','C:/Program Files/Microsoft/Edge/Application/msedge.exe'].some(exists)?'msedge':undefined;
++}
+--- /dev/null
++++ b/tests/frozen-worker-edge.test.mjs
+@@ -0,0 +1,73 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import vm from 'node:vm';
++import {readFile} from 'node:fs/promises';
++import {monitorFrozenInputs,instrumentFrozenWorker} from '../scripts/frozen-worker-inputs.mjs';
++import {instrumentBundleEvents} from '../scripts/wrangler-bundle-observer.mjs';
++import {instrumentControlEnqueue} from '../scripts/wrangler-control-generation.mjs';
++import {localBrowserChannel} from '../scripts/local-browser.mjs';
++
++const cli=await readFile(new URL('../node_modules/wrangler/wrangler-dist/cli.js',import.meta.url),'utf8');
++test('setupDevEnv fijado recibe watch=false y las instrumentaciones siguen componiendo',async()=>{
++  const patched=instrumentFrozenWorker(cli);assert.throws(()=>instrumentFrozenWorker(patched),/source_mismatch/);assert.throws(()=>instrumentFrozenWorker('unknown'),/source_mismatch/);
++  assert.ok(instrumentControlEnqueue(instrumentBundleEvents(patched)).includes('unimarket frozen input'));
++  const start=patched.indexOf('async function setupDevEnv(devEnv, configPath, auth, args) {');
++  const end=patched.indexOf('\n\t\tbindings:',start);assert.ok(end>start);
++  // Evaluate exactly the dev input object, not the rest of CLI startup.
++  const dev=patched.indexOf('\n\t\tdev: {',end),tail=patched.indexOf('\n\t\t\tremote:',dev);
++  const value=new vm.Script('({'+patched.slice(dev+3,tail)+ '}})').runInNewContext({auth:'synthetic'});
++  assert.equal(value.dev.watch,false);assert.equal(value.dev.auth,'synthetic');
++});
++
++for(const watch of [false,true])test(`runBuild real noBundle con watch=${watch}: origen del callback observable sin red`,async()=>{
++  const start=cli.indexOf('function runBuild({ entry, destination,');const end=cli.indexOf('\nvar init_use_esbuild',start);assert.ok(start>0&&end>start);
++  let bundle,callbacks=0,watchers=0,changed;
++  const context=vm.createContext({noopModuleCollector:{},dedupeModulesByName:v=>v,
++    node_path:{default:{dirname:()=>'/synthetic',resolve:v=>v}},node_fs:{realpathSync:v=>v,readFileSync:()=> 'synthetic'},
++    watch$1(){watchers++;return {on(event,callback){assert.equal(event,'change');changed=callback;return this;},async close(){}};},
++    guessWorkerFormat:async()=>({exports:['default']}),shouldApplyMiddlewareLoaderFacade:()=>false,
++    node_assert:{default:assert},getBundleType:()=> 'esm',logger$4:{once:{warn(){throw new Error('unexpected_warning');}}},
++  });
++  const build=new vm.Script('('+cli.slice(start,end).trim()+')').runInContext(context);
++  const cleanup=build({entry:{file:'/synthetic/worker.mjs',moduleRoot:'/synthetic',format:'modules',exports:['default']},destination:'/synthetic/out',noBundle:true,processEntrypoint:false,watch,additionalModules:[],findAdditionalModules:false},cb=>{bundle=cb(bundle);callbacks++;},error=>{throw error;});
++  for(let i=0;i<12;i++)await Promise.resolve();assert.equal(callbacks,1);assert.equal(watchers,watch?1:0);
++  if(watch)changed();await cleanup();assert.equal(callbacks,watch?2:1);
++});
++
++test('inputs congelados estables no bloquean; cambio real se detecta sin exponer contenido',async()=>{
++  const codes=[];let timer,cleared=false,changed=false;
++  const monitor=await monitorFrozenInputs('/synthetic',code=>codes.push(code),{read:async()=>changed?'DO_NOT_PRINT':'synthetic',setTimer:cb=>{timer=cb;return 1;},clearTimer:()=>{cleared=true;}});
++  await monitor.check();assert.deepEqual(codes,[]);
++  changed=true;await monitor.check();await monitor.check();monitor.stop();timer();assert.equal(cleared,true);
++  assert.deepEqual(codes,['local_frozen_input_changed']);assert.ok(!JSON.stringify(codes).includes('DO_NOT_PRINT'));
++});
++
++test('checkpoint espera una lectura periódica en curso antes de permitir la carga',async()=>{
++  let release,delay=false;const codes=[];
++  const monitor=await monitorFrozenInputs('/synthetic',code=>codes.push(code),{read:async()=>{if(delay)await new Promise(resolve=>{release??= [];release.push(resolve);});return delay?'changed':'initial';},setTimer:()=>1,clearTimer:()=>{}});
++  delay=true;const first=monitor.check(),second=monitor.check();assert.equal(first,second);
++  for(const resolve of release)resolve();await second;monitor.stop();assert.deepEqual(codes,['local_frozen_input_changed']);
++});
++
++test('input ilegible detiene de forma sanitizada; sin fallback',async()=>{
++  let unreadable=false;const codes=[];
++  const monitor=await monitorFrozenInputs('/synthetic',code=>codes.push(code),{read:async()=>{if(unreadable)throw new Error('DO_NOT_PRINT');return 'synthetic';},setTimer:()=>1,clearTimer:()=>{}});
++  unreadable=true;await monitor.check();monitor.stop();assert.deepEqual(codes,['local_frozen_input_unreadable']);
++});
++
++test('Edge local existente se selecciona solo en Windows offline, sin cambiar CI/remoto',()=>{
++  const offline={UNIMARKET_TEST_MODE:'offline'};
++  assert.equal(localBrowserChannel(offline,'win32',()=>true),'msedge');
++  assert.equal(localBrowserChannel(offline,'win32',()=>false),undefined);
++  assert.equal(localBrowserChannel({...offline,CI:'true'},'win32',()=>true),undefined);
++  assert.equal(localBrowserChannel(offline,'linux',()=>true),undefined);
++  assert.equal(localBrowserChannel({UNIMARKET_TEST_MODE:'remote'},'win32',()=>true),undefined);
++  assert.equal(localBrowserChannel({...offline,PLAYWRIGHT_CHANNEL:'chrome'},'win32',()=>true),'chrome');
++});
++
++test('guarda post-ACK y perfil se mantienen; monitor se retira antes de limpiar temporales',async()=>{
++  const source=await readFile(new URL('../scripts/check-wrangler-local.mjs',import.meta.url),'utf8');
++  assert.ok(source.indexOf('inputMonitor=await monitorFrozenInputs')<source.indexOf('child=spawn('));
++  assert.ok(source.indexOf('await inputMonitor.check()')<source.indexOf('const run=await runSupervisedK6'));
++  assert.ok(source.indexOf('inputMonitor?.stop()')<source.indexOf('await rm(directory'));
++});

@@ -1,0 +1,55 @@
+{
+  "evidence_date": "2026-11-27",
+  "command": "node scripts/measure-local-recovery.mjs",
+  "exit_code": 0,
+  "scope": "offline-node-process-restart-real-api-composition-in-memory-health",
+  "node": "v24.19.0",
+  "platform": "win32",
+  "arch": "x64",
+  "composition_sha256": "f8b3662d1c502ca227ce952accdbec0e0d77f59d8ac6d1352954230580d82039",
+  "source_sha256": "e7f67c20a89d01b0b6e915b2a31ec0e0c76d274a29b38ca9bacd3de13a483010",
+  "clock": "parent performance.now monotonic; failure request to recovered technical health",
+  "termination": "SIGKILL on owned child; controller starts replacement without intentional delay",
+  "samples": [
+    {
+      "round": 1,
+      "initial_start_ms": 447.58,
+      "stop_observed_ms": 9.468,
+      "restart_to_health_ms": 367.256,
+      "failure_to_health_ms": 376.725
+    },
+    {
+      "round": 2,
+      "initial_start_ms": 390.897,
+      "stop_observed_ms": 8.297,
+      "restart_to_health_ms": 431.391,
+      "failure_to_health_ms": 439.69
+    },
+    {
+      "round": 3,
+      "initial_start_ms": 401.905,
+      "stop_observed_ms": 6.613,
+      "restart_to_health_ms": 404.746,
+      "failure_to_health_ms": 411.36
+    }
+  ],
+  "min_ms": 376.725,
+  "median_ms": 411.36,
+  "max_ms": 439.69,
+  "original_recovery_goal_ms": 120000,
+  "all_local_samples_below_goal": true,
+  "network_attempts": 0,
+  "opened_tcp_ports": 0,
+  "network_http_requests": 0,
+  "in_memory_health_invocations": 6,
+  "sql_executed": false,
+  "business_fixtures_created": false,
+  "monthly_availability_measured": false,
+  "remote_acceptance_claimed": false,
+  "limits": [
+    "No server.ts listener, real transport, Supabase readiness, persistence or user workflow checked.",
+    "In-memory IncomingMessage/ServerResponse exercise technical health through the real Express composition.",
+    "Controller restart is explicit, not an installed supervisor or production failover.",
+    "Three local samples do not establish monthly availability or production RTO."
+  ]
+}

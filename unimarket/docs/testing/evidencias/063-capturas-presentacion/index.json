@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "source": "compiled-vite-local",
+  "provider": "intercepted-public-synthetic",
+  "releaseApproved": false,
+  "captures": [
+    {
+      "file": "desktop-catalogo.png",
+      "sha256": "667f8e10beffa1a567e0c6d348fc730cec20f2ad87409f87ac98ae89ae5bff84",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "catalogo"
+    },
+    {
+      "file": "desktop-detalle.png",
+      "sha256": "a8e2e6233e0697af5e0c57e91cb153f970e88255b10a120b105cbba28de8b61d",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "view": "detalle"
+    },
+    {
+      "file": "movil-catalogo.png",
+      "sha256": "63c4969653bdff04c4a7a3588c2aa9d3cbd8bdd8d40344906244efdc8626ae0b",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "catalogo"
+    },
+    {
+      "file": "movil-detalle.png",
+      "sha256": "45dfea1a22438c94565c23082d9b1a217c74f7b1306ea197dfef8c9f8c7b7cef",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "view": "detalle"
+    }
+  ]
+}

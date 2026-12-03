@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-02",
+  "status": "blocked-or-failed-local",
+  "k6Version": "2.4.0",
+  "wranglerVersion": "4.170.0",
+  "scope": "loopback-worker-synthetic-only",
+  "configuredVUs": 1,
+  "configuredDurationSeconds": 10,
+  "maxTotalGET": 20,
+  "httpRequestsTotal": 3,
+  "httpRequestsMeasured": 2,
+  "observedVUsMax": 1,
+  "k6ExitCode": 108,
+  "npmExitCode": 1,
+  "category": "local_k6_run_failed",
+  "setupDiagnostic": {
+    "stage": "setup",
+    "category": "marker_validated",
+    "httpStatus": 200,
+    "transportCode": 0
+  },
+  "timedWindowStarted": true,
+  "configuredWindowCompleted": false,
+  "k6ReportedRunDurationMs": 2637.1024,
+  "measuredMetrics": {
+    "requests": 2,
+    "requestRateReportedByK6": 0.7584081679952966,
+    "httpFailureRate": 0.5,
+    "checkPassRate": 0.5,
+    "durationMs": {
+      "min": 46.6489,
+      "med": 1023.5011000000001,
+      "max": 2000.3533,
+      "p95": 1902.66808,
+      "p99": 1980.816256
+    }
+  },
+  "metricLimit": "two_samples_including_one_failed_request_not_a_performance_acceptance",
+  "measuredFailureStatus": null,
+  "measuredFailureTransportCode": null,
+  "provider": "in-memory-double",
+  "supabaseContacted": false,
+  "remoteLoadExecuted": false,
+  "rlsVerified": false,
+  "capacityClaim": false,
+  "temporaryResourcesRemoved": true,
+  "loadExecutionsThisIntervention": 1,
+  "offlineTests": {"passed": 23, "failed": 0, "exitCode": 0}
+}

@@ -1,0 +1,208 @@
+{
+  "protocol": "unimarket-t034-phases-v1",
+  "localImplementationReady": true,
+  "remoteExecutionReady": true,
+  "reviewStatus": "static_review_complete_reported_inventory_visibility_verified_2026_11_28",
+  "files": [
+    {
+      "path": "scripts/t034/journal.mjs",
+      "sha256": "aac4541f99c6ad68e25434ea496e6c6e99d894bb4ee99aa53cc7662fdd2a9368"
+    },
+    {
+      "path": "scripts/t034/sql.mjs",
+      "sha256": "87f4c9fa2b02af64a90d8ab9d2d376fdd816a89eb6c7466c692913c747924f91"
+    },
+    {
+      "path": "scripts/t034/transport.mjs",
+      "sha256": "7879c8fa04072d294d356866edd169de0be57af733084ee8cd71cb4b64eba524"
+    },
+    {
+      "path": "scripts/t034-manual.ps1",
+      "sha256": "a0b54ece577106e09a3e23117b7b6e01e6c062ac1ba0f7495cf9cbb49398cf7c"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3"
+    },
+    {
+      "path": "supabase/migrations/20261125000100_product_purchase_requests.sql",
+      "sha256": "1d799830fc2757086c3ca6aa0b40c1ebdb39a568ecdc300a3342e9833bb54dd4"
+    },
+    {
+      "path": "apps/api/src/composition/app.ts",
+      "sha256": "75c3bdadc468cf2e315eb7141c2590be845f4b7be6589551ff30dccfce5410e3"
+    },
+    {
+      "path": "apps/api/src/composition/node-docs.ts",
+      "sha256": "928d18d68f8c01fc07f877ca967786d9bb35f28db4082c0fb6dc7bd39324315b"
+    },
+    {
+      "path": "apps/api/src/composition/openapi-docs.ts",
+      "sha256": "350014c3ba3f51321cfe99fd3b7d871f02f947173a1d07bf289390157c1da8e8"
+    },
+    {
+      "path": "apps/api/src/composition/server.ts",
+      "sha256": "bb278acef837a03d24b1498db7cfc9a932c75604764547a5524447ae0992d6ac"
+    },
+    {
+      "path": "apps/api/src/composition/worker-bindings.ts",
+      "sha256": "cb80c777f4de0a9ae23a21429bf01f03cb9e3ec7cf0521066ceee1fa30748557"
+    },
+    {
+      "path": "apps/api/src/modules/administration/public.ts",
+      "sha256": "168e9ff03eae16b5a57b34d19af9ae79d273b3fbf244a9641057005a7f312764"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/decide-request.ts",
+      "sha256": "e8776eb92a99f6ee1a682a57f92f1ca91e13d116dcfdc6fcd7be943f68ac565a"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/read-requests.ts",
+      "sha256": "a3c692f32cd9fe5571e1eb4d0f1993df12157dbd7db719c393b2348eeb69a79a"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/request-ports.ts",
+      "sha256": "9647d9c0cc0ad9e78ea974abfa0e236ad278ce75146c1ed84881b3e26da274c0"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/send-request.ts",
+      "sha256": "9736209df9e5ccc4e16c1fb6f1a1b663b3479a64f6c0b4339b95e1e8e18861b5"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/domain/purchase-request.ts",
+      "sha256": "64525df30bedde3636c81d7973ece5d369e1d4c56a91dedcfc12974d884cef2c"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/infrastructure/supabase-requests.ts",
+      "sha256": "4f208440c414603b7f9c42b583c951f29f3a4f007c6a7e842872a7dcbf67a932"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "sha256": "bded7d8d139c127528269488060f52e52fcd6be54d87ae9cfd7401150296e10b"
+    },
+    {
+      "path": "apps/api/src/modules/agreements/public.ts",
+      "sha256": "44c28b956a696d60097cd07d9a6c5b8a0b71d599e55ea248f32a85ee19fa1bac"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/catalog-cache.ts",
+      "sha256": "076431775eb962da417a10c6f3e6a2d992e77b982cb02e3760e344d2b7ba9ae9"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/products.ts",
+      "sha256": "542c0ca77ed59d7b11128f0fa88c5ef70b9543feb6d8c0948656644e1e18f0a5"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/public-products.ts",
+      "sha256": "11c278f06a63bc1af90d608b18424c8c4b93ec0a9528c995e826531a6f8225d3"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/domain/product.ts",
+      "sha256": "dfcccb87fb5d27c9a94e2e52e98ac69236c95a776ee76af958a96f47f71e1cfd"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/catalog-cache.ts",
+      "sha256": "ce50366bd26fe9644a9348fdbefa698d88a5636724f4a9cb2ad2c824fd39f8b3"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/supabase-products.ts",
+      "sha256": "9292d9b167923748db071d0af89c034a8717dd30d13ab67dde3969e5ab5f26b8"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/supabase-public-products.ts",
+      "sha256": "7c23fb8bb26741269cda8c993c18c06fee0b06b2bf56fe6417aea8a5e1ca8051"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "sha256": "2116044980acc0fdaabee8f0368c5b1d08764d345a69c1adabcc7921d5e5e9b4"
+    },
+    {
+      "path": "apps/api/src/modules/catalog/public.ts",
+      "sha256": "6c3e7463278752a4fa4cedd231ac6b6a3c33641b27ad8d5e31fd1f19e93c979e"
+    },
+    {
+      "path": "apps/api/src/modules/notifications/public.ts",
+      "sha256": "168e9ff03eae16b5a57b34d19af9ae79d273b3fbf244a9641057005a7f312764"
+    },
+    {
+      "path": "apps/api/src/modules/payments/public.ts",
+      "sha256": "168e9ff03eae16b5a57b34d19af9ae79d273b3fbf244a9641057005a7f312764"
+    },
+    {
+      "path": "apps/api/src/modules/trust/public.ts",
+      "sha256": "168e9ff03eae16b5a57b34d19af9ae79d273b3fbf244a9641057005a7f312764"
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/public.ts",
+      "sha256": "168e9ff03eae16b5a57b34d19af9ae79d273b3fbf244a9641057005a7f312764"
+    },
+    {
+      "path": "apps/api/src/modules/users/application/access-ports.ts",
+      "sha256": "0a18d20185cafb410b08413f132391f6b77c255b410fac3ec39929bf5ba3d35d"
+    },
+    {
+      "path": "apps/api/src/modules/users/application/get-session.ts",
+      "sha256": "ed3cbd67f57857ff72d8d216f6d3d0104409253ea8140d1076dffd6ea1a367cb"
+    },
+    {
+      "path": "apps/api/src/modules/users/domain/actor.ts",
+      "sha256": "18fe06bddfb0ddd72969242239c637a43b5ca19c6907fc5c1b4fe72d93b387f4"
+    },
+    {
+      "path": "apps/api/src/modules/users/infrastructure/supabase-access.ts",
+      "sha256": "814cb99996cdee7d69a3c61732d731e32baeae341a0c6eba774ce6dd76069798"
+    },
+    {
+      "path": "apps/api/src/modules/users/presentation/session-routes.ts",
+      "sha256": "6f9ac112be6a7e67fec1e6e16da4fb093188aa9ca0c9b894b07b4493e89a7c66"
+    },
+    {
+      "path": "apps/api/src/modules/users/public.ts",
+      "sha256": "3b9ecbe89478c5a0f20bd913f64783ebf68bdea0ff69b89148e718738d071a3f"
+    },
+    {
+      "path": "apps/api/src/shared/infrastructure/supabase-client.ts",
+      "sha256": "6876676ba0732303b36210e279203555b864c759e2a2931f70c33de41426e60c"
+    },
+    {
+      "path": "apps/api/src/shared/presentation/http-errors.ts",
+      "sha256": "7ece5b0e563f8d71720ea18a24d079c166803292312c8a4411c8cc092453fd2f"
+    },
+    {
+      "path": "scripts/t034-phased.mjs",
+      "sha256": "322f40bf15ee232dc2d3db80648504b0df72bec52fe1b8138344a55ed8034f9a"
+    },
+    {
+      "path": "scripts/t034-phased-manual.ps1",
+      "sha256": "75fc84917739d41e0e17f775261a7391aa5600ac6be7e9d404f75f8aff88b7b9"
+    },
+    {
+      "path": "scripts/t034-rls-preflight.mjs",
+      "sha256": "2d8ea605c57d02aec4a0969467655eca949e718f376c67b57f0dff86dcbf8e69"
+    },
+    {
+      "path": "scripts/t034/phased-controller.mjs",
+      "sha256": "ef21acece4aa7fca423380f576efe8edf5bdd9f7b76fdb378936b710f594398f"
+    },
+    {
+      "path": "scripts/t034/phased-journal.mjs",
+      "sha256": "2fd05bbe7f7ec4fb0765350aa2454c4270e1d41ad1b98b523d6d44004e7ecfcf"
+    },
+    {
+      "path": "scripts/t034/phased-sql.mjs",
+      "sha256": "05cbf5778a07f28c4fd6d1427a89673d353bff5f375b11a52813394708db183f"
+    },
+    {
+      "path": "scripts/t034/reconcile-contract.mjs",
+      "sha256": "2a459e2f6ba9e134719022cdff8fe0e2b450605037fc1bcfc3029d6b889a7d1b"
+    },
+    {
+      "path": "scripts/t034/sql-editor-membership-setup.mjs",
+      "sha256": "e339c4ed843430d7f77fe1da86dc6212ec7ca28e288f4ccfd7db92ee2f235383"
+    },
+    {
+      "path": "scripts/t034/phased-technical-gate.mjs",
+      "sha256": "d38913076e0c6acd0f6d506abed016ed077d84f1e71ec2d507747128b41cbc04"
+    }
+  ]
+}
