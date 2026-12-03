@@ -2,16 +2,16 @@
 
 Los drivers son los factores que dirigen el diseño. Cada uno cita su origen (restricción RC, atributo AC o requisito RF) y la decisión ADR que lo resuelve.
 
-| ID | Driver | Origen | Por qué influye en la arquitectura | ADR que lo resuelve |
-| :--- | :--- | :--- | :--- | :--- |
-| **DA01** | Costo máximo de S/ 100 mensuales | RC01, AC-06 | Obliga a servicios PaaS en capa gratuita y a un solo despliegue centralizado, no a servidores dedicados. | ADR-001, ADR-007 |
-| **DA02** | Acceso exclusivo de la comunidad universitaria | RC02, AC-05 | Exige un módulo de autenticación que valide el dominio institucional con Supabase Auth y aplique RBAC. | ADR-005 |
-| **DA03** | Pagos directos P2P sin pasarela bancaria | RC03, AC-05 | El módulo orders muestra datos y QR del proveedor y gestiona comprobantes y constancias, sin checkout de terceros. | ADR-004 |
-| **DA04** | Escalabilidad para una comunidad de 15,000 estudiantes con cómputo mínimo | AC-02, AC-04 | Lleva a un backend stateless que pueda replicarse horizontalmente donde el plan hosting lo permita. | ADR-001 |
-| **DA05** | Modificabilidad: cambiar un módulo sin afectar otros | AC-01 | Separa responsabilidades con monolito modular y Clean Architecture. | ADR-001, ADR-002 |
-| **DA06** | Dominio .PE, DNS, HTTPS, CDN, caché y protección perimetral | RC08, AC-03, AC-05 | Estas funciones se resuelven en Cloudflare antes de llegar al servidor de aplicación. | ADR-003, ADR-007 |
-| **DA07** | Horarios en tiempo real sin reservas cruzadas ni duplicadas | RF-08, AC-02 | Las reglas de agenda viven en el dominio (booking) y se refuerzan con restricciones transaccionales en PostgreSQL. | ADR-006 |
-| **DA08** | Asistente de IA opcional, desacoplado y de bajo costo | RC09, AC-06 | `ai-assistant` es una capacidad interna de Search & AI, consumida tras un puerto, sin infraestructura de ML propia. | ADR-008 |
-| **DA09** | Respuestas rápidas con alta concurrencia | AC-04, AC-02 | Caché en dos niveles (CDN + aplicación) para contenido público e índices en la base de datos. | ADR-003 |
-| **DA10** | Clientes web y móvil sobre el mismo backend | RC04, RC10 | Una única API REST versionada en JSON, desacoplada de la interfaz. | ADR-009 |
-| **DA11** | Protección de datos personales y comprobantes | RC12, AC-07 | Los vouchers son datos sensibles: archivos privados, acceso por propiedad de la orden y logs sin datos bancarios. | ADR-010 |
+| ID | Driver arquitectónico | Origen | ¿Por qué influye en la arquitectura? |
+|---|---|---|---|
+| DA-01 | El sistema debe gestionar operaciones cuyo pago ocurre fuera de la plataforma, sin custodiar dinero. | RC-05 – Pagos P2P externos | Obliga a separar los estados de acuerdo, pago y entrega, y a basar la confirmación en el receptor y no en una pasarela. |
+| DA-02 | El sistema debe rechazar transiciones inválidas, duplicados y reservas superpuestas. | AC-02 – Integridad y concurrencia | Influye en las reglas del dominio, las transacciones y las restricciones en la base de datos. |
+| DA-03 | El sistema debe proteger las cuentas y las operaciones mediante autenticación y autorización en el servidor. | AC-03 – Seguridad | Influye en la gestión de sesiones, el control de acceso por rol y participación, y el doble factor del administrador. |
+| DA-04 | El sistema debe mantener privados los comprobantes, los datos de pago y los accesos a reuniones. | AC-04 – Privacidad, RC-10 – Protección de datos | Influye en el almacenamiento de archivos, los permisos por registro y en qué datos se envían por correo. |
+| DA-05 | El sistema debe permitir modificar funcionalidades sin afectar innecesariamente otros módulos. | AC-01 – Mantenibilidad | Influye en la separación en capas, los contratos entre módulos y las pruebas de reglas sin infraestructura. |
+| DA-06 | El sistema debe mantener tiempos de respuesta adecuados con muchos usuarios simultáneos. | AC-06 – Rendimiento y escalabilidad | Influye en el diseño de consultas, el catálogo y la estrategia de despliegue. |
+| DA-07 | El sistema debe usar una API REST para la comunicación entre frontend y backend. | RC-04 – API REST | Limita las alternativas de comunicación y define los contratos entre las partes. |
+| DA-08 | El sistema debe mantenerse disponible y poder recuperarse ante fallos. | AC-07 – Disponibilidad y recuperación | Influye en la elección de infraestructura, las copias de respaldo y la monitorización. |
+| DA-09 | El sistema debe operar dentro de un presupuesto limitado apoyándose en servicios gestionados. | RC-07 – Presupuesto, RC-03 – Servicios gestionados, AC-08 – Costo operativo | Condiciona qué servicios externos se usan y evita administrar infraestructura propia. |
+| DA-10 | El sistema debe construirse como un único sistema modular que un equipo de dos estudiantes pueda completar en el plazo del curso. | RC-02 – Monolito modular, RC-09 – Plazo del curso | Limita la complejidad de despliegue y favorece módulos con límites claros en vez de servicios separados. |
+| DA-11 | El sistema debe dejar registro de las acciones sensibles y de los avisos enviados. | AC-09 – Trazabilidad y fiabilidad | Influye en la auditoría, el registro persistente de notificaciones y los reintentos sin duplicar cambios. |
