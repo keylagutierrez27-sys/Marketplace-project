@@ -1,0 +1,126 @@
+...X..XX..X....X....
+X....X....X.........
+.........
+
+Failed tests:
+
+✖ rechaza 1.231 sin persistir (14.8031ms)
+  AssertionError [ERR_ASSERTION]: Exigir rechazo de datos y cero registros nuevos/modificados; permiso/sintaxis no prueban validación.
+  + actual - expected
+  
+    {
+  +   rejectedAsInvalidData: false,
+  +   unchanged: false
+  -   rejectedAsInvalidData: true,
+  -   unchanged: true
+    }
+  
+      at assertInvalidProductDoesNotPersist (file:///E:/UniMarket/tests/mvp-migration.test.mjs:154:10)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:170:7)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:169:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+✖ rechaza -0.001 sin persistir (8.8162ms)
+  AssertionError [ERR_ASSERTION]: Exigir rechazo de datos y cero registros nuevos/modificados; permiso/sintaxis no prueban validación.
+  + actual - expected
+  
+    {
+  +   rejectedAsInvalidData: false,
+  +   unchanged: false
+  -   rejectedAsInvalidData: true,
+  -   unchanged: true
+    }
+  
+      at assertInvalidProductDoesNotPersist (file:///E:/UniMarket/tests/mvp-migration.test.mjs:154:10)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:170:7)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:169:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+✖ T013: precios exactos en centavos, sin redondear entradas inválidas (1408.7222ms)
+  '2 subtests failed'
+✖ title: almacena valor recortado U+0020 (3.3649ms)
+  AssertionError [ERR_ASSERTION]: El valor almacenado debe quedar recortado, no solo pasar un CHECK.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:187:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:185:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✖ description: almacena valor recortado U+0020 (2.919ms)
+  AssertionError [ERR_ASSERTION]: El valor almacenado debe quedar recortado, no solo pasar un CHECK.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:187:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:185:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✖ category: almacena valor recortado U+0020 (5.0242ms)
+  AssertionError [ERR_ASSERTION]: El valor almacenado debe quedar recortado, no solo pasar un CHECK.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:187:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:185:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✖ condition_description: almacena valor recortado U+0020 (1.7676ms)
+  AssertionError [ERR_ASSERTION]: El valor almacenado debe quedar recortado, no solo pasar un CHECK.
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:187:14)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async TestContext.<anonymous> (file:///E:/UniMarket/tests/mvp-migration.test.mjs:185:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+✖ T013: textos vacíos/espacios, recorte ASCII y límites por puntos Unicode (1570.3014ms)
+  '4 subtests failed'

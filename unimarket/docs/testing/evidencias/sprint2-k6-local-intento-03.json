@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-02",
+  "attempt": 3,
+  "loadExecutionsThisIntervention": 1,
+  "completed": false,
+  "scope": "loopback-worker-synthetic-only",
+  "configuredVUs": 1,
+  "configuredDurationSeconds": 10,
+  "maxTotalGET": 20,
+  "loopbackOnly": true,
+  "provider": "in-memory-double",
+  "providerContacted": false,
+  "k6ExitCode": 108,
+  "commandExitCode": 1,
+  "category": "marker_transport_error",
+  "setupDiagnostic": {
+    "stage": "setup",
+    "category": "marker_transport_error",
+    "httpStatus": 0,
+    "transportCode": 1050
+  },
+  "iterationDiagnostic": null,
+  "temporaryResourcesRemoved": true,
+  "historicalAttempt02AndTasksUnchanged": true
+}

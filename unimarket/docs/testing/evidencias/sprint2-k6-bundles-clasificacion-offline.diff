@@ -1,0 +1,359 @@
+--- a/scripts/wrangler-runtime-observer.mjs
++++ b/scripts/wrangler-runtime-observer.mjs
+@@ -1,18 +1,27 @@
+ // In-memory, version-pinned observation only. Adds no requests or permissions.
+ import {AsyncLocalStorage} from 'node:async_hooks';
+-import {exitDetails,processErrorDetails,killErrorDetails,terminationOrigin} from './runtime-diagnostic.mjs';
++import {exitDetails,processErrorDetails,killErrorDetails,terminationOrigin,bundleDiagnostic} from './runtime-diagnostic.mjs';
+ import {generationKey} from './wrangler-control-generation.mjs';
++import {createBundleObserver} from './wrangler-bundle-observer.mjs';
+ export function installRuntimeObserver({Module,childProcess,send}){
+-  const storage=new AsyncLocalStorage();let serial=0,cached,application=null,applicationGeneration=0,applicationReady=null;
++  const storage=new AsyncLocalStorage();let serial=0,cached,application=null,applicationGeneration=0,applicationReady=null,pendingBundleSelection=null;
+   const originalLoad=Module._load,originalSpawn=childProcess.spawn;
+   const emit=(event,record,details={})=>send({event,id:record?.id??0,role:record?.role??'unknown',
+     exitCode:details.exitCode??null,signal:details.signal??null,errorCategory:details.errorCategory??null,
+-    terminationOrigin:terminationOrigin(details.terminationOrigin),generation:details.generation??record?.configurationGeneration??0});
++    terminationOrigin:terminationOrigin(details.terminationOrigin),generation:details.generation??record?.configurationGeneration??0,
++    ...bundleDiagnostic({bundleEventOrdinal:Object.hasOwn(details,'bundleEventOrdinal')?details.bundleEventOrdinal:record?.bundleEventOrdinal}),
++    ...(details.bundleMetadata?bundleDiagnostic(details.bundleMetadata,true):{})});
++  const bundles=createBundleObserver(metadata=>{
++    if(metadata.bundlePhase!=='received')pendingBundleSelection=metadata;
++    const live=application?[...application.processes].find(p=>p.live):null;
++    emit(metadata.bundlePhase==='received'?'bundle_event_received':'bundle_event_classified',live??{role:'worker',id:0},{generation:applicationGeneration,bundleMetadata:metadata});
++  });
++  const consumeBundle=phase=>{const selection=pendingBundleSelection?.bundlePhase===phase?pendingBundleSelection:null;pendingBundleSelection=null;return selection?.bundleEventOrdinal??null;};
+   childProcess.spawn=function(command,...args){
+     const runtime=typeof command==='string'&&/(?:^|[\\/])workerd(?:\.exe)?$/i.test(command);
+     const record=storage.getStore();
+     // Ordinal belongs to each OS child, not its potentially reused Miniflare instance.
+-    const processRecord=runtime?{id:++serial,role:record?.role??'unknown',live:false,configurationGeneration:record?.configurationGeneration??0}:null;
++    const processRecord=runtime?{id:++serial,role:record?.role??'unknown',live:false,configurationGeneration:record?.configurationGeneration??0,bundleEventOrdinal:record?.bundleEventOrdinal??null}:null;
+     let child;try{child=originalSpawn.call(this,command,...args);}catch(error){if(runtime)emit('runtime_error',processRecord,processErrorDetails(error));throw error;}
+     if(runtime){
+       if(!record)emit('observer_unsupported');
+@@ -22,7 +31,9 @@
+         const origin=terminationOrigin(storage.getStore()?.terminationOrigin)??'wrangler_child_kill_unknown_context';
+         const requestGeneration=storage.getStore()?.configurationGeneration??processRecord.configurationGeneration;
+         processRecord.requestedGeneration=requestGeneration;
+-        const details={...exitDetails(null,values[0]??'SIGTERM'),terminationOrigin:origin,errorCategory:'termination_requested',generation:requestGeneration};
++        const scope=storage.getStore();
++        processRecord.requestedBundleEventOrdinal=scope&&Object.hasOwn(scope,'bundleEventOrdinal')?scope.bundleEventOrdinal:processRecord.bundleEventOrdinal;
++        const details={...exitDetails(null,values[0]??'SIGTERM'),terminationOrigin:origin,errorCategory:'termination_requested',generation:requestGeneration,bundleEventOrdinal:processRecord.requestedBundleEventOrdinal};
+         emit('termination_requested',processRecord,details);
+         let accepted;try{accepted=kill.apply(this,values);}catch(error){emit('termination_request_rejected',processRecord,{...details,...killErrorDetails(error)});throw error;}
+         emit(accepted?'termination_request_accepted':'termination_request_rejected',processRecord,{...details,errorCategory:accepted?'kill_request_accepted':'kill_request_rejected'});
+@@ -30,7 +41,7 @@
+       };
+       child.once('spawn',()=>{processRecord.live=true;record?.processes.add(processRecord);emit('runtime_spawned',processRecord);record?.onSpawn?.();});
+       child.once('error',error=>{processRecord.live=false;emit('runtime_error',processRecord,processErrorDetails(error));});
+-      child.once('exit',(code,signal)=>{processRecord.live=false;emit('runtime_exited',processRecord,{...exitDetails(code,signal),terminationOrigin:'unobserved',generation:processRecord.requestedGeneration??processRecord.configurationGeneration});});
++      child.once('exit',(code,signal)=>{processRecord.live=false;emit('runtime_exited',processRecord,{...exitDetails(code,signal),terminationOrigin:'unobserved',generation:processRecord.requestedGeneration??processRecord.configurationGeneration,bundleEventOrdinal:Object.hasOwn(processRecord,'requestedBundleEventOrdinal')?processRecord.requestedBundleEventOrdinal:processRecord.bundleEventOrdinal});});
+     }
+     return child;
+   };
+@@ -46,6 +57,7 @@
+         // Wrangler converts v4 options to installed Miniflare v5: name is nested
+         // in config. Preserve v4 support for controlled offline doubles only.
+         const record={role:workers.some(w=>(w.config?.name??w.name)==='ProxyWorker')?'proxy':workers.length?'worker':'unknown',processes:new Set(),controlEpoch:0,configurationGeneration:0,terminationOrigin:'miniflare_initialization',readyGeneration:null,readyEmitted:null};
++        record.bundleEventOrdinal=record.role==='worker'?consumeBundle('construct'):null;
+         const liveProcess=()=>{const alive=[...record.processes].filter(p=>p.live);return alive.length===1?alive[0]:{role:record.role,id:0};};
+         if(record.role==='worker'){
+           if(application)emit('observer_unsupported');else application=record;
+@@ -88,15 +100,16 @@
+           const original=instance[method];if(!original)continue;
+           instance[method]=function(...values){
+             const updating=method==='setOptions'&&record.role==='worker';
+-            let generation=record.configurationGeneration,previousProcess=null;
++            let generation=record.configurationGeneration,previousProcess=null,bundleEventOrdinal=record.bundleEventOrdinal;
+             if(updating){
++              bundleEventOrdinal=consumeBundle('set_options');
+               generation=++applicationGeneration;const previous=liveProcess();previousProcess=previous;
+-              emit('update_started',previous,{generation,terminationOrigin:origin});
++              emit('update_started',previous,{generation,terminationOrigin:origin,bundleEventOrdinal});
+               if(generation>1||!previous.id)throw new Error('LOCAL_STARTUP_UPDATE_BLOCKED');
+-              record.configurationGeneration=generation;applicationReady=null;
++              record.configurationGeneration=generation;record.bundleEventOrdinal=bundleEventOrdinal;applicationReady=null;
+             }
+-            const notify=event=>{for(const process of record.processes)if(process.live)emit(event,process,{terminationOrigin:origin,errorCategory:event,generation});};
+-            const failure=()=>{notify('lifecycle_operation_failed');if(updating){const process=liveProcess();emit('update_failed',process.id?process:previousProcess,{generation});}};
++            const notify=event=>{for(const process of record.processes)if(process.live)emit(event,process,{terminationOrigin:origin,errorCategory:event,generation,bundleEventOrdinal});};
++            const failure=()=>{notify('lifecycle_operation_failed');if(updating){const process=liveProcess();emit('update_failed',process.id?process:previousProcess,{generation,bundleEventOrdinal});}};
+             const finish=async value=>{
+               if(updating){
+                 await instance.ready;
+@@ -107,7 +120,7 @@
+               }
+               notify('lifecycle_operation_finished');return value;
+             };
+-            return storage.run({...record,configurationGeneration:generation,terminationOrigin:origin},()=>{
++            return storage.run({...record,configurationGeneration:generation,bundleEventOrdinal,terminationOrigin:origin},()=>{
+               notify('lifecycle_operation_started');
+               try{
+                 const result=original.apply(instance,values);
+@@ -129,5 +142,6 @@
+     if(!message||!['play','pause'].includes(message.type)||Object.hasOwn(message,generationKey))return message;
+     return {...message,[generationKey]:message.type==='play'&&applicationReady?.generation!==applicationGeneration?-1:applicationGeneration};
+   };
++  restore.bundleObserver=bundles;
+   return restore;
+ }
+--- a/scripts/wrangler-play-preload.mjs
++++ b/scripts/wrangler-play-preload.mjs
+@@ -7,6 +7,7 @@
+ import path from 'node:path';
+ import {installRuntimeObserver} from './wrangler-runtime-observer.mjs';
+ import {instrumentControlEnqueue,generationHook} from './wrangler-control-generation.mjs';
++import {instrumentBundleEvents,bundleHook} from './wrangler-bundle-observer.mjs';
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ const token=process.env.UNIMARKET_LOCAL_OBSERVER_NONCE;
+ const send=message=>{if(process.connected)process.send?.({type:'unimarket-lifecycle-v1',token,...message},()=>{});};
+@@ -18,10 +19,11 @@
+   for(const [file,hash] of Object.entries(pin.files))if(createHash('sha256').update(readFileSync(path.join(root,file))).digest('hex')!==hash)throw new Error();
+   const observer=installRuntimeObserver({Module,childProcess,send});
+   globalThis[generationHook]=observer.tagControlMessage;
++  globalThis[bundleHook]=observer.bundleObserver;
+   const extension=Module._extensions['.js'];
+   const cliFile=path.join(root,'node_modules/wrangler/wrangler-dist/cli.js');
+   Module._extensions['.js']=function(module,filename){
+-    if(path.resolve(filename)===path.resolve(cliFile))return module._compile(instrumentControlEnqueue(readFileSync(filename,'utf8')),filename);
++    if(path.resolve(filename)===path.resolve(cliFile))return module._compile(instrumentControlEnqueue(instrumentBundleEvents(readFileSync(filename,'utf8'))),filename);
+     return extension(module,filename);
+   };
+ }catch{send({event:'observer_unsupported',id:0,role:'unknown'});process.exitCode=1;throw new Error('LOCAL_OBSERVER_UNAVAILABLE');}
+--- a/scripts/runtime-diagnostic.mjs
++++ b/scripts/runtime-diagnostic.mjs
+@@ -17,7 +17,7 @@
+ const events=new Set(['observer_ready','runtime_spawned','runtime_error','runtime_exited','wrangler_ready_log','wrangler_exited','wrangler_error',
+   'proxy_paused','play_requested','play_acknowledged','proxy_control_failed','supervision_failed','k6_started','k6_returned','cleanup_started',
+   'termination_requested','termination_request_accepted','termination_request_rejected','lifecycle_operation_started','lifecycle_operation_finished','lifecycle_operation_failed',
+-  'update_started','update_completed','update_failed','runtime_ready','runtime_ready_failed','stale_play_ignored','expected_runtime_exit']);
++  'update_started','update_completed','update_failed','runtime_ready','runtime_ready_failed','stale_play_ignored','expected_runtime_exit','bundle_event_received','bundle_event_classified']);
+ const categories=new Set(['process_signaled','process_exit_zero','process_exit_nonzero','exit_details_unavailable','spawn_not_found','spawn_permission_denied','process_error_unclassified',
+   'local_wrangler_exited','local_wrangler_error','local_observer_unavailable','local_runtime_unidentified','local_runtime_identity_mismatch','local_runtime_restarted',
+   'local_proxy_exited','local_proxy_error','local_worker_exited','local_worker_error','local_proxy_readiness_lost','local_proxy_control_failed','local_proxy_not_alive',
+@@ -34,5 +34,18 @@
+     signal:details.signal==null?null:signals.has(details.signal)?details.signal:'unknown_signal',
+     errorCategory:categories.has(details.errorCategory)?details.errorCategory:null,
+     terminationOrigin:terminationOrigin(details.terminationOrigin),
+-    generation:Number.isInteger(details.generation)&&details.generation>=0&&details.generation<=1000000?details.generation:null};
++    generation:Number.isInteger(details.generation)&&details.generation>=0&&details.generation<=1000000?details.generation:null,
++    ...bundleDiagnostic(details,event==='bundle_event_received'||event==='bundle_event_classified')};
+ }
++export function bundleDiagnostic(value={},full=false){
++  const number=v=>Number.isInteger(v)&&v>0&&v<=1000000?v:null;
++  const event=number(value.bundleEventOrdinal);if(!full)return event?{bundleEventOrdinal:event}:{};
++  const one=(key,allowed)=>allowed.includes(value[key])?value[key]:null;
++  return {bundleEventOrdinal:event,bundleOrdinal:number(value.bundleOrdinal),configurationOrdinal:number(value.configurationOrdinal),
++    bundlePhase:one('bundlePhase',['received','construct','set_options']),bundleProducer:one('bundleProducer',['custom_build','bundle_callback','asset_refresh','unknown']),
++    deliveryRelation:one('deliveryRelation',['repeated_delivery','first_delivery','not_observed']),
++    entrySourceRelation:one('entrySourceRelation',['first','same','changed','unavailable']),moduleSourceRelation:one('moduleSourceRelation',['first','same','changed','unavailable']),
++    publicConfigRelation:one('publicConfigRelation',['first','same','changed','unavailable']),
++    bundleClassification:one('bundleClassification',['repeated_event_identity','first_observation','changed_bundle_payload','public_configuration_changed','reused_bundle_reference','same_visible_payload_new_reference','new_reference_unclassified_payload']),
++    configurationFullyCompared:false};
++}
+--- a/scripts/worker-lifecycle.mjs
++++ b/scripts/worker-lifecycle.mjs
+@@ -16,6 +16,7 @@
+     const {event,id,role,generation}=value;
+     if(event==='observer_ready'){this.observer=true;this.note(event);this.update();return;}
+     if(event==='observer_unsupported'){this.fail('local_observer_unavailable');return;}
++    if(event==='bundle_event_received'||event==='bundle_event_classified'){this.note(event,value);return;}
+     // Initial pause/play may precede OS spawn; never turn it into a fake process.
+     const earlyControl=['proxy_paused','play_requested','proxy_control_failed'].includes(event)&&role==='proxy'&&id===0;
+     if((!Number.isInteger(id)||id<1)&&!earlyControl||!['proxy','worker'].includes(role)){this.fail('local_runtime_unidentified');return;}
+--- /dev/null
++++ b/scripts/wrangler-bundle-observer.mjs
+@@ -0,0 +1,70 @@
++// Observational only. Payloads are compared in memory and never serialized.
++export const bundleHook=Symbol.for('unimarket.local.bundle-observer');
++const object=value=>value!==null&&typeof value==='object';
++const producers=new Set(['custom_build','bundle_callback','asset_refresh','unknown']);
++const relation=(a,b,compare)=>a==null||b==null?'unavailable':compare(a,b)?'same':'changed';
++function snapshot(data){
++  const bundle=data?.bundle,config=data?.config;
++  const source=typeof bundle?.entrypointSource==='string'?bundle.entrypointSource:null;
++  let modules=null;
++  if(Array.isArray(bundle?.modules)&&bundle.modules.every(m=>typeof m?.name==='string'&&typeof m?.type==='string'&&(typeof m.content==='string'||m.content instanceof Uint8Array)))
++    modules=bundle.modules.map(m=>({name:m.name,type:m.type,content:typeof m.content==='string'?m.content:new Uint8Array(m.content)}));
++  const publicConfig=object(config)?JSON.stringify({compatibilityDate:config.compatibilityDate??null,
++    compatibilityFlags:Array.isArray(config.compatibilityFlags)?[...config.compatibilityFlags]:null,
++    format:config.build?.format??null,bundle:config.build?.bundle??null}):null;
++  return {bundle,source,modules,publicConfig};
++}
++function sameModules(a,b){return a.length===b.length&&a.every((m,i)=>{
++  const n=b[i];if(m.name!==n.name||m.type!==n.type||typeof m.content!==typeof n.content)return false;
++  return typeof m.content==='string'?m.content===n.content:m.content.length===n.content.length&&m.content.every((v,j)=>v===n.content[j]);
++});}
++export function createBundleObserver(notify){
++  const events=new WeakMap(),bundles=new WeakMap(),configs=new WeakMap(),origins=new WeakMap();
++  let eventSerial=0,bundleSerial=0,configSerial=0,lastSelection=null,activeProducer='unknown';
++  const ordinal=(map,value,next)=>{if(!object(value))return null;if(!map.has(value))map.set(value,next());return map.get(value);};
++  const observe=(data,phase)=>{
++    if(!object(data)||!['received','construct','set_options'].includes(phase))return null;
++    let event=events.get(data);if(!event){event={id:++eventSerial,deliveries:0};events.set(data,event);}
++    if(phase==='received')event.deliveries++;
++    const current=snapshot(data),base=lastSelection;
++    const entry=base?relation(current.source,base.source,(a,b)=>a===b):current.source===null?'unavailable':'first';
++    const modules=base?relation(current.modules,base.modules,sameModules):current.modules===null?'unavailable':'first';
++    const config=base?relation(current.publicConfig,base.publicConfig,(a,b)=>a===b):current.publicConfig===null?'unavailable':'first';
++    const classification=event.deliveries>1?'repeated_event_identity':!base?'first_observation':
++      entry==='changed'||modules==='changed'?'changed_bundle_payload':config==='changed'?'public_configuration_changed':current.bundle===base.bundle?'reused_bundle_reference':
++        entry==='same'&&modules==='same'&&config==='same'?'same_visible_payload_new_reference':'new_reference_unclassified_payload';
++    const result={bundleEventOrdinal:event.id,bundleOrdinal:ordinal(bundles,data.bundle,()=>++bundleSerial),configurationOrdinal:ordinal(configs,data.config,()=>++configSerial),
++      bundlePhase:phase,bundleProducer:origins.get(data)??'unknown',deliveryRelation:event.deliveries>1?'repeated_delivery':event.deliveries===1?'first_delivery':'not_observed',
++      entrySourceRelation:entry,moduleSourceRelation:modules,publicConfigRelation:config,bundleClassification:classification,configurationFullyCompared:false};
++    if(phase!=='received')lastSelection=current;
++    notify(result);return result;
++  };
++  return {observe,
++    emit(controller,producer,config,bundle){const old=activeProducer;activeProducer=producers.has(producer)?producer:'unknown';try{return controller.emitBundleCompleteEvent(config,bundle);}finally{activeProducer=old;}},
++    makeEvent(config,bundle){const event={type:'bundleComplete',config,bundle};origins.set(event,activeProducer);return event;}};
++}
++
++export function instrumentBundleEvents(source){
++  if(source.includes('unimarket.local.bundle-observer'))throw new Error('local_bundle_observer_source_mismatch');
++  const hook="globalThis[Symbol.for('unimarket.local.bundle-observer')]";
++  const patchRegion=(startMarker,patch)=>{
++    const start=source.indexOf(startMarker),end=source.indexOf('//#endregion',start);
++    if(start<0||end<start)throw new Error('local_bundle_observer_source_mismatch');
++    source=source.slice(0,start)+patch(source.slice(start,end))+source.slice(end);
++  };
++  const once=(text,from,to)=>{if(text.split(from).length!==2)throw new Error('local_bundle_observer_source_mismatch');return text.replace(from,to);};
++  patchRegion('BundlerController = class',text=>{
++    text=once(text,'this.emitBundleCompleteEvent(config, {',hook+".emit(this,'custom_build',config, {");
++    text=once(text,'this.emitBundleCompleteEvent(config, newBundle);',hook+".emit(this,'bundle_callback',config,newBundle);");
++    text=once(text,'this.emitBundleCompleteEvent(config, this.#currentBundle);',hook+".emit(this,'asset_refresh',config,this.#currentBundle);");
++    const pattern=/emitBundleCompleteEvent\(config, bundle\) \{\s*this\.bus\.dispatch\(\{\s*type: "bundleComplete",\s*config,\s*bundle\s*\}\);\s*\}/;
++    if(!pattern.test(text))throw new Error('local_bundle_observer_source_mismatch');
++    return text.replace(pattern,'emitBundleCompleteEvent(config,bundle){this.bus.dispatch('+hook+'.makeEvent(config,bundle));}');
++  });
++  patchRegion('LocalRuntimeController = class extends RuntimeController',text=>{
++    text=once(text,'onBundleComplete(data) {','onBundleComplete(data) {'+hook+".observe(data,'received');");
++    text=once(text,'this.#mf = new miniflare.Miniflare(miniflareOptions);',hook+".observe(data,'construct');this.#mf = new miniflare.Miniflare(miniflareOptions);");
++    return once(text,'await this.#mf.setOptions(miniflareOptions);',hook+".observe(data,'set_options');await this.#mf.setOptions(miniflareOptions);");
++  });
++  return source;
++}
+--- /dev/null
++++ b/tests/worker-bundle-observer.test.mjs
+@@ -0,0 +1,80 @@
++// Offline classification only. No CLI, filesystem payload reads, sockets or HTTP.
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import vm from 'node:vm';
++import {readFile} from 'node:fs/promises';
++import {createBundleObserver,instrumentBundleEvents,bundleHook} from '../scripts/wrangler-bundle-observer.mjs';
++import {instrumentControlEnqueue} from '../scripts/wrangler-control-generation.mjs';
++import {runtimeEvent} from '../scripts/runtime-diagnostic.mjs';
++const config=()=>({compatibilityDate:'2026-11-25',compatibilityFlags:['nodejs_compat'],build:{format:'modules',bundle:false},bindings:{private:'DO_NOT_FORWARD'}});
++const bundle=()=>({entrypointSource:'export default {}',modules:[{name:'synthetic.js',type:'esm',content:'export const value=1'}]});
++const event=(cfg=config(),value=bundle())=>({type:'bundleComplete',config:cfg,bundle:value});
++test('misma identidad de evento se distingue de nuevas referencias',()=>{
++  const rows=[],observer=createBundleObserver(row=>rows.push(row)),a=event();
++  observer.observe(a,'received');observer.observe(a,'construct');
++  const repeated=observer.observe(a,'received');assert.equal(repeated.bundleEventOrdinal,1);assert.equal(repeated.bundleClassification,'repeated_event_identity');
++  const other=observer.observe(event(a.config,a.bundle),'received');assert.equal(other.bundleEventOrdinal,2);assert.equal(other.bundleOrdinal,1);assert.equal(other.bundleClassification,'reused_bundle_reference');
++});
++test('contenido visible igual con referencias nuevas no demuestra duplicado ni configuración completa igual',()=>{
++  const observer=createBundleObserver(()=>{});observer.observe(event(),'construct');
++  const next=event();next.config.bindings.private='OTHER_DO_NOT_FORWARD';
++  const row=observer.observe(next,'set_options');assert.equal(row.bundleClassification,'same_visible_payload_new_reference');assert.equal(row.configurationFullyCompared,false);
++  assert.ok(!JSON.stringify(row).includes('DO_NOT_FORWARD'));
++});
++test('cambio de entrypoint o módulos se distingue de repetición visible',()=>{
++  for(const change of [data=>{data.bundle.entrypointSource+=';';},data=>{data.bundle.modules[0].content+=';';}]){
++    const observer=createBundleObserver(()=>{});observer.observe(event(),'construct');const next=event();change(next);
++    assert.equal(observer.observe(next,'set_options').bundleClassification,'changed_bundle_payload');
++  }
++});
++test('se toma snapshot de bytes; mutar el mismo bundle no es una prueba de igualdad',()=>{
++  const observer=createBundleObserver(()=>{}),a=event();a.bundle.modules[0].content=new Uint8Array([1,2]);observer.observe(a,'construct');a.bundle.modules[0].content[0]=3;
++  const row=observer.observe(a,'set_options');assert.equal(row.moduleSourceRelation,'changed');assert.equal(row.bundleClassification,'changed_bundle_payload');
++});
++test('sin contenido de módulos se clasifica incompleto y nunca se lee filePath',()=>{
++  const observer=createBundleObserver(()=>{}),make=()=>{const data=event();data.bundle.modules=[{name:'synthetic',type:'esm',get filePath(){throw new Error('file_read_forbidden');}}];return data;};
++  observer.observe(make(),'construct');const row=observer.observe(make(),'set_options');assert.equal(row.moduleSourceRelation,'unavailable');assert.equal(row.bundleClassification,'new_reference_unclassified_payload');
++});
++test('cambio público de compatibilidad es distinto de cambio de código',()=>{
++  const observer=createBundleObserver(()=>{});observer.observe(event(),'construct');const next=event();next.config.compatibilityDate='2026-11-26';
++  const row=observer.observe(next,'set_options');assert.equal(row.entrySourceRelation,'same');assert.equal(row.bundleClassification,'public_configuration_changed');
++});
++test('mismo objeto de evento mutado sigue siendo identidad repetida, sin ocultar cambio de fuente',()=>{
++  const observer=createBundleObserver(()=>{}),data=event();observer.observe(data,'received');observer.observe(data,'construct');data.bundle.entrypointSource+=';';
++  const row=observer.observe(data,'received');assert.equal(row.bundleClassification,'repeated_event_identity');assert.equal(row.entrySourceRelation,'changed');assert.equal(row.configurationFullyCompared,false);
++});
++test('productor fijo se conserva aunque el evento se entregue fuera de la pila del emisor',async()=>{
++  const source=await readFile(new URL('../node_modules/wrangler/wrangler-dist/cli.js',import.meta.url),'utf8');
++  const transformed=instrumentBundleEvents(source);assert.throws(()=>instrumentBundleEvents(transformed),/source_mismatch/);assert.throws(()=>instrumentBundleEvents('unknown'),/source_mismatch/);
++  assert.ok(instrumentControlEnqueue(transformed).includes('unimarket.local.control-generation'));
++  const method=transformed.match(/emitBundleCompleteEvent\(config,bundle\)\{this\.bus\.dispatch\([^\n]+\);\}/)?.[0];assert.ok(method);
++  const observer=createBundleObserver(()=>{}),context=vm.createContext();context[bundleHook]=observer;
++  const controller=new vm.Script('({'+method+'})').runInContext(context);let emitted;controller.bus={dispatch:value=>{emitted=value;}};
++  for(const producer of ['custom_build','bundle_callback','asset_refresh']){
++    const cfg=config(),data=bundle();observer.emit(controller,producer,cfg,data);
++    assert.equal(emitted.config,cfg);assert.equal(emitted.bundle,data);assert.deepEqual(Object.keys(emitted),['type','config','bundle']);
++    await Promise.resolve();assert.equal(observer.observe(emitted,'received').bundleProducer,producer);
++  }
++});
++test('observación seleccionada ocurre antes de constructor y setOptions, con el mismo ordinal de evento recibido',async()=>{
++  const source=instrumentBundleEvents(await readFile(new URL('../node_modules/wrangler/wrangler-dist/cli.js',import.meta.url),'utf8'));
++  const local=source.slice(source.indexOf('LocalRuntimeController = class extends RuntimeController'));
++  assert.ok(local.includes("onBundleComplete(data) {globalThis[Symbol.for('unimarket.local.bundle-observer')].observe(data,'received');"));
++  const start=local.indexOf('const miniflareOptions ='),end=local.indexOf('const userWorkerInspectorUrl =',start);assert.ok(end>start);
++  const rows=[],observer=createBundleObserver(row=>rows.push(row)),context=vm.createContext({miniflare:{convertV4MiniflareOptions:value=>value,Miniflare:class{
++    constructor(){assert.equal(rows.at(-1).bundlePhase,'construct');this.ready=Promise.resolve('synthetic-ready');}
++    setOptions(){assert.equal(rows.at(-1).bundlePhase,'set_options');return Promise.resolve();}
++  }},logger$4:{log:()=>{}},chalk:{dim:value=>value}});context[bundleHook]=observer;
++  const call=new vm.Script('(async(data,state)=>{const options={};'+local.slice(start,end).replaceAll('this.#mf','state.mf')+'})').runInContext(context);
++  const state={},first=event(),second=event();observer.observe(first,'received');await call(first,state);observer.observe(second,'received');await call(second,state);
++  assert.deepEqual(rows.map(row=>[row.bundleEventOrdinal,row.bundlePhase]),[[1,'received'],[1,'construct'],[2,'received'],[2,'set_options']]);
++});
++test('filtro de salida descarta datos y clasificaciones ajenos',()=>{
++  const row=runtimeEvent('preparation','bundle_event_classified',{role:'worker',bundleEventOrdinal:2,bundleClassification:'DO_NOT_FORWARD',bundleProducer:'DO_NOT_FORWARD',secret:'DO_NOT_FORWARD',configurationFullyCompared:true});
++  assert.equal(row.bundleClassification,null);assert.equal(row.bundleProducer,null);assert.equal(row.configurationFullyCompared,false);assert.ok(!JSON.stringify(row).includes('DO_NOT_FORWARD'));
++});
++test('intento 07 no contiene procedencia ni comparación que permita identificar un duplicado',async()=>{
++  const url=new URL('../docs/testing/evidencias/sprint2-k6-validacion-integrada-07-preparacion.json',import.meta.url),bytes=await readFile(url),data=JSON.parse(bytes);
++  const update=data.diagnostics.find(row=>row.event==='update_started'&&row.generation===2);assert.ok(update);
++  assert.equal(update.bundleEventOrdinal,undefined);assert.equal(update.bundleClassification,undefined);assert.deepEqual(await readFile(url),bytes);
++});
+--- a/tests/worker-lifecycle.test.mjs
++++ b/tests/worker-lifecycle.test.mjs
+@@ -325,3 +325,36 @@
+   await assert.rejects(guard.waitReady(clock),e=>e.category==='local_preparation_timeout');
+   assert.equal(guard.isReady(),false);assert.equal(guard.started,false);
+ });
++test('evento duplicado clasificado sigue bloqueado al intentar una segunda actualización',async()=>{
++  const h=observerHarness(),proxy=h.create(),trace=h.restore.bundleObserver;
++  const first={type:'bundleComplete',config:{compatibilityDate:'2026-11-25'},bundle:{entrypointSource:'synthetic',modules:[]}};
++  trace.observe(first,'received');trace.observe(first,'construct');const app=h.create({workers:[{config:{name:'application'}}]});
++  for(let i=0;i<8;i++)await Promise.resolve();
++  const guard=new WorkerLifecycle(token);let sent=0;
++  const deliver=()=>{for(const event of h.events.slice(sent))guard.message({type:'unimarket-lifecycle-v1',token,...event});sent=h.events.length;};
++  try{
++    deliver();guard.logReady();await proxy.dispatchFetch('http://dummy/cdn-cgi/ProxyWorker/pause',h.control({cf:{hostMetadata:{type:'pause'}}}));deliver();
++    const next={...first,bundle:{...first.bundle}};trace.observe(next,'received');trace.observe(next,'set_options');
++    await app.setOptions({killExisting:true});deliver();
++    const accepted=guard.events.find(e=>e.event==='termination_request_accepted');assert.equal(accepted.bundleEventOrdinal,2);
++    assert.equal(guard.events.find(e=>e.event==='expected_runtime_exit').bundleEventOrdinal,2);
++    await proxy.dispatchFetch(input,h.control(init));deliver();assert.equal(guard.isReady(),true);
++    trace.observe(next,'received');const classification=trace.observe(next,'set_options');assert.equal(classification.bundleClassification,'repeated_event_identity');
++    assert.throws(()=>app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);deliver();
++    assert.equal(guard.failure,'local_startup_update_limit');
++    const update=guard.events.find(e=>e.event==='update_started'&&e.generation===2);assert.equal(update.bundleEventOrdinal,2);
++    const metadata=guard.events.filter(e=>e.event==='bundle_event_classified').at(-1);assert.equal(metadata.bundleClassification,'repeated_event_identity');assert.equal(metadata.configurationFullyCompared,false);
++    assert.equal(guard.started,false);
++  }finally{h.restore();}
++});
++test('setOptions sin evento seleccionado no hereda falsamente el bundle inicial',async()=>{
++  const h=observerHarness(),trace=h.restore.bundleObserver;
++  const first={type:'bundleComplete',config:{},bundle:{entrypointSource:'synthetic',modules:[]}};
++  trace.observe(first,'received');trace.observe(first,'construct');const app=h.create({workers:[{config:{name:'application'}}]});for(let i=0;i<8;i++)await Promise.resolve();
++  try{
++    await app.setOptions({killExisting:true});
++    const update=h.events.find(e=>e.event==='update_started');assert.equal(update.bundleEventOrdinal,undefined);
++    const request=h.events.find(e=>e.event==='termination_requested');assert.equal(request.bundleEventOrdinal,undefined);
++    const exited=h.events.find(e=>e.event==='runtime_exited');assert.equal(exited.bundleEventOrdinal,undefined);
++  }finally{h.restore();}
++});

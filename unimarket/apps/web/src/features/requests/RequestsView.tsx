@@ -1,0 +1,54 @@
+import { useEffect, useRef, useState } from 'react';
+import { useSession } from '../../app/session.js';
+import { ApiError } from '../../infrastructure/api-client.js';
+import type { Decision, PurchaseRequest } from '../../infrastructure/api-client.js';
+import { statusLabel } from './RequestAction.js';
+export function RequestsView() {
+  const { actor, api } = useSession();
+  const [direction, setDirection] = useState<'sent' | 'received'>('sent');
+  const [items, setItems] = useState<PurchaseRequest[]>([]); const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(''); const [revision, setRevision] = useState(0);
+  const deciding = useRef(false); const [decisionBusy, setDecisionBusy] = useState(false);
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  useEffect(() => {
+    let current = true; setBusy(true); setError(''); setItems([]);
+    api.requests(direction).then(result => { if (current) setItems(result.items); }).catch(error => {
+      if (current) setError(error instanceof ApiError ? error.message : 'No se pudieron consultar las solicitudes.');
+    }).finally(() => { if (current) setBusy(false); });
+    return () => { current = false; };
+  }, [api, direction, revision]);
+  async function decide(id: string, status: Decision) {
+    if (deciding.current) return;
+    deciding.current = true; setDecisionBusy(true); setError('');
+    try {
+      const row = await api.decide(id, status);
+      if (mounted.current) setItems(previous => previous.map(item => item.id === row.id ? row : item));
+    } catch (error) {
+      if (!mounted.current) return;
+      setError(error instanceof ApiError ? error.message : 'No se pudo confirmar la decisión.');
+      // Read actual state after a conflict/uncertain write. Never show optimistic success.
+      try {
+        const row = await api.request(id);
+        if (mounted.current) setItems(previous => previous.map(item => item.id === row.id ? row : item));
+      } catch { if (mounted.current) setItems([]); }
+    } finally { deciding.current = false; if (mounted.current) setDecisionBusy(false); }
+  }
+  return <section><h1>Mis solicitudes</h1>
+    <div className="heading-row"><div role="group" aria-label="Dirección de solicitudes">
+      <button disabled={decisionBusy} aria-pressed={direction === 'sent'} onClick={() => setDirection('sent')}>Enviadas</button>{' '}
+      <button disabled={decisionBusy} aria-pressed={direction === 'received'} onClick={() => setDirection('received')}>Recibidas</button>
+    </div><button disabled={busy || decisionBusy} onClick={() => setRevision(n => n + 1)}>Actualizar solicitudes</button></div>
+    {busy && <p role="status">Cargando solicitudes…</p>}{error && <p role="alert">{error}</p>}
+    {!busy && !error && !items.length && <p>No hay solicitudes en esta lista.</p>}
+    <div className="catalog-grid">{items.map(item => <article className="card" key={item.id}>
+      <h2>{statusLabel[item.status]}</h2><p className="reference">Producto: {item.product_id}</p>
+      <p className="reference">Solicitud: {item.id}</p><p>Creada: <time dateTime={item.created_at}>{item.created_at}</time></p>
+      {item.decided_at && <p>Decisión: <time dateTime={item.decided_at}>{item.decided_at}</time></p>}
+      {item.seller_id === actor?.user_id && item.status === 'pending' && <div className="request-actions">
+        <button disabled={decisionBusy} onClick={() => void decide(item.id, 'accepted')}>Aceptar para continuar</button>{' '}
+        <button disabled={decisionBusy} onClick={() => void decide(item.id, 'rejected')}>Rechazar solicitud</button>
+      </div>}
+    </article>)}</div>
+  </section>;
+}

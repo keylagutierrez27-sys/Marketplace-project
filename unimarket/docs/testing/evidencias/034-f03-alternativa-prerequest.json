@@ -1,0 +1,39 @@
+{
+  "status": "passed_local_prerequest_alternative",
+  "exitCode": 0,
+  "candidateSha256": "5278dfee0715dbb5049c62d253ec44911acee6f32e94c2cce4c8b6ecdcd7fb92",
+  "verifiedVersions": {"postgres":"17.12","postgrest":"12.2.3"},
+  "installationAsOrdinaryPostgres": {"exitCode":0,"sqlstate":"00000","superuser":false,"triggerBefore":false,"triggerAfter":false},
+  "baseline": [
+    {"method":"POST","http":500,"code":"55000","unchanged":true},
+    {"method":"PATCH","http":500,"code":"55000","unchanged":true},
+    {"method":"DELETE","http":500,"code":"55000","unchanged":true}
+  ],
+  "prerequest": [
+    {"method":"POST","route":"canonical","http":401,"code":"42501","guardMessageMatched":true,"unchanged":true},
+    {"method":"PATCH","route":"canonical","http":401,"code":"42501","guardMessageMatched":true,"unchanged":true},
+    {"method":"DELETE","route":"canonical","http":401,"code":"42501","guardMessageMatched":true,"unchanged":true},
+    {"method":"POST","route":"encoded","http":401,"code":"42501","guardMessageMatched":true,"unchanged":true},
+    {"method":"POST","route":"trailing_slash","http":404,"code":null,"guardMessageMatched":false,"unchanged":true},
+    {"method":"PUT","route":"canonical","http":401,"code":"42501","guardMessageMatched":true,"unchanged":true}
+  ],
+  "countsBeforeAndAfter":{"members":4,"products":4,"requests":3},
+  "publicGet":{"http":200,"count":2,"sevenFields":true,"filtersMatch":true},
+  "headHttp":200,
+  "baseAnonymousReads":{"unimarket_demo_members":401,"unimarket_products":401,"unimarket_purchase_requests":401},
+  "authenticatedReadOnlyRpc":{"http":200,"resultTrue":true},
+  "guardNotExposedAsRpc":true,
+  "directSqlStates":{"POST":"55000","PATCH":"55000","DELETE":"55000"},
+  "existingMetadataAclRlsUnchanged":true,
+  "membershipsUnchanged":true,
+  "dataUnchanged":true,
+  "migratorUnchanged":true,
+  "newGuard":{"owner":"postgres","securityDefiner":false,"searchPathEmpty":true,"anonExecute":true,"anonSchemaCreate":false,"anonViewDml":false},
+  "labResourcesRemoved":true,
+  "finalInventory":{"remainingLabContainers":0,"remainingLabNetworks":0},
+  "supabaseContacted":false,
+  "supabaseEquivalence":false,
+  "F03":"failed",
+  "runState":"blocked",
+  "T034":"pending"
+}

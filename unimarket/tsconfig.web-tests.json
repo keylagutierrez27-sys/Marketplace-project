@@ -1,0 +1,9 @@
+{
+  "extends": "./apps/web/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./test-results/web",
+    "rootDir": "./apps/web/src"
+  },
+  "include": ["apps/web/src"]
+}

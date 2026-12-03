@@ -1,0 +1,15 @@
+{
+  "protocol": "f03-local-v1",
+  "source": "operator_reported",
+  "versionsVerifiedAtRegistration": false,
+  "postgres": {
+    "tag": "postgres:17.12",
+    "version": "17.12",
+    "digest": "postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9"
+  },
+  "postgrest": {
+    "tag": "postgrest/postgrest:v12.2.3",
+    "version": "12.2.3",
+    "digest": "postgrest/postgrest@sha256:729bf65c733b73f5b52777f0e4b853f22ed73aa67a22d38269d289779b0a8401"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-02",
+  "preparationsThisIntervention": 1,
+  "mode": "prepare-only",
+  "status": "blocked-or-failed-local",
+  "category": "local_worker_exited",
+  "commandExitCode": 1,
+  "playConfirmed": false,
+  "k6Started": false,
+  "businessRequestsIssued": false,
+  "providerContacted": false,
+  "diagnostics": [
+    {
+      "stage": "preparation",
+      "event": "observer_ready",
+      "role": "supervisor",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_spawned",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_spawned",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_exited",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": "SIGKILL",
+      "errorCategory": "process_signaled"
+    },
+    {
+      "stage": "preparation",
+      "event": "supervision_failed",
+      "role": "supervisor",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": "local_worker_exited"
+    }
+  ],
+  "workerdExitDetailsMissing": false,
+  "temporaryResourcesRemoved": true,
+  "historicalAttemptsProfileAndTasksUnchanged": true
+}

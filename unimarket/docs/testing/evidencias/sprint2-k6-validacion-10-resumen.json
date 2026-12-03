@@ -1,0 +1,15 @@
+{
+  "stage": "proxy_play_preparation",
+  "category": "local_startup_update_limit",
+  "exitCode": 1,
+  "generation": 1,
+  "completedInitialReplacements": 1,
+  "rejectedUpdateGeneration": 2,
+  "workerOrdinal": 3,
+  "currentWorkerAliveBeforeCleanup": true,
+  "playAck204Confirmed": false,
+  "k6Started": false,
+  "providerContacted": false,
+  "temporaryResourcesRemoved": true,
+  "historicalFilesTasksProfileUnchanged": true
+}

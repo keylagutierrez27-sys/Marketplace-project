@@ -1,0 +1,828 @@
+--- a/scripts/apply-mvp-manual.ps1
++++ b/scripts/apply-mvp-manual.ps1
+@@ -1,156 +1,71 @@
+ #requires -Version 7.0
+-# Separate, operator-only application procedure. Never imports the preview helper.
+-$ErrorActionPreference = 'Stop'
+-if ($args.Count -ne 0) { throw 'No se admiten argumentos ni credenciales en linea.' }
+-if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
+-    throw 'Se requiere una PowerShell humana independiente, sin redirecciones.'
++param(
++    [ValidateSet('diagnostic','application','check-only')][string]$Mode='check-only',
++    [switch]$LocalLab,
++    [string]$LabRequestPath
++)
++$ErrorActionPreference='Stop'
++if ($args.Count -ne 0) {
++    @{category='unsupported_arguments';remoteEnabled=$false;cliExecuted=$false} | ConvertTo-Json -Compress
++    return
+ }
+-foreach ($marker in @('CODEX_THREAD_ID', 'CODEX_SANDBOX', 'CODEX_CI', 'CI', 'GITHUB_ACTIONS')) {
+-    if ([Environment]::GetEnvironmentVariable($marker, 'Process')) {
+-        throw 'No ejecutar desde Codex o CI; usar PowerShell independiente.'
++# No real project operation: stop before prompts, copies or CLI invocation.
++if (-not $LocalLab) {
++    @{category='remote_operation_disabled';remoteEnabled=$false;cliExecuted=$false} | ConvertTo-Json -Compress
++    return
++}
++$root=Split-Path -Parent $PSScriptRoot
++$workspace=$null; $password=$null; $stage='local_scope'; $answer=$null
++try {
++    $requestPath=[IO.Path]::GetFullPath($LabRequestPath)
++    $labRoot=Split-Path -Parent $requestPath
++    $tempRoot=[IO.Path]::GetFullPath([IO.Path]::GetTempPath()).TrimEnd('\','/')
++    if ((Split-Path -Parent $labRoot).TrimEnd('\','/') -ine $tempRoot -or
++        (Split-Path -Leaf $labRoot) -notmatch '^unimarket-explicit-windows-[a-f0-9]{32}$' -or
++        (Split-Path -Leaf $requestPath) -cne 'request.json' -or
++        ((Get-Item -LiteralPath $labRoot).Attributes -band [IO.FileAttributes]::ReparsePoint)) { throw 'lab_scope_invalid' }
++    $request=[IO.File]::ReadAllText($requestPath) | ConvertFrom-Json -AsHashtable
++    if ($request.Count -ne 4 -or @('profile','expectedHash','confirmedHost','confirmedPort').Where({-not $request.ContainsKey($_)}).Count -gt 0) { throw 'request_override_rejected' }
++    $profile=$request.profile
++    if ($profile.target -cne 'local-lab' -or $profile.projectRef -cne '' -or $profile.host -cnotin @('localhost','127.0.0.1') -or
++        [IO.Path]::GetFullPath((Split-Path -Parent $profile.caPath)) -ine $labRoot -or
++        $request.confirmedHost -cne $profile.host -or $request.confirmedPort -ne $profile.port) { throw 'local_target_mismatch' }
++    $uniMarketFilename='20261125000100_product_purchase_requests.sql'
++    $uniMarketHash='1d799830fc2757086c3ca6aa0b40c1ebdb39a568ecdc300a3342e9833bb54dd4'
++    if ((Get-FileHash -LiteralPath (Join-Path $root "supabase/migrations/$uniMarketFilename") -Algorithm SHA256).Hash.ToLowerInvariant() -cne $uniMarketHash) { throw 'protected_migration_hash_mismatch' }
++    $filename='20000101000000_lab_only.sql'; $source=Join-Path $labRoot $filename
++    $labSql="CREATE TABLE public.explicit_channel_lab_marker (id integer PRIMARY KEY);`n"
++    $expectedHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($labSql))).ToLowerInvariant()
++    if ($request.expectedHash -cne $expectedHash -or
++        (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expectedHash) { throw 'candidate_hash_mismatch' }
++    $stage='isolation'; $workspace=Join-Path $labRoot ('work-'+[Guid]::NewGuid().ToString('N'))
++    $migrations=Join-Path $workspace 'supabase/migrations'
++    [void][IO.Directory]::CreateDirectory($migrations)
++    Copy-Item -LiteralPath $source -Destination (Join-Path $migrations $filename)
++    [IO.File]::WriteAllText((Join-Path $workspace 'supabase/config.toml'),"project_id='explicit_windows_lab'`n[db]`nport=5432`nshadow_port=54320`nmajor_version=17`n[db.seed]`nenabled=false`n")
++    $files=@(Get-ChildItem -LiteralPath $migrations -File -Force)
++    if ($files.Count -ne 1 -or $files[0].Name -cne $filename -or
++        (Get-FileHash -LiteralPath $files[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expectedHash) { throw 'isolated_plan_mismatch' }
++    Import-Module (Join-Path $PSScriptRoot 'explicit-db-channel.psm1') -Force
++    if ($Mode -eq 'check-only') {
++        $null=New-ExplicitPlan $profile $workspace 'diagnostic'
++        $answer=@{category='local_plan_ready';remoteEnabled=$false;cliExecuted=$false}
++    } else {
++        $stage='consent'
++        if ($Mode -eq 'application' -and
++            (Read-Host "Hash de laboratorio confirmado $expectedHash; escribe APLICAR") -cne 'APLICAR') { throw 'operator_cancelled' }
++        $password=Read-ExplicitPassword
++        $stage='local_cli'
++        $answer=Invoke-ExplicitLocalCli $profile $workspace $Mode $password -ApplicationGuardsPassed:($Mode -eq 'application')
+     }
+ }
+-
+-$root = Split-Path -Parent $PSScriptRoot
+-$filename = '20261125000100_product_purchase_requests.sql'
+-$expectedHash = '1d799830fc2757086c3ca6aa0b40c1ebdb39a568ecdc300a3342e9833bb54dd4'
+-$candidate = Join-Path $root "supabase/migrations/$filename"
+-$cli = Join-Path $root 'node_modules/@supabase/cli-windows-x64/bin/supabase.exe'
+-$workspace = $null
+-$cliEnvironment = $null
+-$stage = 'preflight'
+-$attempted = $false
+-
+-function Read-HiddenText([string]$Prompt) {
+-    $secureValue = Read-Host $Prompt -AsSecureString
+-    $buffer = [IntPtr]::Zero
+-    try {
+-        $buffer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureValue)
+-        return [Runtime.InteropServices.Marshal]::PtrToStringBSTR($buffer)
+-    }
+-    finally {
+-        if ($buffer -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($buffer) }
+-        $secureValue.Dispose()
++catch { $answer=@{category='local_guard_or_execution_failed';stage=$stage;remoteEnabled=$false} }
++finally {
++    if ($password) { $password.Dispose() }
++    if ($workspace -and (Test-Path -LiteralPath $workspace)) {
++        $resolved=[IO.Path]::GetFullPath($workspace)
++        if ((Split-Path -Parent $resolved) -ine $labRoot -or (Split-Path -Leaf $resolved) -notmatch '^work-[a-f0-9]{32}$') { throw 'cleanup_scope_invalid' }
++        Remove-Item -LiteralPath $resolved -Recurse -Force
+     }
+ }
+-
+-function Invoke-CapturedCli([string[]]$Arguments) {
+-    $info = [Diagnostics.ProcessStartInfo]::new()
+-    $info.FileName = $cli
+-    $info.WorkingDirectory = $workspace
+-    $info.UseShellExecute = $false
+-    $info.CreateNoWindow = $true
+-    $info.RedirectStandardInput = $true
+-    $info.RedirectStandardOutput = $true
+-    $info.RedirectStandardError = $true
+-    $info.Environment.Clear()
+-    foreach ($item in $cliEnvironment.GetEnumerator()) { $info.Environment[$item.Key] = $item.Value }
+-    foreach ($argument in $Arguments) { $info.ArgumentList.Add($argument) }
+-    $process = [Diagnostics.Process]::new()
+-    $process.StartInfo = $info
+-    try {
+-        if (-not $process.Start()) { throw 'process_start' }
+-        # No yes/Enter/password is sent through stdin. Only the validated
+-        # application path below adds the explicitly authorized --yes flag.
+-        $process.StandardInput.Close()
+-        $stdout = $process.StandardOutput.ReadToEndAsync()
+-        $stderr = $process.StandardError.ReadToEndAsync()
+-        if (-not $process.WaitForExit(60000)) {
+-            $process.Kill($true)
+-            $process.WaitForExit()
+-            throw 'process_timeout'
+-        }
+-        return @{ Code = $process.ExitCode; Out = $stdout.GetAwaiter().GetResult(); Err = $stderr.GetAwaiter().GetResult() }
+-    }
+-    finally { $info.Environment.Clear(); $process.Dispose() }
+-}
+-
+-try {
+-    if ((Get-FileHash -LiteralPath $candidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expectedHash) {
+-        throw 'candidate_hash_mismatch'
+-    }
+-    if (-not (Test-Path -LiteralPath $cli -PathType Leaf)) { throw 'cli_missing' }
+-
+-    $stage = 'target'
+-    $projectRef = Read-HiddenText 'Referencia del proyecto dedicado UniMarket Desarrollo'
+-    $dashboardRef = Read-HiddenText 'Referencia comprobada de forma independiente en Dashboard'
+-    if ($projectRef -cnotmatch '^[a-z]{20}$' -or $projectRef -cne $dashboardRef) { throw 'target_mismatch' }
+-    $dashboardRef = $null
+-    if ((Read-Host 'Confirma destino exclusivo de desarrollo y aplicacion de este hash: escribe APLICAR') -cne 'APLICAR') {
+-        throw 'operator_cancelled'
+-    }
+-
+-    $stage = 'preparation'
+-    $workspace = Join-Path ([IO.Path]::GetTempPath()) ('unimarket-apply-' + [Guid]::NewGuid().ToString('N'))
+-    $migrationDirectory = Join-Path $workspace 'supabase/migrations'
+-    [void][IO.Directory]::CreateDirectory($migrationDirectory)
+-    $isolatedCandidate = Join-Path $migrationDirectory $filename
+-    Copy-Item -LiteralPath $candidate -Destination $isolatedCandidate
+-    Copy-Item -LiteralPath (Join-Path $root 'supabase/config.toml') -Destination (Join-Path $workspace 'supabase/config.toml')
+-    $files = @(Get-ChildItem -LiteralPath $migrationDirectory -File -Force)
+-    if ($files.Count -ne 1 -or $files[0].Name -cne $filename -or
+-        (Get-FileHash -LiteralPath $isolatedCandidate -Algorithm SHA256).Hash.ToLowerInvariant() -cne $expectedHash) {
+-        throw 'isolated_plan_mismatch'
+-    }
+-
+-    $cliEnvironment = @{}
+-    foreach ($name in @('PATH', 'SystemRoot', 'WINDIR', 'ComSpec', 'PATHEXT')) {
+-        $value = [Environment]::GetEnvironmentVariable($name, 'Process')
+-        if ($value) { $cliEnvironment[$name] = $value }
+-    }
+-    foreach ($name in @('TEMP', 'TMP', 'HOME', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA')) {
+-        $cliEnvironment[$name] = $workspace
+-    }
+-    $cliEnvironment['SUPABASE_TELEMETRY_DISABLED'] = '1'
+-    $cliEnvironment['UNIMARKET_TARGET'] = 'development'
+-    $cliEnvironment['UNIMARKET_ENV_SOURCE'] = 'process'
+-
+-    $stage = 'cli'
+-    $version = Invoke-CapturedCli -Arguments @('--version')
+-    if ($version.Code -ne 0 -or $version.Out.Trim() -cnotmatch '^3\.\d+\.\d+(?:[-+][\w.-]+)?$') {
+-        throw 'cli_version_unconfirmed'
+-    }
+-    $version = $null
+-
+-    $stage = 'configuration'
+-    $cliEnvironment['SUPABASE_ACCESS_TOKEN'] = Read-HiddenText 'SUPABASE_ACCESS_TOKEN temporal'
+-    $cliEnvironment['SUPABASE_DB_PASSWORD'] = Read-HiddenText 'SUPABASE_DB_PASSWORD temporal'
+-    foreach ($name in @('SUPABASE_ACCESS_TOKEN', 'SUPABASE_DB_PASSWORD')) {
+-        if ([string]::IsNullOrWhiteSpace($cliEnvironment[$name])) { throw 'missing_credentials' }
+-    }
+-    $operationArgs = @('db', 'push', "--remote=$projectRef", '--workdir', $workspace, '--output-format', 'json')
+-    if (@($operationArgs | Where-Object { $_ -like '--remote=*' }).Count -ne 1 -or
+-        $operationArgs[2] -cne "--remote=$projectRef" -or $operationArgs -contains '--yes') {
+-        throw 'argument_target_mismatch'
+-    }
+-    # Hash, confirmed target, APLICAR and the single-migration copy passed.
+-    # Add consent only here; --version never receives this flag.
+-    $operationArgs += '--yes'
+-    Write-Output 'Plan local: una unica migracion, hash confirmado y destino_coincide=true. Sin seed ni otras migraciones locales.'
+-    $stage = 'application'
+-    $attempted = $true
+-    $result = Invoke-CapturedCli -Arguments $operationArgs
+-    if ($result.Code -ne 0) {
+-        $category = 'otra'
+-        $response = $result.Out + "`n" + $result.Err
+-        if ($response -match 'HostedMutationConsentRequiredError|HostedMutationDeclinedError') { $category = 'consentimiento' }
+-        elseif ($response -match 'invalid access token|not logged in|authentication failed|invalid database password|28P01') { $category = 'autenticacion' }
+-        elseif ($response -match 'permission denied|insufficient privilege|must be owner') { $category = 'permisos' }
+-        elseif ($response -match 'ETIMEDOUT|ENOTFOUND|ECONNREFUSED|ECONNRESET|network is unreachable') { $category = 'conexion' }
+-        Write-Output "etapa=application; categoria=$category; salida=$($result.Code); argumento_destino_coincide=true; detenido_sin_reintento."
+-    }
+-    else {
+-        Write-Output 'etapa=application; categoria=salida_0_requiere_verificacion_metadatos; salida=0; argumento_destino_coincide=true; T034_pendiente.'
+-    }
+-}
+-catch {
+-    # Never print exception text, CLI logs, environment values or private paths.
+-    Write-Output "etapa=$stage; categoria=verificacion_o_ejecucion_no_completada; intento_aplicacion=$attempted; detenido_sin_reintento."
+-}
+-finally {
+-    if ($cliEnvironment) { $cliEnvironment.Clear() }
+-    $projectRef = $null; $dashboardRef = $null; $response = $null; $result = $null; $version = $null
+-    # No recursive deletion, no business-data cleanup. The isolated directory
+-    # contains copied config/SQL and any CLI metadata; its path is not printed.
+-    Remove-Item Function:\Read-HiddenText, Function:\Invoke-CapturedCli -ErrorAction SilentlyContinue
+-}
++$answer | ConvertTo-Json -Depth 5 -Compress
+--- a/tools/explicit-db-channel/channel.mjs
++++ b/tools/explicit-db-channel/channel.mjs
+@@ -1,4 +1,4 @@
+-// Review-only, offline preparation. No child_process, network, filesystem or env loader.
++// Shared password-free preparation plus offline test channel. No process/network/env loader.
+ import { inspect } from 'node:util';
+ 
+ export const CLI_VERSION = '3.4.0';
+@@ -35,6 +35,28 @@
+     !/[\r\n\0]/.test(value) && !value.split(/[\\/]/).includes('..');
+ }
+ 
++// Password-free constructor shared with PowerShell; neither branch executes CLI.
++export function buildPasswordFreePlan(input) {
++  exactKeys(input, ['profile', 'workspace', 'mode']);
++  const { profile: p, workspace, mode } = input;
++  exactKeys(p, ['target', 'projectRef', 'host', 'port', 'database', 'user', 'tlsMode', 'caPath', 'caSha256']);
++  if (!['diagnostic', 'application'].includes(mode)) reject('unsupported_mode');
++  const local = p.target === 'local-lab' && p.projectRef === '' && ['localhost', '127.0.0.1'].includes(p.host) &&
++    Number.isInteger(p.port) && p.port >= 1024 && p.port <= 65535;
++  const development = p.target === 'development' && /^[a-z]{20}$/.test(p.projectRef) &&
++    p.host === `db.${p.projectRef}.supabase.co` && p.port === 5432;
++  if ((!local && !development) || p.database !== 'postgres' || p.user !== 'postgres' || p.tlsMode !== 'verify-full') reject('connection_override_rejected');
++  if (!absoluteLocalPath(p.caPath) || !/^[a-f0-9]{64}$/.test(p.caSha256) || !absoluteLocalPath(workspace)) reject('invalid_local_profile');
++  const url = new URL(`postgresql://${p.user}@${p.host}:${p.port}/${p.database}`);
++  url.searchParams.set('sslmode', 'verify-full'); url.searchParams.set('sslrootcert', p.caPath); url.searchParams.set('passfile', '');
++  return Object.freeze({ args: Object.freeze(['db', mode === 'diagnostic' ? 'query' : 'push', `--remote=${url.href}`, '--workdir', workspace,
++      ...(mode === 'diagnostic' ? ['--read-only', '--output-format', 'json'] : ['--skip-vault'])]),
++    env: Object.freeze({ PGSSLMODE: 'verify-full', PGSSLROOTCERT: p.caPath, SUPABASE_TELEMETRY_DISABLED: '1',
++      UNIMARKET_TARGET: local ? 'local-lab' : 'development' }),
++    stdin: mode === 'diagnostic' ? DIAGNOSTIC_SELECT : '', timeoutMs: 30000, shell: false,
++    cliVersion: CLI_VERSION, cliSha256: CLI_SHA256, remoteEnabled: false });
++}
++
+ class OfflineChannel {
+   #profile;
+   #password;
+@@ -61,24 +83,10 @@
+   async simulateWithDouble(mode, double) {
+     if (this.#closed) reject('channel_disposed');
+     if (!['diagnostic', 'application'].includes(mode) || typeof double !== 'function') reject('unsupported_simulation');
+-    const p = this.#profile;
+-    const url = new URL(`postgresql://${p.user}@${p.host}:${p.port}/${p.database}`);
+-    // Explicit URL values outrank environment/config defaults; no password or host list.
+-    url.searchParams.set('sslmode', 'verify-full');
+-    url.searchParams.set('sslrootcert', p.caPath);
+-    url.searchParams.set('passfile', '');
+-    const env = {
+-      PGPASSWORD: this.#password, PGSSLMODE: 'verify-full', PGSSLROOTCERT: p.caPath,
+-      SUPABASE_TELEMETRY_DISABLED: '1', UNIMARKET_TARGET: 'development',
+-    };
+-    const args = Object.freeze(['db', mode === 'diagnostic' ? 'query' : 'push',
+-      `--remote=${url.href}`, '--workdir', this.#workspace,
+-      ...(mode === 'diagnostic' ? ['--read-only', '--output-format', 'json'] : ['--skip-vault'])]);
++    const plan = buildPasswordFreePlan({profile: this.#profile, workspace: this.#workspace, mode});
++    const env = {PGPASSWORD: this.#password, ...plan.env};
+     try {
+-      const result = await double(Object.freeze({ args, env,
+-        stdin: mode === 'diagnostic' ? DIAGNOSTIC_SELECT : '',
+-        timeoutMs: 15000, shell: false, cliVersion: CLI_VERSION, cliSha256: CLI_SHA256,
+-      }));
++      const result = await double(Object.freeze({...plan, env}));
+       // No stdout, stderr, exception message, URL or profile can reach returned output.
+       const code = Number.isInteger(result?.code) && result.code >= 0 && result.code <= 255 ? result.code : null;
+       return Object.freeze({ stage: `offline_${mode}`, category: code === 0 ? 'double_completed' : 'double_failed',
+--- a/scripts/explicit-db-channel.psm1
++++ b/scripts/explicit-db-channel.psm1
+@@ -0,0 +1,109 @@
++#requires -Version 7.0
++Set-StrictMode -Version Latest
++$ErrorActionPreference = 'Stop'
++$script:Repo = Split-Path -Parent $PSScriptRoot
++$script:CliHash = '8a8c5c9f630881ac2dc943236e3aa905d7336bd0e4ed3a978bad08d3def8c7aa'
++
++function Read-ExplicitPassword { Read-Host 'Contrasena PostgreSQL (entrada oculta)' -AsSecureString }
++
++function Invoke-ExplicitChild {
++    param([string]$Program, [string[]]$Arguments, [hashtable]$Environment,
++          [string]$Workspace, [string]$InputText = '', [int]$TimeoutMs = 30000)
++    $info = [Diagnostics.ProcessStartInfo]::new()
++    $info.FileName=$Program; $info.WorkingDirectory=$Workspace
++    $info.UseShellExecute=$false; $info.CreateNoWindow=$true
++    $info.RedirectStandardInput=$true; $info.RedirectStandardOutput=$true; $info.RedirectStandardError=$true
++    $info.Environment.Clear()
++    foreach ($name in @('PATH','SystemRoot','WINDIR','ComSpec','PATHEXT')) {
++        $value=[Environment]::GetEnvironmentVariable($name,'Process')
++        if ($value) { $info.Environment[$name]=$value }
++    }
++    foreach ($name in @('HOME','USERPROFILE','APPDATA','LOCALAPPDATA','TEMP','TMP')) { $info.Environment[$name]=$Workspace }
++    foreach ($name in $Environment.Keys) { $info.Environment[$name]=$Environment[$name] }
++    foreach ($argument in $Arguments) { $info.ArgumentList.Add($argument) }
++    $process=[Diagnostics.Process]::new(); $process.StartInfo=$info
++    try {
++        if (-not $process.Start()) { throw 'process_start_failed' }
++        $stdout=$process.StandardOutput.ReadToEndAsync(); $stderr=$process.StandardError.ReadToEndAsync()
++        if ($InputText) { $process.StandardInput.Write($InputText) }
++        $process.StandardInput.Close()
++        if (-not $process.WaitForExit($TimeoutMs)) {
++            $process.Kill($true); $process.WaitForExit(); throw 'child_timeout'
++        }
++        return @{Code=$process.ExitCode; Out=$stdout.GetAwaiter().GetResult(); Err=$stderr.GetAwaiter().GetResult()}
++    } finally { $info.Environment.Clear(); $process.Dispose() }
++}
++
++function New-ExplicitPlan {
++    param([hashtable]$Profile,[string]$Workspace,[ValidateSet('diagnostic','application')][string]$Mode)
++    $node=(Get-Command node -CommandType Application).Source
++    $bridge=Join-Path $script:Repo 'tools/explicit-db-channel/prepare-plan.mjs'
++    $inputJson=@{profile=$Profile; workspace=$Workspace; mode=$Mode} | ConvertTo-Json -Depth 5 -Compress
++    $result=Invoke-ExplicitChild $node @($bridge) @{'SUPABASE_TELEMETRY_DISABLED'='1'} $Workspace $inputJson
++    if ($result.Code -ne 0) { throw 'profile_rejected' }
++    $plan=$result.Out | ConvertFrom-Json -AsHashtable
++    if ($plan.remoteEnabled -ne $false -or $plan.cliVersion -cne '3.4.0' -or $plan.cliSha256 -cne $script:CliHash) { throw 'plan_invalid' }
++    return $plan
++}
++
++function Invoke-ExplicitLocalCli {
++    param([hashtable]$Profile,[string]$Workspace,[ValidateSet('diagnostic','application')][string]$Mode,
++          [Security.SecureString]$Password,[switch]$ApplicationGuardsPassed)
++    if ($Profile.target -cne 'local-lab' -or $Profile.projectRef -cne '' -or
++        $Profile.host -cnotin @('localhost','127.0.0.1')) { throw 'remote_operation_disabled' }
++    if ($Mode -eq 'application' -and -not $ApplicationGuardsPassed) { throw 'application_guards_required' }
++    $resolved=[IO.Path]::GetFullPath($Workspace)
++    $labDirectory=Split-Path -Parent $resolved
++    if ((Split-Path -Leaf $resolved) -notmatch '^work-[a-f0-9]{32}$' -or
++        (Split-Path -Leaf $labDirectory) -notmatch '^unimarket-explicit-windows-[a-f0-9]{32}$' -or
++        (Split-Path -Parent $labDirectory).TrimEnd('\','/') -ine ([IO.Path]::GetFullPath([IO.Path]::GetTempPath())).TrimEnd('\','/')) { throw 'workspace_scope_invalid' }
++    $migrationFiles=@(Get-ChildItem -LiteralPath (Join-Path $Workspace 'supabase/migrations') -File -Force)
++    $labSql="CREATE TABLE public.explicit_channel_lab_marker (id integer PRIMARY KEY);`n"
++    $labHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($labSql))).ToLowerInvariant()
++    if ($migrationFiles.Count -ne 1 -or $migrationFiles[0].Name -cne '20000101000000_lab_only.sql' -or
++        (Get-FileHash -LiteralPath $migrationFiles[0].FullName -Algorithm SHA256).Hash.ToLowerInvariant() -cne $labHash) { throw 'isolated_plan_mismatch' }
++    $cli=Join-Path $script:Repo 'node_modules/@supabase/cli-windows-x64/bin/supabase.exe'
++    if ((Get-FileHash -LiteralPath $cli -Algorithm SHA256).Hash.ToLowerInvariant() -cne $script:CliHash) { throw 'cli_hash_mismatch' }
++    if ((Get-FileHash -LiteralPath $Profile.caPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne $Profile.caSha256) { throw 'ca_hash_mismatch' }
++    $plan=New-ExplicitPlan $Profile $Workspace $Mode
++    $environment=@{}; $buffer=[IntPtr]::Zero; $plain=$null; $result=$null
++    try {
++        foreach ($name in $plan.env.Keys) { $environment[$name]=[string]$plan.env[$name] }
++        $buffer=[Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)
++        $plain=[Runtime.InteropServices.Marshal]::PtrToStringBSTR($buffer)
++        if ([string]::IsNullOrWhiteSpace($plain) -or $plain.Contains("`n") -or $plain.Contains("`r")) { throw 'password_invalid' }
++        if (($plan | ConvertTo-Json -Depth 8 -Compress).Contains($plain)) { throw 'secret_in_public_plan' }
++        $environment['PGPASSWORD']=$plain
++        $arguments=@($plan.args)
++        if ($Mode -eq 'application') { $arguments+='--yes' } # Only caller's guarded local migration.
++        $result=Invoke-ExplicitChild $cli $arguments $environment $Workspace $plan.stdin $plan.timeoutMs
++        if ($result.Out.Contains($plain) -or $result.Err.Contains($plain) -or
++            $result.Out.Contains([Uri]::EscapeDataString($plain)) -or $result.Err.Contains([Uri]::EscapeDataString($plain))) { throw 'secret_in_child_output' }
++        $category='success'
++        if ($result.Code -ne 0) {
++            $category='execution_failed'; $text=$result.Out+"`n"+$result.Err
++            if ($text -match 'expired|CERT_HAS_EXPIRED') { $category='tls_expired' }
++            elseif ($text -match 'altname|hostname|does not match|IP address mismatch') { $category='tls_hostname' }
++            elseif ($text -match 'certificate|issuer|trusted CA|self.signed') { $category='tls_ca_or_certificate' }
++            elseif ($text -match '28P01|password authentication failed|invalid database password') { $category='password_rejected' }
++            $text=$null
++        }
++        $identity=$null
++        if ($Mode -eq 'diagnostic' -and $result.Code -eq 0) {
++            $rows=@($result.Out | ConvertFrom-Json)
++            if ($rows.Count -ne 1 -or $rows[0].current_user -cne 'postgres' -or $rows[0].session_user -cne 'postgres' -or
++                $rows[0].version -notmatch '^17\.12(?:\D|$)') { throw 'identity_unexpected' }
++            $identity=@{current_user='postgres';session_user='postgres';version='17.12'}
++        }
++        foreach ($file in Get-ChildItem -LiteralPath $Workspace -File -Recurse -Force) {
++            $content=[IO.File]::ReadAllText($file.FullName)
++            if ($content.Contains($plain) -or $content.Contains([Uri]::EscapeDataString($plain))) { throw 'secret_in_child_file' }
++        }
++        return @{category=$category;exitCode=$result.Code;identity=$identity;remoteEnabled=$false;
++                 secretAbsentFromArgumentsAndOutput=$true;isolatedMigrationVerified=[bool]$ApplicationGuardsPassed}
++    } finally {
++        $environment.Clear(); $plain=$null; $result=$null
++        if ($buffer -ne [IntPtr]::Zero) { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($buffer) }
++    }
++}
++Export-ModuleMember -Function Read-ExplicitPassword,New-ExplicitPlan,Invoke-ExplicitLocalCli
+--- a/tools/explicit-db-channel/prepare-plan.mjs
++++ b/tools/explicit-db-channel/prepare-plan.mjs
+@@ -0,0 +1,10 @@
++// Only public configuration on stdin. No passwords, processes or environment loader.
++import { buildPasswordFreePlan } from './channel.mjs';
++try {
++  let input = '';
++  for await (const part of process.stdin) { input += part; if (input.length > 16000) throw new Error(); }
++  process.stdout.write(JSON.stringify(buildPasswordFreePlan(JSON.parse(input))));
++} catch {
++  process.stdout.write(JSON.stringify({category:'profile_rejected'}));
++  process.exitCode = 1;
++}
+--- a/tools/explicit-db-channel/environment-probe.mjs
++++ b/tools/explicit-db-channel/environment-probe.mjs
+@@ -0,0 +1,10 @@
++// Test executable: never prints environment values, passwords or their digests.
++import { createHash } from 'node:crypto';
++let input = '';
++for await (const part of process.stdin) input += part;
++const expected = JSON.parse(input);
++const digest = createHash('sha256').update(process.env.PGPASSWORD ?? '').digest('hex');
++process.stdout.write(JSON.stringify({passwordMatches:digest === expected.digest,
++  tlsFull:process.env.PGSSLMODE === 'verify-full', caMatches:process.env.PGSSLROOTCERT === expected.caPath,
++  telemetryDisabled:process.env.SUPABASE_TELEMETRY_DISABLED === '1',
++  privilegedInputsAbsent:!process.env.SUPABASE_ACCESS_TOKEN && !process.env.SUPABASE_DB_PASSWORD}));
+--- a/tools/explicit-db-channel/windows-helper.test.ps1
++++ b/tools/explicit-db-channel/windows-helper.test.ps1
+@@ -0,0 +1,180 @@
++#requires -Version 7.0
++param([switch]$OfflineOnly)
++$ErrorActionPreference='Stop'
++if (-not $IsWindows) { throw 'windows_required' }
++$repo=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
++$root=Join-Path ([IO.Path]::GetTempPath()) ('unimarket-explicit-windows-'+[Guid]::NewGuid().ToString('N'))
++[void][IO.Directory]::CreateDirectory($root)
++$report=@{status='stopped';powershell=$PSVersionTable.PSVersion.ToString();platform='windows';cases=@();
++    cliVersionPinned='3.4.0';cliSha256Pinned='8a8c5c9f630881ac2dc943236e3aa905d7336bd0e4ed3a978bad08d3def8c7aa';
++    remoteEnabled=$false;fixturesRemoved=$true;temporaryFilesRemoved=$false;F03='failed';runState='blocked';T034='pending'}
++$fixture=$null; $stage='prepare'; $global:LabSecret='windows-synthetic-'+[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(20)).ToLowerInvariant()
++$global:HiddenPrompts=0; $global:ConsentPrompts=0
++$global:LabConsent='APLICAR'
++function global:Read-Host {
++    param([string]$Prompt,[switch]$AsSecureString)
++    if ($AsSecureString) {
++        $global:HiddenPrompts++
++        return ConvertTo-SecureString $global:LabSecret -AsPlainText -Force
++    }
++    $global:ConsentPrompts++
++    return $global:LabConsent
++}
++function Assert-Lab([bool]$Value,[string]$Category) { if (-not $Value) { throw $Category } }
++function Read-FixtureLine($Process) {
++    $task=$Process.StandardOutput.ReadLineAsync()
++    if (-not $task.Wait(45000)) { throw 'fixture_timeout' }
++    if (-not $task.Result) { throw 'fixture_closed' }
++    return $task.Result | ConvertFrom-Json -AsHashtable
++}
++function Send-Fixture($Process,[string]$Operation) {
++    $Process.StandardInput.WriteLine((@{op=$Operation}|ConvertTo-Json -Compress))
++    return Read-FixtureLine $Process
++}
++function Start-Fixture([string]$Variant) {
++    $pathInfo=[Diagnostics.ProcessStartInfo]::new()
++    $pathInfo.FileName='wsl.exe';$pathInfo.UseShellExecute=$false;$pathInfo.CreateNoWindow=$true
++    $pathInfo.RedirectStandardOutput=$true;$pathInfo.RedirectStandardError=$true
++    foreach($arg in @('-d','Ubuntu','-u','root','--exec','wslpath','-u',$root)) { $pathInfo.ArgumentList.Add($arg) }
++    $pathProcess=[Diagnostics.Process]::Start($pathInfo)
++    $linuxRoot=$pathProcess.StandardOutput.ReadToEnd().Trim();$null=$pathProcess.StandardError.ReadToEnd();$pathProcess.WaitForExit()
++    Assert-Lab ($pathProcess.ExitCode -eq 0 -and $linuxRoot.StartsWith('/mnt/')) 'wsl_path_failed'
++    $pathProcess.Dispose()
++    $info=[Diagnostics.ProcessStartInfo]::new()
++    $info.FileName='wsl.exe';$info.UseShellExecute=$false;$info.CreateNoWindow=$true
++    $info.RedirectStandardInput=$true;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true
++    $info.Environment.Clear()
++    foreach($name in @('PATH','SystemRoot','WINDIR','ComSpec','PATHEXT')) {
++        $value=[Environment]::GetEnvironmentVariable($name,'Process');if($value){$info.Environment[$name]=$value}
++    }
++    foreach($arg in @('-d','Ubuntu','-u','root','--exec','python3','-B',
++        '/mnt/e/UniMarket/tools/explicit-db-channel/windows_lab_server.py','--certificate-dir',$linuxRoot,'--variant',$Variant)) { $info.ArgumentList.Add($arg) }
++    $process=[Diagnostics.Process]::new();$process.StartInfo=$info
++    $null=$process.Start();$null=$process.StandardError.ReadToEndAsync()
++    # Synthetic bootstrap only, not CLI input or a credential file.
++    $process.StandardInput.WriteLine((@{syntheticPassword=$global:LabSecret}|ConvertTo-Json -Compress))
++    $ready=Read-FixtureLine $process
++    Assert-Lab ($ready.ready -eq $true -and $ready.certificateActiveVerified -eq $true) 'fixture_not_ready'
++    return @{process=$process;port=$ready.port}
++}
++function Stop-Fixture($Fixture) {
++    if (-not $Fixture) { return }
++    $process=$Fixture.process
++    try {
++        $process.StandardInput.WriteLine('{"op":"stop"}');$process.StandardInput.Close()
++        $result=Read-FixtureLine $process
++        Assert-Lab ($result.fixtureRemoved -eq $true -and $result.fixtureFilesRemoved -eq $true) 'fixture_cleanup_unconfirmed'
++        Assert-Lab ($process.WaitForExit(15000)) 'fixture_cleanup_timeout'
++    } finally { $process.Dispose() }
++}
++try {
++    & (Join-Path $repo 'tools/tls-policy-lab/New-SyntheticCertificates.ps1') -OutputDirectory $root -DnsName localhost
++    $migration="CREATE TABLE public.explicit_channel_lab_marker (id integer PRIMARY KEY);`n"
++    [IO.File]::WriteAllText((Join-Path $root '20000101000000_lab_only.sql'),$migration)
++    $expectedHash=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($migration))).ToLowerInvariant()
++    $helper=Join-Path $repo 'scripts/apply-mvp-manual.ps1'
++    foreach($mode in @('diagnostic','application')) {
++        $disabled=& $helper -Mode $mode | ConvertFrom-Json
++        Assert-Lab ($disabled.category -ceq 'remote_operation_disabled' -and -not $disabled.cliExecuted) 'remote_gate_failed'
++    }
++    $extra=& $helper -Mode diagnostic -UnsupportedOverride 'ignored' | ConvertFrom-Json
++    Assert-Lab ($extra.category -ceq 'unsupported_arguments' -and -not $extra.cliExecuted) 'argument_guard_failed'
++    Import-Module (Join-Path $repo 'scripts/explicit-db-channel.psm1') -Force
++    $module=Get-Module explicit-db-channel
++    $stage='environment_probe'
++    $node=(Get-Command node -CommandType Application).Source
++    $probe=Join-Path $PSScriptRoot 'environment-probe.mjs'
++    $probeEnv=@{PGPASSWORD=$global:LabSecret;PGSSLMODE='verify-full';PGSSLROOTCERT=(Join-Path $root 'ca.pem');SUPABASE_TELEMETRY_DISABLED='1'}
++    $digest=[Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($global:LabSecret))).ToLowerInvariant()
++    $expected=@{digest=$digest;caPath=$probeEnv.PGSSLROOTCERT}|ConvertTo-Json -Compress
++    $observed=& $module {param($node,$probe,$childEnv,$dir,$inputJson) Invoke-ExplicitChild $node @($probe) $childEnv $dir $inputJson} $node $probe $probeEnv $root $expected
++    Assert-Lab ($observed.Code -eq 0 -and -not $observed.Out.Contains($global:LabSecret)) 'environment_probe_failed'
++    $flags=$observed.Out|ConvertFrom-Json -AsHashtable
++    Assert-Lab (-not ($flags.Values -contains $false)) 'environment_propagation_failed'
++    $probeEnv.Clear();$report.environmentProbe=$flags
++    $stage='offline_guards'
++    $testProfile=@{target='local-lab';projectRef='';host='localhost';port=15432;database='postgres';user='postgres';tlsMode='verify-full';
++        caPath=(Join-Path $root 'ca.pem');caSha256=(Get-FileHash -LiteralPath (Join-Path $root 'ca.pem') -Algorithm SHA256).Hash.ToLowerInvariant()}
++    $testRequest=@{profile=$testProfile;expectedHash=$expectedHash;confirmedHost='localhost';confirmedPort=15432}
++    $requestPath=Join-Path $root 'request.json'
++    [IO.File]::WriteAllText($requestPath,($testRequest|ConvertTo-Json -Depth 6 -Compress))
++    $prepared=& $helper -LocalLab -LabRequestPath $requestPath -Mode check-only | ConvertFrom-Json
++    Assert-Lab ($prepared.category -ceq 'local_plan_ready' -and -not $prepared.cliExecuted) 'offline_plan_failed'
++    $diagnostic=New-ExplicitPlan $testProfile $root diagnostic
++    $application=New-ExplicitPlan $testProfile $root application
++    Assert-Lab ($diagnostic.args[2] -ceq $application.args[2] -and
++        $diagnostic.env.PGSSLROOTCERT -ceq $application.env.PGSSLROOTCERT -and $diagnostic.env.PGSSLMODE -ceq 'verify-full') 'shared_plan_failed'
++    $testRequest.expectedHash='0'*64
++    [IO.File]::WriteAllText($requestPath,($testRequest|ConvertTo-Json -Depth 6 -Compress))
++    $rejected=& $helper -LocalLab -LabRequestPath $requestPath -Mode check-only | ConvertFrom-Json
++    Assert-Lab ($rejected.category -ceq 'local_guard_or_execution_failed' -and $rejected.stage -ceq 'local_scope') 'hash_guard_failed'
++    $testRequest.expectedHash=$expectedHash;$testRequest.profile.host='remote.invalid'
++    [IO.File]::WriteAllText($requestPath,($testRequest|ConvertTo-Json -Depth 6 -Compress))
++    $rejected=& $helper -LocalLab -LabRequestPath $requestPath -Mode check-only | ConvertFrom-Json
++    Assert-Lab ($rejected.category -ceq 'local_guard_or_execution_failed' -and $rejected.stage -ceq 'local_scope') 'target_guard_failed'
++    $testRequest.profile.host='localhost';$testRequest['env']=@{PGSSLMODE='disable'}
++    [IO.File]::WriteAllText($requestPath,($testRequest|ConvertTo-Json -Depth 6 -Compress))
++    $rejected=& $helper -LocalLab -LabRequestPath $requestPath -Mode check-only | ConvertFrom-Json
++    Assert-Lab ($rejected.category -ceq 'local_guard_or_execution_failed' -and $rejected.stage -ceq 'local_scope') 'override_guard_failed'
++    $testRequest.Remove('env')
++    [IO.File]::WriteAllText($requestPath,($testRequest|ConvertTo-Json -Depth 6 -Compress))
++    $global:LabConsent='NO';$beforePrompts=$global:HiddenPrompts
++    $rejected=& $helper -LocalLab -LabRequestPath $requestPath -Mode application | ConvertFrom-Json
++    Assert-Lab ($rejected.category -ceq 'local_guard_or_execution_failed' -and $rejected.stage -ceq 'consent' -and
++        $global:HiddenPrompts -eq $beforePrompts) 'consent_guard_failed'
++    $global:LabConsent='APLICAR';$report.offlineGuardsPassed=$true
++    if (-not $OfflineOnly) {
++        foreach($certificate in @('valid','expired')) {
++            $stage='fixture_start';$fixture=Start-Fixture $certificate
++            $variants=if($certificate -eq 'valid'){@('valid','wrong_password','wrong_ca','wrong_hostname')}else{@('expired')}
++            foreach($variant in $variants) {
++                foreach($mode in @('diagnostic','application')) {
++                    $stage='helper_'+$variant+'_'+$mode
++                    $ca=Join-Path $root $(if($variant -eq 'wrong_ca'){'other-ca.pem'}else{'ca.pem'})
++                    $hostName=if($variant -eq 'wrong_hostname'){'127.0.0.1'}else{'localhost'}
++                    $request=@{profile=@{target='local-lab';projectRef='';host=$hostName;port=[int]$fixture.port;database='postgres';user='postgres';tlsMode='verify-full';caPath=$ca;caSha256=(Get-FileHash -LiteralPath $ca -Algorithm SHA256).Hash.ToLowerInvariant()};
++                        expectedHash=$expectedHash;confirmedHost=$hostName;confirmedPort=[int]$fixture.port}
++                    $requestPath=Join-Path $root 'request.json'
++                    [IO.File]::WriteAllText($requestPath,($request|ConvertTo-Json -Depth 5 -Compress))
++                    $before=Send-Fixture $fixture.process 'stats'
++                    $snapshot=Send-Fixture $fixture.process 'verify'
++                    $real=$global:LabSecret
++                    if($variant -eq 'wrong_password'){$global:LabSecret='windows-synthetic-'+('f'*40)}
++                    try { $output=& $helper -LocalLab -LabRequestPath $requestPath -Mode $mode }
++                    finally { $global:LabSecret=$real }
++                    Assert-Lab (-not ($output -join "`n").Contains($real)) 'secret_in_helper_output'
++                    $result=$output|ConvertFrom-Json -AsHashtable
++                    $after=Send-Fixture $fixture.process 'stats'
++                    $newSnapshot=Send-Fixture $fixture.process 'verify'
++                    $expectedCategory=switch($variant){'valid'{'success'} 'wrong_password'{'password_rejected'} 'wrong_ca'{'tls_ca_or_certificate'} 'wrong_hostname'{'tls_hostname'} 'expired'{'tls_expired'}}
++                    $report.cases+=@{case=$variant;mode=$mode;category=$result.category;exitCode=$result.exitCode;
++                        sslRequests=$after.ssl-$before.ssl;plaintextRequests=$after.plaintext_or_other-$before.plaintext_or_other}
++                    Assert-Lab ($result.category -ceq $expectedCategory) 'unexpected_helper_result'
++                    Assert-Lab (($after.ssl-$before.ssl) -gt 0 -and $after.plaintext_or_other -eq $before.plaintext_or_other) 'transport_or_fallback_failed'
++                    if($variant -ne 'valid'){Assert-Lab (($snapshot|ConvertTo-Json -Compress) -ceq ($newSnapshot|ConvertTo-Json -Compress)) 'negative_case_changed_schema'}
++                    if($variant -eq 'valid' -and $mode -eq 'application'){Assert-Lab ($newSnapshot.marker -and $newSnapshot.migrationCount -eq 1 -and $result.isolatedMigrationVerified) 'migration_verification_failed'}
++                }
++            }
++            $stage='fixture_cleanup';Stop-Fixture $fixture;$fixture=$null
++        }
++    }
++    $report.hiddenPasswordPrompts=$global:HiddenPrompts;$report.hashConsentPrompts=$global:ConsentPrompts
++    $report.status=if($OfflineOnly){'passed_windows_offline'}else{'passed_windows_helper_integration'}
++}
++catch {
++    $report.status='stopped';$report.stage=$stage
++    $allowed=@('unexpected_helper_result','fixture_not_ready','fixture_timeout','fixture_closed','environment_probe_failed','environment_propagation_failed','remote_gate_failed','transport_or_fallback_failed','negative_case_changed_schema','migration_verification_failed','fixture_cleanup_unconfirmed','fixture_cleanup_timeout')
++    $report.category=if($_.Exception.Message -cin $allowed){$_.Exception.Message}else{'windows_lab_failed'}
++}
++finally {
++    if($fixture){try{Stop-Fixture $fixture}catch{$report.fixturesRemoved=$false}}
++    Remove-Item Function:\Read-Host -ErrorAction SilentlyContinue
++    Remove-Variable LabSecret,HiddenPrompts,ConsentPrompts,LabConsent -Scope Global -ErrorAction SilentlyContinue
++    $resolved=[IO.Path]::GetFullPath($root)
++    Assert-Lab ((Split-Path -Parent $resolved).TrimEnd('\','/') -ieq ([IO.Path]::GetFullPath([IO.Path]::GetTempPath())).TrimEnd('\','/')) 'cleanup_scope_invalid'
++    Assert-Lab ((Split-Path -Leaf $resolved) -match '^unimarket-explicit-windows-[a-f0-9]{32}$') 'cleanup_scope_invalid'
++    Remove-Item -LiteralPath $resolved -Recurse -Force
++    $report.temporaryFilesRemoved=-not(Test-Path -LiteralPath $resolved)
++}
++$report | ConvertTo-Json -Depth 8
++if($report.status -notlike 'passed_*'){exit 1}
+--- a/tools/explicit-db-channel/windows_lab_server.py
++++ b/tools/explicit-db-channel/windows_lab_server.py
+@@ -0,0 +1,112 @@
++"""WSL fixture controller for Windows tests. Synthetic password on stdin only."""
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import socketserver
++import subprocess
++import sys
++import tempfile
++import threading
++import integration_local as fixture
++
++
++def main(certdir, variant):
++    root = Path(tempfile.mkdtemp(prefix='um-explicit-windows-pg-'))
++    report = {}
++    lab = fixture.Lab(root, report)
++    bridge = None
++    thread = None
++    children = set()
++    lock = threading.Lock()
++    try:
++        fixture.require(re.fullmatch(r'unimarket-explicit-windows-[a-f0-9]{32}', certdir.name), 'certificate_scope_invalid')
++        password = json.loads(sys.stdin.readline())['syntheticPassword']
++        fixture.require(re.fullmatch(r'windows-synthetic-[a-f0-9]{40}', password), 'synthetic_password_required')
++        lab.secret = password
++        for name in ['valid.pem','expired.pem']:
++            shutil.copyfile(certdir / name, root / name)
++        shutil.copyfile(certdir / (variant + '-key.pem'), root / 'server-key.pem')
++        lab.start(variant)
++        lab.server_certificate(variant)
++
++        class Handler(socketserver.BaseRequestHandler):
++            def handle(self):
++                client = self.request
++                process = subprocess.Popen(['nsenter','--target',str(lab.pid),'--net','python3','-I',
++                                            str(fixture.ROOT / 'integration_proxy.py'),'--forward-stdio'],
++                                           stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
++                                           env=lab.env,bufsize=0)
++                with lock: children.add(process)
++                def incoming():
++                    try:
++                        while True:
++                            data = client.recv(65536)
++                            if not data: break
++                            process.stdin.write(data)
++                    except (OSError,ValueError): pass
++                    finally:
++                        try: process.stdin.close()
++                        except OSError: pass
++                pump = threading.Thread(target=incoming,daemon=True)
++                pump.start()
++                try:
++                    while True:
++                        data = os.read(process.stdout.fileno(),65536)
++                        if not data: break
++                        client.sendall(data)
++                except OSError: pass
++                finally:
++                    client.close()
++                    process.terminate()
++                    try: process.wait(timeout=3)
++                    except subprocess.TimeoutExpired: process.kill(); process.wait(timeout=3)
++                    with lock: children.discard(process)
++
++        class Bridge(socketserver.ThreadingTCPServer):
++            daemon_threads = True
++            allow_reuse_address = True
++        bridge = Bridge(('127.0.0.1',0),Handler)
++        thread = threading.Thread(target=bridge.serve_forever,daemon=True)
++        thread.start()
++        print(json.dumps({'ready':True,'port':bridge.server_address[1],'pgNamespaceNoEgress':True,'certificateActiveVerified':True}),flush=True)
++        for line in sys.stdin:
++            command = json.loads(line)
++            if command == {'op':'stats'}:
++                print(json.dumps(lab.statistics()),flush=True)
++            elif command == {'op':'verify'}:
++                history = lab.sql("select to_regclass('supabase_migrations.schema_migrations') is not null;") == 't'
++                result = {'marker':lab.sql("select to_regclass('public.explicit_channel_lab_marker') is not null;") == 't',
++                          'migrationCount':int(lab.sql('select count(*) from supabase_migrations.schema_migrations;')) if history else 0}
++                print(json.dumps(result),flush=True)
++            elif command == {'op':'stop'}:
++                break
++            else:
++                raise fixture.Stopped('unsupported_lab_command')
++    except Exception:
++        print(json.dumps({'category':'local_fixture_failed'}),flush=True)
++    finally:
++        if bridge: bridge.shutdown(); bridge.server_close()
++        with lock: pending = list(children)
++        for child in pending:
++            child.terminate()
++            try: child.wait(timeout=3)
++            except subprocess.TimeoutExpired: child.kill(); child.wait(timeout=3)
++        try:
++            lab.cleanup()
++            cleaned = True
++        except Exception:
++            cleaned = False
++        fixture.require(root.parent == Path(tempfile.gettempdir()) and root.name.startswith('um-explicit-windows-pg-'), 'cleanup_scope_invalid')
++        shutil.rmtree(root)
++        print(json.dumps({'fixtureRemoved':cleaned,'fixtureFilesRemoved':not root.exists()}),flush=True)
++
++
++if __name__ == '__main__':
++    parser = argparse.ArgumentParser()
++    parser.add_argument('--certificate-dir',required=True,type=Path)
++    parser.add_argument('--variant',choices=['valid','expired'],required=True)
++    args = parser.parse_args()
++    main(args.certificate_dir,args.variant)
+--- a/tools/tls-policy-lab/New-SyntheticCertificates.ps1
++++ b/tools/tls-policy-lab/New-SyntheticCertificates.ps1
+@@ -1,5 +1,6 @@
+ #requires -Version 7.0
+-param([Parameter(Mandatory)][string]$OutputDirectory)
++param([Parameter(Mandatory)][string]$OutputDirectory,
++      [ValidateSet('tls-lab.invalid','localhost')][string]$DnsName='tls-lab.invalid')
+ $ErrorActionPreference = 'Stop'
+ # Synthetic keys only. No certificate store, environment or real credentials.
+ [void][IO.Directory]::CreateDirectory($OutputDirectory)
+@@ -28,10 +29,10 @@
+         $key = [Security.Cryptography.RSA]::Create(2048)
+         $keys.Add($key)
+         $request = [Security.Cryptography.X509Certificates.CertificateRequest]::new(
+-            'CN=tls-lab.invalid', $key, [Security.Cryptography.HashAlgorithmName]::SHA256,
++            "CN=$DnsName", $key, [Security.Cryptography.HashAlgorithmName]::SHA256,
+             [Security.Cryptography.RSASignaturePadding]::Pkcs1)
+         $san = [Security.Cryptography.X509Certificates.SubjectAlternativeNameBuilder]::new()
+-        $san.AddDnsName('tls-lab.invalid')
++        $san.AddDnsName($DnsName)
+         $request.CertificateExtensions.Add($san.Build())
+         $request.CertificateExtensions.Add([Security.Cryptography.X509Certificates.X509BasicConstraintsExtension]::new($false, $false, 0, $true))
+         $oids = [Security.Cryptography.OidCollection]::new()
+--- a/tools/explicit-db-channel/integration_proxy.py
++++ b/tools/explicit-db-channel/integration_proxy.py
+@@ -6,6 +6,7 @@
+ import struct
+ import ssl
+ import hashlib
++import os
+ import sys
+ import threading
+ from pathlib import Path
+@@ -68,7 +69,23 @@
+ 
+ 
+ if __name__ == '__main__':
+-    if sys.argv[1:] == ['--probe-certificate']:
++    if sys.argv[1:] == ['--forward-stdio']:
++        # Host-side bridge reaches only this fixed loopback endpoint in the PG namespace.
++        with socket.create_connection(('127.0.0.1', 6543), timeout=5) as upstream:
++            upstream.settimeout(None)
++            while True:
++                ready, _, _ = select.select([0, upstream], [], [], 30)
++                if not ready:
++                    break
++                if 0 in ready:
++                    data = os.read(0, 65536)
++                    if not data: break
++                    upstream.sendall(data)
++                if upstream in ready:
++                    data = upstream.recv(65536)
++                    if not data: break
++                    os.write(1, data)
++    elif sys.argv[1:] == ['--probe-certificate']:
+         # Lab observer only: inspect the served synthetic cert, not authenticate.
+         with socket.create_connection(('127.0.0.1', 5432), timeout=3) as connection:
+             connection.sendall(struct.pack('!II', 8, 80877103))
+--- a/tools/explicit-db-channel/channel.test.mjs
++++ b/tools/explicit-db-channel/channel.test.mjs
+@@ -1,7 +1,7 @@
+ import { test } from 'node:test';
+ import assert from 'node:assert/strict';
+ import { inspect } from 'node:util';
+-import { prepareOfflineChannel, READINESS, DIAGNOSTIC_SELECT, CLI_VERSION } from './channel.mjs';
++import { prepareOfflineChannel, buildPasswordFreePlan, READINESS, DIAGNOSTIC_SELECT, CLI_VERSION } from './channel.mjs';
+ 
+ const SECRET = 'SYNTHETIC_ONLY_!p@ss:word/with?characters#';
+ function input() {
+@@ -13,6 +13,33 @@
+     confirmation: { projectName: 'UniMarket Desarrollo', projectRef: ref },
+     password: SECRET, workspace: 'C:/synthetic-lab/isolated-workdir',
+   };
++}
++
++test('shared password-free constructor supports bounded local lab with identical TLS and target', () => {
++  const data = input();
++  Object.assign(data.profile, {target:'local-lab', projectRef:'', host:'localhost', port:15432});
++  const diagnostic = buildPasswordFreePlan({profile:data.profile,workspace:data.workspace,mode:'diagnostic'});
++  const application = buildPasswordFreePlan({profile:data.profile,workspace:data.workspace,mode:'application'});
++  assert.equal(diagnostic.args[2], application.args[2]);
++  assert.deepEqual(diagnostic.env, application.env);
++  assert.equal(diagnostic.env.UNIMARKET_TARGET, 'local-lab');
++  assert.equal(diagnostic.remoteEnabled, false);
++  assert.equal(JSON.stringify([diagnostic,application]).includes(SECRET), false);
++});
++
++for (const [name, mutate] of [
++  ['remote host in lab', p => {p.host='remote.invalid';}],
++  ['lab project ref', p => {p.projectRef='a'.repeat(20);}],
++  ['privileged port', p => {p.port=443;}],
++  ['overflow port', p => {p.port=65536;}],
++  ['fallback option', p => {p.fallback='127.0.0.1';}],
++  ['TLS override', p => {p.tlsMode='require';}],
++]) {
++  test(`password-free lab constructor rejects ${name}`, () => {
++    const data=input(); Object.assign(data.profile,{target:'local-lab',projectRef:'',host:'localhost',port:15432});
++    mutate(data.profile);
++    assert.throws(() => buildPasswordFreePlan({profile:data.profile,workspace:data.workspace,mode:'diagnostic'}));
++  });
+ }
+ 
+ test('real diagnostic and application always disabled, including extra consent arguments', () => {

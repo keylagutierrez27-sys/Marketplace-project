@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-03",
+  "mode": "prepare-only",
+  "preparationsThisIntervention": 1,
+  "commandExitCode": 1,
+  "category": "local_worker_exited",
+  "playConfirmed": false,
+  "k6Started": false,
+  "businessRequestsIssued": false,
+  "providerContacted": false,
+  "terminatedDuringPreparation": [
+    {
+      "role": "worker",
+      "ordinal": 2,
+      "stage": "preparation",
+      "observedTerminationContext": "miniflare_set_options",
+      "requestAccepted": true,
+      "requestedSignal": "SIGKILL",
+      "exitCode": null,
+      "signal": "SIGKILL",
+      "errorCategory": "process_signaled",
+      "observedLiveBeforeRequest": true,
+      "aliveAfterObservedExit": false
+    }
+  ],
+  "diagnostics": [
+    {
+      "stage": "preparation",
+      "event": "observer_ready",
+      "role": "supervisor",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_spawned",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_spawned",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "proxy_paused",
+      "role": "proxy",
+      "ordinal": 1,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "preparation",
+      "event": "lifecycle_operation_started",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": "lifecycle_operation_started",
+      "terminationOrigin": "miniflare_set_options"
+    },
+    {
+      "stage": "preparation",
+      "event": "termination_requested",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": "SIGKILL",
+      "errorCategory": "termination_requested",
+      "terminationOrigin": "miniflare_set_options"
+    },
+    {
+      "stage": "preparation",
+      "event": "termination_request_accepted",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": "SIGKILL",
+      "errorCategory": "kill_request_accepted",
+      "terminationOrigin": "miniflare_set_options"
+    },
+    {
+      "stage": "preparation",
+      "event": "runtime_exited",
+      "role": "worker",
+      "ordinal": 2,
+      "exitCode": null,
+      "signal": "SIGKILL",
+      "errorCategory": "process_signaled",
+      "terminationOrigin": "unobserved"
+    },
+    {
+      "stage": "preparation",
+      "event": "supervision_failed",
+      "role": "supervisor",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": "local_worker_exited",
+      "terminationOrigin": null
+    },
+    {
+      "stage": "cleanup",
+      "event": "cleanup_started",
+      "role": "supervisor",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": null,
+      "terminationOrigin": null
+    },
+    {
+      "stage": "cleanup",
+      "event": "termination_requested",
+      "role": "wrangler",
+      "ordinal": null,
+      "exitCode": null,
+      "signal": null,
+      "errorCategory": "forced_tree_cleanup_requested",
+      "terminationOrigin": "harness_cleanup"
+    },
+    {
+      "stage": "cleanup",
+      "event": "wrangler_exited",
+      "role": "wrangler",
+      "ordinal": null,
+      "exitCode": 1,
+      "signal": null,
+      "errorCategory": "process_exit_nonzero",
+      "terminationOrigin": "unobserved"
+    }
+  ],
+  "temporaryResourcesRemoved": true,
+  "historicalAttemptsTasksProfileAndInstrumentationUnchanged": true
+}

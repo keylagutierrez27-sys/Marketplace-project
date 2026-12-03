@@ -1,0 +1,398 @@
+--- a/scripts/worker-lifecycle.mjs
++++ b/scripts/worker-lifecycle.mjs
+@@ -1,9 +1,10 @@
+ // No network/process access. All incoming events and errors are sanitized.
+ import {runtimeEvent,exitDetails,processErrorDetails} from './runtime-diagnostic.mjs';
++import {maxInitialUpdates} from './local-startup-policy.mjs';
+ export class WorkerLifecycle{
+   constructor(token){this.token=token;this.runtimes=new Map();this.listeners=new Set();this.waiters=new Set();this.observer=false;this.readyLog=false;this.play=false;this.failure=null;this.started=false;this.closed=false;this.events=[];
+     this.generation=0;this.workerOrdinal=null;this.workerReady=false;this.pendingUpdate=null;this.updateCount=0;this.proxyPaused=false;this.playRequested=false;this.acknowledgedOnce=false;this.preparationDeadline=null;}
+-  note(event,details){const entry=runtimeEvent(this.closed?'cleanup':this.started?'load':'preparation',event,details);if(entry&&this.events.length<64)this.events.push(entry);}
++  note(event,details){const entry=runtimeEvent(this.closed?'cleanup':this.started?'load':'preparation',event,details);if(entry&&this.events.length<512)this.events.push(entry);}
+   fail(category){if(this.closed||this.failure)return;this.failure=category;this.note('supervision_failed',{errorCategory:category});this.update();for(const callback of this.listeners)callback(category);}
+   onFailure(callback){this.listeners.add(callback);return ()=>this.listeners.delete(callback);}
+   logReady(){if(!this.readyLog){this.readyLog=true;this.note('wrangler_ready_log');this.update();}}
+@@ -16,7 +17,14 @@
+     const {event,id,role,generation}=value;
+     if(event==='observer_ready'){this.observer=true;this.note(event);this.update();return;}
+     if(event==='observer_unsupported'){this.fail('local_observer_unavailable');return;}
+-    if(event==='bundle_event_received'||event==='bundle_event_classified'){this.note(event,value);return;}
++    if(event==='bundle_event_received'||event==='bundle_event_classified'){
++      this.note(event,value);
++      if(value.bundleProducer!=='bundle_callback'){this.fail('local_unexpected_bundle_producer');return;}
++      if(this.acknowledgedOnce){this.fail(this.started?'local_update_during_load':'local_update_after_ack');return;}
++      // A newer bundle supersedes a pending play even before setOptions starts.
++      if(event==='bundle_event_received'){this.latestBundleEvent=value.bundleEventOrdinal;this.play=false;}
++      return;
++    }
+     // Initial pause/play may precede OS spawn; never turn it into a fake process.
+     const earlyControl=['proxy_paused','play_requested','proxy_control_failed'].includes(event)&&role==='proxy'&&id===0;
+     if((!Number.isInteger(id)||id<1)&&!earlyControl||!['proxy','worker'].includes(role)){this.fail('local_runtime_unidentified');return;}
+@@ -28,7 +36,8 @@
+       this.note(event,value);
+       if(this.started){this.fail('local_update_during_load');return;}
+       if(this.acknowledgedOnce){this.fail('local_update_after_ack');return;}
+-      if(this.updateCount>=1||this.pendingUpdate){this.fail('local_startup_update_limit');return;}
++      if(this.updateCount>=maxInitialUpdates){this.fail('local_startup_update_limit');return;}
++      if(this.pendingUpdate&&(!this.pendingUpdate.completed||!this.workerReady)){this.fail('local_update_invalid');return;}
+       if(role!=='worker'||id!==this.workerOrdinal||!known?.live||generation!==this.generation+1||(!this.proxyPaused&&!this.playRequested)){this.fail('local_update_invalid');return;}
+       this.updateCount++;this.generation=generation;this.workerReady=false;this.play=false;
+       this.pendingUpdate={oldOrdinal:id,generation,requested:false,accepted:false,exited:false,replacement:null,completed:false};this.update();return;
+@@ -56,7 +65,7 @@
+     }
+     if(event==='stale_play_ignored'){
+       this.note(event,value);
+-      if(!this.acknowledgedOnce&&!this.started&&this.pendingUpdate&&generation===this.generation-1)return;
++      if(!this.acknowledgedOnce&&!this.started&&generation<=this.generation)return;
+       this.fail('local_generation_mismatch');return;
+     }
+     if(observational.includes(event)&&!['runtime_exited','runtime_error'].includes(event)){this.note(event,value);return;}
+@@ -81,9 +90,9 @@
+       this.fail('local_'+role+(event==='runtime_exited'?'_exited':'_error'));return;
+     }else if(event==='proxy_paused'||event==='play_requested'){
+       if(role!=='proxy'){this.fail('local_runtime_unidentified');return;}
+-      // A queued initial play can reach the proxy after the one replacement.
++      // A queued initial play can reach the proxy after a replacement.
+       // It never confirms readiness and must retain its original generation.
+-      if(event==='play_requested'&&!this.acknowledgedOnce&&!this.started&&this.pendingUpdate&&generation===this.generation-1){this.note(event,value);return;}
++      if(event==='play_requested'&&!this.acknowledgedOnce&&!this.started&&generation<this.generation){this.note(event,value);return;}
+       this.play=false;this.note(event,value);this.proxyPaused=event==='proxy_paused';
+       this.playRequested=event==='play_requested';
+       if(this.started){this.fail('local_proxy_readiness_lost');return;}
+@@ -104,7 +113,7 @@
+   assertReady(){if(!this.isReady())throw Object.assign(new Error(),{category:this.failure??'local_proxy_play_missing'});}
+   startupAcceptance(){
+     this.assertReady();
+-    const startupPath=this.updateCount===0&&this.generation===0?'direct':this.updateCount===1&&this.generation===1?'single-initial-replacement':null;
++    const startupPath=this.updateCount===0&&this.generation===0?'direct':this.updateCount<=maxInitialUpdates&&this.updateCount===this.generation?'bounded-initial-updates':null;
+     if(!startupPath||!this.acknowledgedOnce)throw Object.assign(new Error(),{category:'local_update_invalid'});
+     return {startupPath,generation:this.generation,initialReplacements:this.updateCount};
+   }
+--- a/scripts/wrangler-runtime-observer.mjs
++++ b/scripts/wrangler-runtime-observer.mjs
+@@ -3,6 +3,7 @@
+ import {exitDetails,processErrorDetails,killErrorDetails,terminationOrigin,bundleDiagnostic} from './runtime-diagnostic.mjs';
+ import {generationKey} from './wrangler-control-generation.mjs';
+ import {createBundleObserver} from './wrangler-bundle-observer.mjs';
++import {maxInitialUpdates} from './local-startup-policy.mjs';
+ export function installRuntimeObserver({Module,childProcess,send}){
+   const storage=new AsyncLocalStorage();let serial=0,cached,application=null,applicationGeneration=0,applicationReady=null,pendingBundleSelection=null,applicationAcknowledged=false;
+   const originalLoad=Module._load,originalSpawn=childProcess.spawn;
+@@ -11,12 +12,15 @@
+     terminationOrigin:terminationOrigin(details.terminationOrigin),generation:details.generation??record?.configurationGeneration??0,
+     ...bundleDiagnostic({bundleEventOrdinal:Object.hasOwn(details,'bundleEventOrdinal')?details.bundleEventOrdinal:record?.bundleEventOrdinal}),
+     ...(details.bundleMetadata?bundleDiagnostic(details.bundleMetadata,true):{})});
++  let latestBundleEvent=null,sourceBlocked=false,updateInProgress=false;
+   const bundles=createBundleObserver(metadata=>{
++    if(metadata.bundleProducer!=='bundle_callback'||applicationAcknowledged)sourceBlocked=true;
++    if(metadata.bundlePhase==='received')latestBundleEvent=metadata.bundleEventOrdinal;
+     if(metadata.bundlePhase!=='received')pendingBundleSelection=metadata;
+     const live=application?[...application.processes].find(p=>p.live):null;
+     emit(metadata.bundlePhase==='received'?'bundle_event_received':'bundle_event_classified',live??{role:'worker',id:0},{generation:applicationGeneration,bundleMetadata:metadata});
+   });
+-  const consumeBundle=phase=>{const selection=pendingBundleSelection?.bundlePhase===phase?pendingBundleSelection:null;pendingBundleSelection=null;return selection?.bundleEventOrdinal??null;};
++  const consumeBundle=phase=>{const selection=pendingBundleSelection?.bundlePhase===phase?pendingBundleSelection:null;pendingBundleSelection=null;return selection;};
+   childProcess.spawn=function(command,...args){
+     const runtime=typeof command==='string'&&/(?:^|[\\/])workerd(?:\.exe)?$/i.test(command);
+     const record=storage.getStore();
+@@ -57,7 +61,9 @@
+         // Wrangler converts v4 options to installed Miniflare v5: name is nested
+         // in config. Preserve v4 support for controlled offline doubles only.
+         const record={role:workers.some(w=>(w.config?.name??w.name)==='ProxyWorker')?'proxy':workers.length?'worker':'unknown',processes:new Set(),controlEpoch:0,configurationGeneration:0,terminationOrigin:'miniflare_initialization',readyGeneration:null,readyEmitted:null};
+-        record.bundleEventOrdinal=record.role==='worker'?consumeBundle('construct'):null;
++        const selected=record.role==='worker'?consumeBundle('construct'):null;
++        record.bundleEventOrdinal=selected?.bundleEventOrdinal??null;
++        if(record.role==='worker'&&(!selected||sourceBlocked||selected.bundleProducer!=='bundle_callback'))throw new Error('LOCAL_STARTUP_SOURCE_BLOCKED');
+         const liveProcess=()=>{const alive=[...record.processes].filter(p=>p.live);return alive.length===1?alive[0]:{role:record.role,id:0};};
+         if(record.role==='worker'){
+           if(application)emit('observer_unsupported');else application=record;
+@@ -89,8 +95,8 @@
+           catch(error){if(action)emit('proxy_control_failed',liveProcess());throw error;}
+           if(action==='play'){
+             const process=liveProcess();
+-            if(response?.status===204&&Number.isInteger(generation)&&generation<applicationGeneration)emit('stale_play_ignored',process,{generation});
+-            else if(response?.status===204&&epoch===record.controlEpoch&&process.id>0&&generation===applicationGeneration&&applicationReady?.generation===generation&&[...application.processes].some(p=>p.live&&p.id===applicationReady.ordinal)){
++            if(response?.status===204&&!applicationAcknowledged&&Number.isInteger(generation)&&(generation<applicationGeneration||application?.bundleEventOrdinal!==latestBundleEvent))emit('stale_play_ignored',process,{generation});
++            else if(response?.status===204&&!sourceBlocked&&!updateInProgress&&epoch===record.controlEpoch&&process.id>0&&generation===applicationGeneration&&applicationReady?.generation===generation&&application.bundleEventOrdinal===latestBundleEvent&&[...application.processes].some(p=>p.live&&p.id===applicationReady.ordinal)){
+               applicationAcknowledged=true;emit('play_acknowledged',process,{generation});
+             }
+             else emit('proxy_control_failed',process,{generation:Number.isInteger(generation)?generation:-1});
+@@ -103,21 +109,22 @@
+             const updating=method==='setOptions'&&record.role==='worker';
+             let generation=record.configurationGeneration,previousProcess=null,bundleEventOrdinal=record.bundleEventOrdinal;
+             if(updating){
+-              bundleEventOrdinal=consumeBundle('set_options');
++              const selected=consumeBundle('set_options');bundleEventOrdinal=selected?.bundleEventOrdinal??null;
+               generation=++applicationGeneration;const previous=liveProcess();previousProcess=previous;
+               emit('update_started',previous,{generation,terminationOrigin:origin,bundleEventOrdinal});
+-              if(applicationAcknowledged||generation>1||!previous.id)throw new Error('LOCAL_STARTUP_UPDATE_BLOCKED');
++              if(applicationAcknowledged||sourceBlocked||!selected||selected.bundleProducer!=='bundle_callback'||bundleEventOrdinal!==latestBundleEvent||generation>maxInitialUpdates||!previous.id||updateInProgress)throw new Error('LOCAL_STARTUP_UPDATE_BLOCKED');
++              updateInProgress=true;
+               record.configurationGeneration=generation;record.bundleEventOrdinal=bundleEventOrdinal;applicationReady=null;
+             }
+             const notify=event=>{for(const process of record.processes)if(process.live)emit(event,process,{terminationOrigin:origin,errorCategory:event,generation,bundleEventOrdinal});};
+-            const failure=()=>{notify('lifecycle_operation_failed');if(updating){const process=liveProcess();emit('update_failed',process.id?process:previousProcess,{generation,bundleEventOrdinal});}};
++            const failure=()=>{notify('lifecycle_operation_failed');if(updating){sourceBlocked=true;updateInProgress=false;const process=liveProcess();emit('update_failed',process.id?process:previousProcess,{generation,bundleEventOrdinal});}};
+             const finish=async value=>{
+               if(updating){
+                 await instance.ready;
+                 if(generation!==record.configurationGeneration)throw new Error('LOCAL_STARTUP_GENERATION_CHANGED');
+                 const process=liveProcess();
+                 if(!process.id||process.configurationGeneration!==generation)throw new Error('LOCAL_STARTUP_REPLACEMENT_UNVERIFIED');
+-                emit('update_completed',process,{generation});record.readyGeneration=generation;maybeReady();
++                emit('update_completed',process,{generation});record.readyGeneration=generation;maybeReady();updateInProgress=false;
+               }
+               notify('lifecycle_operation_finished');return value;
+             };
+--- a/scripts/runtime-diagnostic.mjs
++++ b/scripts/runtime-diagnostic.mjs
+@@ -24,7 +24,7 @@
+   'local_proxy_play_missing','local_preparation_timeout','termination_requested','kill_request_accepted','kill_request_rejected',
+   'forced_tree_cleanup_requested','lifecycle_operation_started','lifecycle_operation_finished','lifecycle_operation_failed',
+   'kill_permission_denied','kill_target_missing','kill_error_unclassified','local_startup_update_limit','local_update_during_load','local_update_after_ack','local_update_invalid',
+-  'local_startup_update_failed','local_startup_replacement_timeout','local_generation_mismatch','local_play_before_worker_ready','local_unexpected_termination_request']);
++  'local_startup_update_failed','local_startup_replacement_timeout','local_generation_mismatch','local_play_before_worker_ready','local_unexpected_termination_request','local_unexpected_bundle_producer']);
+ export function runtimeEvent(stage,event,details={}){
+   if(!events.has(event))return null;
+   return {stage:['preparation','load','cleanup'].includes(stage)?stage:'preparation',event,
+--- a/scripts/check-wrangler-local.mjs
++++ b/scripts/check-wrangler-local.mjs
+@@ -11,6 +11,7 @@
+ import path from 'node:path';
+ import { localK6Metrics,localK6BudgetConfirmed,localK6SetupDiagnostic,localK6IterationDiagnostic,localK6AbortCategory } from './local-k6-summary.mjs';
+ import {WorkerLifecycle,runSupervisedK6} from './worker-lifecycle.mjs';
++import {maxInitialUpdates} from './local-startup-policy.mjs';
+ 
+ const root = fileURLToPath(new URL('../', import.meta.url));
+ const argumentsPassed=process.argv.slice(2);
+@@ -40,6 +41,12 @@
+       }}]});
+   }else await writeFile(path.join(directory,'application.mjs'),await readFile(path.join(root,'apps/api/dist-worker/index.mjs')));
+   await writeFile(path.join(directory,'configuration.fixture'),'');
++  // Populate the watched directory before Wrangler starts. No profile/config
++  // writes after ACK: they could themselves provoke a new bundle callback.
++  if(nativeLoad){
++    for(const name of ['worker-local.k6.js','worker-local-policy.mjs'])await writeFile(path.join(directory,name),await readFile(path.join(root,'tests/load',name)));
++    await writeFile(path.join(directory,'k6-config.json'),'{}');
++  }
+   await writeFile(path.join(directory,'wrangler.toml'),`name="unimarket-local-check"
+ main="application.mjs"
+ compatibility_date="2026-11-25"
+@@ -134,11 +141,9 @@
+     }
+     if(nativeLoad){
+       stage='native_k6_local';
+-      for(const name of ['worker-local.k6.js','worker-local-policy.mjs'])await writeFile(path.join(directory,name),await readFile(path.join(root,'tests/load',name)));
+-      await writeFile(path.join(directory,'k6-config.json'),'{}');
+       const loadEnv={...env,K6_NO_USAGE_REPORT:'true',K6_LOG_OUTPUT:'none',UNIMARKET_K6_LOCAL_BASE:`http://127.0.0.1:${port}/api/v1`};
+-      // Config may change while writing the local profile; reuse the original
+-      // preparation deadline, never restart its budget or run on an old ACK.
++      // Revalidate within the original deadline; no writes to the watched
++      // directory between ACK and starting the one local k6 process.
+       await lifecycle.waitReady();
+       report.startupAcceptance=lifecycle.startupAcceptance();
+       const run=await runSupervisedK6({guard:lifecycle,spawn,command:argumentsPassed[1],
+@@ -189,6 +194,6 @@
+   }
+   if(path.dirname(path.resolve(directory))!==path.resolve(tmpdir())) throw new Error('local_cleanup_scope_invalid');
+   await rm(directory,{recursive:true,force:true,maxRetries:5,retryDelay:200});
+-  if(lifecycle)report.supervision={playConfirmed:lifecycle.play,k6Started:lifecycle.started,category:lifecycle.failure,generation:lifecycle.generation,workerOrdinal:lifecycle.workerOrdinal,replacements:lifecycle.updateCount,events:[...lifecycle.events]};
++  if(lifecycle)report.supervision={playConfirmed:lifecycle.play,k6Started:lifecycle.started,category:lifecycle.failure,generation:lifecycle.generation,workerOrdinal:lifecycle.workerOrdinal,replacements:lifecycle.updateCount,maxInitialUpdates,events:[...lifecycle.events]};
+   report.temporaryResourcesRemoved=true;logs='';console.info(JSON.stringify(report));
+ }
+--- a/tests/worker-lifecycle.test.mjs
++++ b/tests/worker-lifecycle.test.mjs
+@@ -8,6 +8,7 @@
+ import {exitDetails,processErrorDetails,runtimeEvent} from '../scripts/runtime-diagnostic.mjs';
+ import vm from 'node:vm';
+ import {generationKey,generationHook,instrumentControlEnqueue} from '../scripts/wrangler-control-generation.mjs';
++import {maxInitialUpdates} from '../scripts/local-startup-policy.mjs';
+ const token='synthetic-channel';
+ const message=(guard,event,id=1,role='proxy')=>guard.message({type:'unimarket-lifecycle-v1',token,event,id,role,generation:0});
+ function preparing(){const guard=new WorkerLifecycle(token);message(guard,'observer_ready');message(guard,'runtime_spawned');message(guard,'runtime_spawned',2,'worker');message(guard,'runtime_ready',2,'worker');return guard;}
+@@ -81,9 +82,22 @@
+   }
+   const Module={_load:()=>({Miniflare,other:1})};
+   const restore=installRuntimeObserver({Module,childProcess:cp,send:value=>events.push(value)});
+-  return {events,children,cp,Module,restore,
+-    create(options={workers:[{config:{name:'ProxyWorker'}}]}){return new (Module._load('miniflare').Miniflare)(options);},
+-    async readyApplication(){new (Module._load('miniflare').Miniflare)({workers:[{config:{name:'application'}}]});for(let i=0;i<6;i++)await Promise.resolve();},
++  const trace=restore.bundleObserver,observe=trace.observe;let selected=null;
++  trace.observe=(event,phase)=>{if(phase!=='received')selected=phase;return observe(event,phase);};
++  const bundle=(phase,producer='bundle_callback')=>{
++    let event;trace.emit({emitBundleCompleteEvent(config,bundle){event=trace.makeEvent(config,bundle);}},producer,{compatibilityDate:'2026-11-25'},{entrypointSource:'synthetic',modules:[]});
++    trace.observe(event,'received');trace.observe(event,phase);return event;
++  };
++  return {events,children,cp,Module,restore,bundle,
++    create(options={workers:[{config:{name:'ProxyWorker'}}]}){
++      const worker=options.workers?.some(w=>w.config?.name!=='ProxyWorker');
++      if(worker&&selected!=='construct')bundle('construct');
++      const app=new (Module._load('miniflare').Miniflare)(options);selected=null;
++      if(worker){const setOptions=app.setOptions;app.rawSetOptions=(...args)=>setOptions.apply(app,args);
++        app.setOptions=(...args)=>{if(selected!=='set_options')bundle('set_options');selected=null;return setOptions.apply(app,args);};}
++      return app;
++    },
++    async readyApplication(){this.create({workers:[{config:{name:'application'}}]});for(let i=0;i<6;i++)await Promise.resolve();},
+     control(value){return {...value,cf:{...value.cf,hostMetadata:restore.tagControlMessage(value.cf.hostMetadata)}};},
+     defer(){response=new Promise(resolve=>{resolveResponse=resolve;});},resolve(status=204){resolveResponse({status});}};
+ }
+@@ -125,7 +139,7 @@
+   const deliver=()=>{for(const event of h.events.slice(delivered))guard.message({type:'unimarket-lifecycle-v1',token,...event});delivered=h.events.length;};
+   deliver();h.children[index].emit('exit',code,null);deliver();
+   const rows=guard.events.filter(e=>e.event==='runtime_exited');
+-  assert.deepEqual(rows,[{stage:'preparation',event:'runtime_exited',role,ordinal:index+1,exitCode:code,signal:null,errorCategory:code===0?'process_exit_zero':'process_exit_nonzero',terminationOrigin:'unobserved',generation:0}]);
++  assert.deepEqual(rows,[{stage:'preparation',event:'runtime_exited',role,ordinal:index+1,exitCode:code,signal:null,errorCategory:code===0?'process_exit_zero':'process_exit_nonzero',terminationOrigin:'unobserved',generation:0,...(role==='worker'?{bundleEventOrdinal:1}:{})}]);
+   assert.equal(guard.runtimes.get(index===0?2:1).live,true);assert.equal(guard.started,false);h.restore();
+ });
+ test('dos salidas diferentes mantienen código/señal de cada ordinal y la primera causa',async()=>{
+@@ -326,37 +340,10 @@
+   await assert.rejects(guard.waitReady(clock),e=>e.category==='local_preparation_timeout');
+   assert.equal(guard.isReady(),false);assert.equal(guard.started,false);
+ });
+-test('evento duplicado clasificado sigue bloqueado al intentar una segunda actualización',async()=>{
+-  const h=observerHarness(),proxy=h.create(),trace=h.restore.bundleObserver;
+-  const first={type:'bundleComplete',config:{compatibilityDate:'2026-11-25'},bundle:{entrypointSource:'synthetic',modules:[]}};
+-  trace.observe(first,'received');trace.observe(first,'construct');const app=h.create({workers:[{config:{name:'application'}}]});
+-  for(let i=0;i<8;i++)await Promise.resolve();
+-  const guard=new WorkerLifecycle(token);let sent=0;
+-  const deliver=()=>{for(const event of h.events.slice(sent))guard.message({type:'unimarket-lifecycle-v1',token,...event});sent=h.events.length;};
+-  try{
+-    deliver();guard.logReady();await proxy.dispatchFetch('http://dummy/cdn-cgi/ProxyWorker/pause',h.control({cf:{hostMetadata:{type:'pause'}}}));deliver();
+-    const next={...first,bundle:{...first.bundle}};trace.observe(next,'received');trace.observe(next,'set_options');
+-    await app.setOptions({killExisting:true});deliver();
+-    const accepted=guard.events.find(e=>e.event==='termination_request_accepted');assert.equal(accepted.bundleEventOrdinal,2);
+-    assert.equal(guard.events.find(e=>e.event==='expected_runtime_exit').bundleEventOrdinal,2);
+-    assert.equal(guard.isReady(),false); // No ACK: still reject a second replacement.
+-    trace.observe(next,'received');const classification=trace.observe(next,'set_options');assert.equal(classification.bundleClassification,'repeated_event_identity');
+-    assert.throws(()=>app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);deliver();
+-    assert.equal(guard.failure,'local_startup_update_limit');
+-    const update=guard.events.find(e=>e.event==='update_started'&&e.generation===2);assert.equal(update.bundleEventOrdinal,2);
+-    const metadata=guard.events.filter(e=>e.event==='bundle_event_classified').at(-1);assert.equal(metadata.bundleClassification,'repeated_event_identity');assert.equal(metadata.configurationFullyCompared,false);
+-    assert.equal(guard.started,false);
+-  }finally{h.restore();}
+-});
+-test('setOptions sin evento seleccionado no hereda falsamente el bundle inicial',async()=>{
+-  const h=observerHarness(),trace=h.restore.bundleObserver;
+-  const first={type:'bundleComplete',config:{},bundle:{entrypointSource:'synthetic',modules:[]}};
+-  trace.observe(first,'received');trace.observe(first,'construct');const app=h.create({workers:[{config:{name:'application'}}]});for(let i=0;i<8;i++)await Promise.resolve();
+-  try{
+-    await app.setOptions({killExisting:true});
+-    const update=h.events.find(e=>e.event==='update_started');assert.equal(update.bundleEventOrdinal,undefined);
+-    const request=h.events.find(e=>e.event==='termination_requested');assert.equal(request.bundleEventOrdinal,undefined);
+-    const exited=h.events.find(e=>e.event==='runtime_exited');assert.equal(exited.bundleEventOrdinal,undefined);
++test('falta de selección de bundle detiene setOptions antes del método original',async()=>{
++  const h=observerHarness();const app=h.create({workers:[{config:{name:'application'}}]});for(let i=0;i<8;i++)await Promise.resolve();
++  try{const before=h.children.length;assert.throws(()=>app.rawSetOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);
++    assert.equal(h.children.length,before);assert.ok(!h.events.some(e=>e.event==='termination_requested'));
+   }finally{h.restore();}
+ });
+ 
+@@ -458,10 +445,79 @@
+ test('aceptación alternativa exige reemplazo completo y ACK de generación 1, nunca un segundo reemplazo',async()=>{
+   const s=await integrated();try{
+     await s.update();assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_proxy_play_missing');
+-    await s.play();assert.deepEqual(s.guard.startupAcceptance(),{startupPath:'single-initial-replacement',generation:1,initialReplacements:1});
++    await s.play();assert.deepEqual(s.guard.startupAcceptance(),{startupPath:'bounded-initial-updates',generation:1,initialReplacements:1});
+     assert.equal(s.guard.runtimes.get(2).live,false);assert.equal(s.guard.runtimes.get(3).live,true);
+     assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
+     assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_update_after_ack');
+     assert.equal(s.h.children.length,3);
+   }finally{s.h.restore();}
+ });
++
++test('varios bundle_callback pre-ACK se aplican secuencialmente y solo la última generación confirma play',async()=>{
++  const s=await integrated();try{
++    s.h.defer();const old=s.proxy.dispatchFetch(input,s.h.control(init));s.deliver();
++    for(let i=1;i<=3;i++){await s.update();assert.equal(s.guard.failure,null);assert.equal(s.guard.generation,i);assert.equal(s.guard.pendingUpdate.completed,true);assert.equal(s.guard.runtimes.get(i+2).live,true);assert.equal(s.guard.isReady(),false);}
++    s.h.resolve();await old;s.deliver();assert.equal(s.guard.failure,null);assert.equal(s.guard.isReady(),false);
++    await s.play();assert.deepEqual(s.guard.startupAcceptance(),{startupPath:'bounded-initial-updates',generation:3,initialReplacements:3});
++    assert.equal(s.guard.events.filter(e=>e.event==='play_acknowledged').length,1);
++    assert.equal(s.guard.events.find(e=>e.event==='play_acknowledged').generation,3);
++    const before=s.h.children.length;assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
++    assert.equal(s.guard.failure,'local_update_after_ack');assert.equal(s.h.children.length,before);
++  }finally{s.h.restore();}
++});
++
++test('límite explícito de ocho actualizaciones rechaza la novena antes de kill o spawn',async()=>{
++  const s=await integrated();try{
++    assert.equal(maxInitialUpdates,8);
++    for(let i=0;i<maxInitialUpdates;i++)await s.update();
++    const count=s.h.children.length,kills=s.h.events.filter(e=>e.event==='termination_requested').length;
++    assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
++    assert.equal(s.guard.failure,'local_startup_update_limit');assert.equal(s.guard.updateCount,8);
++    assert.equal(s.h.children.length,count);assert.equal(s.h.events.filter(e=>e.event==='termination_requested').length,kills);
++    assert.equal(s.guard.started,false);
++  }finally{s.h.restore();}
++});
++
++test('ACK de la misma generación se invalida si llega otro bundle antes de setOptions',async()=>{
++  const s=await integrated();try{
++    s.h.defer();const old=s.proxy.dispatchFetch(input,s.h.control(init));s.deliver();
++    s.h.bundle('set_options');s.deliver();s.h.resolve();await old;s.deliver();
++    assert.ok(s.guard.events.some(e=>e.event==='stale_play_ignored'&&e.generation===0));
++    assert.equal(s.guard.acknowledgedOnce,false);assert.equal(s.guard.failure,null);
++    await s.update();await s.play();assert.equal(s.guard.isReady(),true);assert.equal(s.guard.generation,1);
++  }finally{s.h.restore();}
++});
++
++test('productores inesperados detienen antes de crear o actualizar el runtime',async()=>{
++  for(const producer of ['custom_build','asset_refresh','unknown']){
++    const h=observerHarness();try{h.bundle('construct',producer);assert.throws(()=>h.create({workers:[{config:{name:'application'}}]}),/LOCAL_STARTUP_SOURCE_BLOCKED/);assert.equal(h.children.length,0);}finally{h.restore();}
++    const s=await integrated();try{
++      const count=s.h.children.length;s.h.bundle('set_options',producer);s.deliver();
++      assert.equal(s.guard.failure,'local_unexpected_bundle_producer');assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);
++      assert.equal(s.h.children.length,count);assert.ok(!s.h.events.some(e=>e.event==='termination_requested'));
++    }finally{s.h.restore();}
++  }
++});
++
++test('actualizaciones concurrentes no entran al setOptions original por segunda vez',async()=>{
++  const s=await integrated();try{
++    const first=s.app.setOptions({killExisting:true});
++    assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);
++    await first;s.deliver();assert.equal(s.guard.failure,'local_update_invalid');
++    assert.equal(s.h.children.length,3);assert.equal(s.h.events.filter(e=>e.event==='termination_request_accepted').length,1);
++  }finally{s.h.restore();}
++});
++
++test('muerte de runtime durante segunda actualización y plazo global conservan bloqueo',async()=>{
++  const s=await integrated();try{
++    let tick=0;const callbacks=[],delays=[];const timer={timeoutMs:35000,now:()=>tick,setTimer:(cb,ms)=>{callbacks.push(cb);delays.push(ms);return callbacks.length;},clearTimer:()=>{}};
++    const initial=s.guard.waitReady(timer);await s.update();tick=15000;await s.update();
++    const wait=s.guard.waitReady(timer);assert.deepEqual(delays,[35000,20000]);callbacks[1]();
++    await assert.rejects(initial,e=>e.category==='local_startup_replacement_timeout');await assert.rejects(wait,e=>e.category==='local_startup_replacement_timeout');
++    assert.equal(s.guard.started,false);
++  }finally{s.h.restore();}
++  const s2=await integrated();try{
++    await s2.update();await s2.update();s2.h.children.at(-1).emit('exit',7);s2.deliver();
++    assert.equal(s2.guard.failure,'local_worker_exited');assert.equal(s2.guard.isReady(),false);
++  }finally{s2.h.restore();}
++});
+--- a/tests/local-worker-readiness.test.mjs
++++ b/tests/local-worker-readiness.test.mjs
+@@ -26,10 +26,19 @@
+ test('prepare-only y carga usan la misma aceptación de arranque sin exigir reemplazo',()=>{
+   const preparation=section(runner,'if(prepareOnly){','}else{');
+   assert.match(preparation,/startupAcceptance:lifecycle\.startupAcceptance\(\)/);
+-  const loading=section(runner,'if(nativeLoad){','report.measurementExecuted=true');
++  const loading=section(runner,"stage='native_k6_local';",'report.measurementExecuted=true');
+   assert.ok(loading.indexOf('await lifecycle.waitReady()')<loading.indexOf('report.startupAcceptance=lifecycle.startupAcceptance()'));
+   assert.ok(loading.indexOf('report.startupAcceptance=lifecycle.startupAcceptance()')<loading.indexOf('runSupervisedK6('));
+   assert.doesNotMatch(preparation,/updateCount|replacements|setOptions\(/);
++});
++
++test('archivos de k6 se preparan antes de Wrangler y no se escriben después del ACK',()=>{
++  const spawn=runner.indexOf('child=spawn(process.execPath');
++  for(const token of ["for(const name of ['worker-local.k6.js','worker-local-policy.mjs'])","await writeFile(path.join(directory,'k6-config.json')"]){
++    assert.ok(runner.indexOf(token)>0&&runner.indexOf(token)<spawn);
++  }
++  const loading=section(runner,"stage='native_k6_local';",'report.measurementExecuted=true');
++  assert.doesNotMatch(loading,/writeFile\(/);assert.equal((runner.match(/const run=await runSupervisedK6\(/g)??[]).length,1);
+ });
+ 
+ function initialControllerHarness(){
+--- /dev/null
++++ b/scripts/local-startup-policy.mjs
+@@ -0,0 +1,2 @@
++// Shared by the observer and supervisor. Never reset the 35 s preparation clock.
++export const maxInitialUpdates=8;

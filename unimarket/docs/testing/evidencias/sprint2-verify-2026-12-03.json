@@ -1,0 +1,45 @@
+{
+  "command": "npm run verify",
+  "exitCode": 0,
+  "profile": "offline-no-sql",
+  "elapsedSeconds": 96.633,
+  "stagesStarted": [
+    "check:architecture",
+    "check:supabase:config",
+    "typecheck",
+    "typecheck:tooling",
+    "test:technical",
+    "test:web-clients",
+    "test:coverage",
+    "test:coverage:gates",
+    "check:openapi",
+    "test:openapi",
+    "test:e2e",
+    "build"
+  ],
+  "failedStage": null,
+  "verifyPassMarker": true,
+  "downloadsExecuted": false,
+  "remoteAcceptance": false,
+  "suiteSummaries": [
+    "Test Suites: 14 passed, 14 total",
+    "Tests:       676 passed, 676 total",
+    "12 passed (16.6s)"
+  ],
+  "stageResults": {
+    "check:architecture": "passed",
+    "check:supabase:config": "passed",
+    "typecheck": "passed",
+    "typecheck:tooling": "passed",
+    "test:technical": "passed",
+    "test:web-clients": "passed",
+    "test:coverage": "passed",
+    "test:coverage:gates": "passed",
+    "check:openapi": "passed",
+    "test:openapi": "passed",
+    "test:e2e": "passed",
+    "build": "passed"
+  },
+  "reporterExitCode": 1,
+  "reporterCategory": "tail_display_encoding_error_after_report_saved"
+}

@@ -1,0 +1,11 @@
+{
+  "tool": "k6",
+  "version": "2.4.0",
+  "platform": "windows-amd64",
+  "source": "https://github.com/grafana/k6/releases/tag/v2.4.0",
+  "archiveUrl": "https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-windows-amd64.zip",
+  "archiveSha256": "aaa90b3afc336faf90172c7addf45c4f41305f6f188e3d564f79466e80ac68e3",
+  "checksumsUrl": "https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-checksums.txt",
+  "checksumsSha256": "a8233db9f0e647d1c15d1ba6506d10445d6bd2aff0c40796cfb8c4d7e6ffee5a",
+  "executableSha256": "6b68dbae8de12ae761da8722f1a182ee3ff47fe68e829b89e74a2796ded83fcb"
+}

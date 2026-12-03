@@ -1,0 +1,31 @@
+{
+  "status": "passed_windows_helper_integration",
+  "exitCode": 0,
+  "platform": "windows",
+  "powershell": "7.7.0",
+  "cliVersionPinned": "3.4.0",
+  "cliSha256Pinned": "8a8c5c9f630881ac2dc943236e3aa905d7336bd0e4ed3a978bad08d3def8c7aa",
+  "environmentProbe": {"passwordMatches":true,"tlsFull":true,"caMatches":true,"telemetryDisabled":true,"privilegedInputsAbsent":true},
+  "offlineGuardsPassed": true,
+  "hiddenPasswordPrompts": 10,
+  "hashConsentPrompts": 6,
+  "cases": [
+    {"case":"valid","mode":"diagnostic","category":"success","exitCode":0,"sslRequests":2,"plaintextRequests":0},
+    {"case":"valid","mode":"application","category":"success","exitCode":0,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_password","mode":"diagnostic","category":"password_rejected","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_password","mode":"application","category":"password_rejected","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_ca","mode":"diagnostic","category":"tls_ca_or_certificate","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_ca","mode":"application","category":"tls_ca_or_certificate","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_hostname","mode":"diagnostic","category":"tls_hostname","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"wrong_hostname","mode":"application","category":"tls_hostname","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"expired","mode":"diagnostic","category":"tls_expired","exitCode":1,"sslRequests":1,"plaintextRequests":0},
+    {"case":"expired","mode":"application","category":"tls_expired","exitCode":1,"sslRequests":1,"plaintextRequests":0}
+  ],
+  "remoteEnabled": false,
+  "fixturesRemoved": true,
+  "temporaryFilesRemoved": true,
+  "finalInventory": {"remainingLabContainers":0,"remainingFixtureDirectories":0,"remainingLabProxies":0,"windowsLabDirectories":0},
+  "F03": "failed",
+  "runState": "blocked",
+  "T034": "pending"
+}

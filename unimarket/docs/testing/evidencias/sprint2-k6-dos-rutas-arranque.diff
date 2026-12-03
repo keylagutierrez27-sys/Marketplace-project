@@ -1,0 +1,135 @@
+--- a/scripts/worker-lifecycle.mjs
++++ b/scripts/worker-lifecycle.mjs
+@@ -102,6 +102,12 @@
+   isReady(){return !this.failure&&this.observer&&this.readyLog&&this.play&&this.workerReady&&!this.pendingUpdate&&
+     ['proxy','worker'].every(role=>[...this.runtimes.values()].some(record=>record.role===role&&record.live));}
+   assertReady(){if(!this.isReady())throw Object.assign(new Error(),{category:this.failure??'local_proxy_play_missing'});}
++  startupAcceptance(){
++    this.assertReady();
++    const startupPath=this.updateCount===0&&this.generation===0?'direct':this.updateCount===1&&this.generation===1?'single-initial-replacement':null;
++    if(!startupPath||!this.acknowledgedOnce)throw Object.assign(new Error(),{category:'local_update_invalid'});
++    return {startupPath,generation:this.generation,initialReplacements:this.updateCount};
++  }
+   update(){for(const callback of [...this.waiters])callback();}
+   waitReady({timeoutMs=35000,setTimer=setTimeout,clearTimer=clearTimeout,now=()=>performance.now()}={}){
+     this.preparationDeadline??=now()+timeoutMs;
+--- a/scripts/check-wrangler-local.mjs
++++ b/scripts/check-wrangler-local.mjs
+@@ -100,7 +100,7 @@
+   }
+   need(ready,'local_worker_not_ready');stage='loopback_checks';
+   if(prepareOnly){
+-    report={...report,status:'prepared-no-load',loopbackOnly:true,preparationOnly:true,measurementExecuted:false,readiness:'proxy-play-acknowledged'};
++    report={...report,status:'prepared-no-load',loopbackOnly:true,preparationOnly:true,measurementExecuted:false,readiness:'proxy-play-acknowledged',startupAcceptance:lifecycle.startupAcceptance()};
+   }else{
+   let checks=0;
+   const expect = value => { need(value,'local_assertion_failed');checks++; };
+@@ -140,6 +140,7 @@
+       // Config may change while writing the local profile; reuse the original
+       // preparation deadline, never restart its budget or run on an old ACK.
+       await lifecycle.waitReady();
++      report.startupAcceptance=lifecycle.startupAcceptance();
+       const run=await runSupervisedK6({guard:lifecycle,spawn,command:argumentsPassed[1],
+         args:['run','--config',path.join(directory,'k6-config.json'),'--quiet','--no-color','--log-output=none','--new-machine-readable-summary=false',path.join(directory,'worker-local.k6.js')],
+         options:{cwd:directory,env:loadEnv,windowsHide:true,stdio:['ignore','pipe','pipe']},onChild:value=>{k6Child=value;}});
+--- a/tests/worker-lifecycle.test.mjs
++++ b/tests/worker-lifecycle.test.mjs
+@@ -441,3 +441,27 @@
+   const handler=proxy.slice(proxy.indexOf('onReloadComplete(data) {'));
+   assert.match(handler,/sendMessageToProxyWorker\(\{\s*type: "play"/);
+ });
++
++test('aceptación directa exige ready, procesos vivos y ACK vigente, sin invocar setOptions',async()=>{
++  const s=await integrated();try{
++    assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_proxy_play_missing');
++    await s.play();
++    assert.deepEqual(s.guard.startupAcceptance(),{startupPath:'direct',generation:0,initialReplacements:0});
++    assert.ok(!s.h.events.some(e=>e.event==='update_started'||e.event==='update_completed'));
++    assert.equal(s.h.children.length,2);assert.equal(s.guard.runtimes.get(2).live,true);
++    assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
++    assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_update_after_ack');
++    assert.equal(s.h.children.length,2);
++  }finally{s.h.restore();}
++});
++
++test('aceptación alternativa exige reemplazo completo y ACK de generación 1, nunca un segundo reemplazo',async()=>{
++  const s=await integrated();try{
++    await s.update();assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_proxy_play_missing');
++    await s.play();assert.deepEqual(s.guard.startupAcceptance(),{startupPath:'single-initial-replacement',generation:1,initialReplacements:1});
++    assert.equal(s.guard.runtimes.get(2).live,false);assert.equal(s.guard.runtimes.get(3).live,true);
++    assert.throws(()=>s.app.setOptions({killExisting:true}),/LOCAL_STARTUP_UPDATE_BLOCKED/);s.deliver();
++    assert.throws(()=>s.guard.startupAcceptance(),e=>e.category==='local_update_after_ack');
++    assert.equal(s.h.children.length,3);
++  }finally{s.h.restore();}
++});
+--- a/tests/local-worker-readiness.test.mjs
++++ b/tests/local-worker-readiness.test.mjs
+@@ -21,6 +21,59 @@
+   const branch=section(runner,"if(supervised){stage='proxy_play_preparation'",'else{');
+   assert.match(branch,/await lifecycle\.waitReady\(\)/);assert.match(branch,/lifecycle\.assertReady\(\)/);
+   assert.doesNotMatch(branch,/call\(|fetch\(|Ready on/);
++});
++
++test('prepare-only y carga usan la misma aceptación de arranque sin exigir reemplazo',()=>{
++  const preparation=section(runner,'if(prepareOnly){','}else{');
++  assert.match(preparation,/startupAcceptance:lifecycle\.startupAcceptance\(\)/);
++  const loading=section(runner,'if(nativeLoad){','report.measurementExecuted=true');
++  assert.ok(loading.indexOf('await lifecycle.waitReady()')<loading.indexOf('report.startupAcceptance=lifecycle.startupAcceptance()'));
++  assert.ok(loading.indexOf('report.startupAcceptance=lifecycle.startupAcceptance()')<loading.indexOf('runSupervisedK6('));
++  assert.doesNotMatch(preparation,/updateCount|replacements|setOptions\(/);
++});
++
++function initialControllerHarness(){
++  const region=section(cli,'LocalRuntimeController = class extends RuntimeController','//#endregion');
++  const method=section(region,'async #onBundleComplete(data, id) {','onBundleComplete(data) {')
++    .replace('async #onBundleComplete','async execute').replaceAll('this.#','this.state.');
++  const observed={conversions:[],built:[],constructed:[],reloads:[],errors:[],setOptions:0};
++  let release;const ready=new Promise(resolve=>{release=resolve;});
++  let delayConversion=null;
++  const context=vm.createContext({
++    convertToConfigBundle:async data=>{observed.conversions.push(data);if(delayConversion)await delayConversion;return {name:'synthetic-current',bindings:{},input:data};},
++    buildMiniflareOptions:async(log,bundle)=>{const options={input:bundle.input};observed.built.push(options);return options;},
++    miniflare:{convertV4MiniflareOptions:options=>({converted:options}),Miniflare:class{
++      constructor(options){observed.constructed.push(options);this.ready=ready;}
++      setOptions(){observed.setOptions++;throw new Error('unexpected_update');}
++    }},logger$4:{log(){}},chalk:{dim:v=>v},getUserWorkerInnerUrlOverrides:()=>({}),castErrorCause$1:e=>e,
++  });
++  const controller=new vm.Script('({'+method+'})').runInContext(context);
++  Object.assign(controller,{state:{currentBundleId:1,mf:undefined,remoteProxySessionData:null},
++    prepareContainerImages:async()=>({}),emitReloadCompleteEvent:e=>observed.reloads.push(e),emitErrorEvent:e=>observed.errors.push(e)});
++  return {controller,observed,release,delay(value){delayConversion=value;}};
++}
++
++test('rama inicial exacta de Wrangler construye con opciones del bundle actual y espera ready sin setOptions',async()=>{
++  const h=initialControllerHarness(),data={config:{dev:{remote:false},name:'current-synthetic'},bundle:{entry:{format:'modules'},entrypointSource:'synthetic-current'}};
++  const pending=h.controller.execute(data,1);
++  for(let i=0;i<12;i++)await Promise.resolve();
++  assert.equal(h.observed.constructed.length,1);assert.equal(h.observed.constructed[0].converted,h.observed.built[0]);
++  assert.equal(h.observed.built[0].input,data);assert.equal(h.observed.reloads.length,0);assert.equal(h.observed.setOptions,0);
++  h.release(new URL('http://127.0.0.1:9999'));await pending;
++  assert.equal(h.observed.reloads.length,1);assert.equal(h.observed.reloads[0].config,data.config);assert.equal(h.observed.reloads[0].bundle,data.bundle);
++  assert.equal(h.observed.errors.length,0);assert.equal(h.observed.setOptions,0);
++});
++
++test('Wrangler descarta configuración obsoleta antes de construir y no confirma bundle obsoleto tras ready',async()=>{
++  const data={config:{dev:{remote:false}},bundle:{entry:{format:'modules'}}};
++  const stale=initialControllerHarness();await stale.controller.execute(data,0);assert.equal(stale.observed.conversions.length,0);assert.equal(stale.observed.constructed.length,0);
++  const duringConversion=initialControllerHarness();let releaseConversion;
++  duringConversion.delay(new Promise(resolve=>{releaseConversion=resolve;}));const converting=duringConversion.controller.execute(data,1);
++  duringConversion.controller.state.currentBundleId=2;releaseConversion();await converting;assert.equal(duringConversion.observed.constructed.length,0);
++  const duringReady=initialControllerHarness(),pending=duringReady.controller.execute(data,1);
++  for(let i=0;i<12;i++)await Promise.resolve();assert.equal(duringReady.observed.constructed.length,1);
++  duringReady.controller.state.currentBundleId=2;duringReady.release(new URL('http://127.0.0.1:9999'));await pending;
++  assert.equal(duringReady.observed.reloads.length,0);assert.equal(duringReady.observed.errors.length,0);
+ });
+ test('observador se precarga solo en hijo nativo directo y usa IPC aislado',()=>{
+   assert.match(runner,/wrangler-play-preload\.mjs/);assert.match(runner,/node_modules\/wrangler\/wrangler-dist\/cli\.js/);
+@@ -108,6 +161,8 @@
+   assert.equal(modes.prepareOnly,true);assert.equal(modes.nativeLoad,false);assert.equal(modes.supervised,true);
+   const branch=section(runner,'  if(prepareOnly){','  }else{');
+   const result=await new vm.Script(`(async()=>{${branch}}return report;})()`).runInNewContext({prepareOnly:true,report:{},
++    lifecycle:{startupAcceptance(){return {startupPath:'direct',generation:0,initialReplacements:0};}},
+     call(){throw new Error('business_call_forbidden');},runSupervisedK6(){throw new Error('k6_forbidden');}});
+   assert.equal(result.status,'prepared-no-load');assert.equal(result.measurementExecuted,false);
++  assert.equal(result.startupAcceptance.startupPath,'direct');
+ });

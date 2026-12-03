@@ -1,0 +1,228 @@
+diff --git a/.tools/k6/review-rwuA93/0.before b/tests/load/worker-local.k6.js
+index 86222ec..ea53eb6 100644
+--- a/.tools/k6/review-rwuA93/0.before
++++ b/tests/load/worker-local.k6.js
+@@ -2,6 +2,7 @@
+ import http from 'k6/http';
+ import { check, sleep } from 'k6';
+ import exec from 'k6/execution';
++import { Gauge } from 'k6/metrics';
+ import { localWorkerBase, localProductId, syntheticCatalogPayload } from './worker-local-policy.mjs';
+ const base = localWorkerBase(__ENV.UNIMARKET_K6_LOCAL_BASE);
+ if (__ENV.K6_NO_USAGE_REPORT !== 'true' || __ENV.K6_LOG_OUTPUT !== 'none') throw new Error('LOCAL_K6_BLOCKED: isolated_output_required');
+@@ -18,17 +19,36 @@ export const options = {
+     'http_req_duration{scope:local-worker}':['avg>=0'],
+   },
+ };
++// Fixed numeric codes only: 1 transport, 2 HTTP, 3 JSON, 4 contract, 5 valid.
++const setupCategory=new Gauge('local_setup_category');
++const setupStatus=new Gauge('local_setup_http_status');
++const setupTransport=new Gauge('local_setup_transport_code');
++function recordSetup(category,status=0,code=0){
++  setupCategory.add(category);
++  setupStatus.add(Number.isInteger(status)&&status>=0&&status<=599?status:0);
++  setupTransport.add(Number.isInteger(code)&&code>=1000&&code<=1999?code:0);
++}
+ export function setup() {
+-  const response = http.get(base.replace('/api/v1','')+'/__local-measurement', { redirects:0,timeout:'2s',tags:{scope:'setup',name:'local_fixture_marker'} });
++  let response;
++  try{response=http.get(base.replace('/api/v1','')+'/__local-measurement', { redirects:0,timeout:'2s',tags:{scope:'setup',name:'local_fixture_marker'} });}
++  catch{recordSetup(1);return exec.test.abort('LOCAL_K6_STOP: marker_transport_error');}
++  if(!response||response.status===0){
++    recordSetup(1,response?.status,response?.error_code);return exec.test.abort('LOCAL_K6_STOP: marker_transport_error');
++  }
++  if(response.status!==200){recordSetup(2,response.status,response.error_code);return exec.test.abort('LOCAL_K6_STOP: marker_http_status');}
++  if(response.error_code){recordSetup(1,response.status,response.error_code);return exec.test.abort('LOCAL_K6_STOP: marker_transport_error');}
+   let marker;
+-  try { marker=response.json(); }catch{}
+-  if(response.status!==200 || marker?.scope!=='synthetic-worker-local' || marker?.provider!=='in-memory' || marker?.rlsVerified!==false || marker?.syntheticProducts!==1) {
+-    exec.test.abort('LOCAL_K6_STOP: unexpected_local_fixture');
++  try { marker=response.json(); }catch{recordSetup(3,response.status);return exec.test.abort('LOCAL_K6_STOP: marker_invalid_json');}
++  if(marker?.scope!=='synthetic-worker-local' || marker?.provider!=='in-memory' || marker?.rlsVerified!==false || marker?.syntheticProducts!==1) {
++    recordSetup(4,response.status);return exec.test.abort('LOCAL_K6_STOP: marker_contract_mismatch');
+   }
++  recordSetup(5,response.status);
++  return {localFixtureValidated:true};
+ }
+ let sent=0;
+-export default function () {
+-  if(exec.vu.idInTest!==1 || exec.instance.vusActive>1 || Date.now()-exec.scenario.startTime>11000) exec.test.abort('LOCAL_K6_STOP: fixed_budget_only');
++export default function (setupData) {
++  if(setupData?.localFixtureValidated!==true)return exec.test.abort('LOCAL_K6_STOP: setup_validation_required');
++  if(exec.vu.idInTest!==1 || exec.instance.vusActive>1 || Date.now()-exec.scenario.startTime>11000)return exec.test.abort('LOCAL_K6_STOP: fixed_budget_only');
+   // One marker GET in setup + at most 19 measured GET = at most 20 in total.
+   if(sent>=19){sleep(.5);return;}
+   const detail=(sent++ % 5)===4;
+@@ -42,10 +62,12 @@ export default function () {
+ }
+ export function handleSummary(data) {
+   const metrics={};
+-  for(const name of ['http_req_duration{scope:local-worker}','http_reqs{scope:local-worker}','http_req_failed{scope:local-worker}','checks{scope:local-worker}','http_reqs','vus','vus_max']){
++  for(const name of ['http_req_duration{scope:local-worker}','http_reqs{scope:local-worker}','http_req_failed{scope:local-worker}','checks{scope:local-worker}','http_reqs','vus','vus_max','local_setup_category','local_setup_http_status','local_setup_transport_code']){
+     const values=data.metrics[name]?.values;
+-    if(values)metrics[name]=Object.fromEntries(Object.entries(values).filter(([key,value])=>['count','rate','min','max','med','p(95)','p(99)','value'].includes(key)&&typeof value==='number'));
++    if(values)metrics[name]=Object.fromEntries(Object.entries(values).filter(([key,value])=>['count','rate','min','max','med','p(95)','p(99)','value'].includes(key)&&typeof value==='number'&&Number.isFinite(value)));
+   }
++  const duration=data.state?.testRunDurationMs;
+   return {stdout:JSON.stringify({scope:'local-worker-synthetic-only',vus:1,durationSeconds:10,maxMeasuredRequests:19,maxTotalRequests:20,
++    k6ReportedRunDurationMs:typeof duration==='number'&&Number.isFinite(duration)&&duration>=0?duration:null,
+     provider:'in-memory',supabaseContacted:false,rlsVerified:false,capacityClaim:false,metrics})+'\n'};
+ }
+diff --git a/.tools/k6/review-rwuA93/1.before b/scripts/local-k6-summary.mjs
+index 0e7ebae..fc9026f 100644
+--- a/.tools/k6/review-rwuA93/1.before
++++ b/scripts/local-k6-summary.mjs
+@@ -8,6 +8,15 @@ export function localK6Metrics(summary){
+   }
+   return result;
+ }
++export function localK6SetupDiagnostic(summary){
++  if(summary?.scope!=='local-worker-synthetic-only')return null;
++  const categoryCode=summary.metrics?.local_setup_category?.value;
++  if(!Number.isInteger(categoryCode)||categoryCode<1||categoryCode>5)return null;
++  const category=({1:'marker_transport_error',2:'marker_http_status',3:'marker_invalid_json',4:'marker_contract_mismatch',5:'marker_validated'})[categoryCode];
++  const status=summary.metrics?.local_setup_http_status?.value,code=summary.metrics?.local_setup_transport_code?.value;
++  return {stage:'setup',category,httpStatus:Number.isInteger(status)&&status>=0&&status<=599?status:null,
++    transportCode:Number.isInteger(code)&&(code===0||code>=1000&&code<=1999)?code:null};
++}
+ export function localK6BudgetConfirmed(metrics){
+   const total=metrics?.http_reqs?.count,measured=metrics?.['http_reqs{scope:local-worker}']?.count;
+   return Number.isInteger(total)&&Number.isInteger(measured)&&measured>0&&measured<=19&&total===measured+1&&total<=20
+diff --git a/.tools/k6/review-rwuA93/2.before b/scripts/check-wrangler-local.mjs
+index e5955a5..0ab2424 100644
+--- a/.tools/k6/review-rwuA93/2.before
++++ b/scripts/check-wrangler-local.mjs
+@@ -8,7 +8,7 @@ import { request as localRequest } from 'node:http';
+ import { build } from 'esbuild';
+ import { localProductId, syntheticCatalogPayload } from '../tests/load/worker-local-policy.mjs';
+ import path from 'node:path';
+-import { localK6Metrics,localK6BudgetConfirmed } from './local-k6-summary.mjs';
++import { localK6Metrics,localK6BudgetConfirmed,localK6SetupDiagnostic } from './local-k6-summary.mjs';
+ 
+ const root = fileURLToPath(new URL('../', import.meta.url));
+ const argumentsPassed=process.argv.slice(2);
+@@ -127,8 +127,12 @@ ${measurement?'UNIMARKET_LOCAL_MEASUREMENT="synthetic-only"':''}
+       report.measurementExecuted=true;report.k6ExitCode=run.status;
+       let summary;try{summary=JSON.parse(run.stdout.trim());}catch{}
+       report.metrics=localK6Metrics(summary);
++      report.setupDiagnostic=localK6SetupDiagnostic(summary);
++      const duration=summary?.k6ReportedRunDurationMs;
++      report.k6ReportedRunDurationMs=typeof duration==='number'&&Number.isFinite(duration)&&duration>=0?duration:null;
+       report.timedWindowStarted=(report.metrics?.['http_reqs{scope:local-worker}']?.count??0)>0;
+-      need(!run.error&&run.status===0&&report.metrics,run.status===108&&!report.timedWindowStarted?'local_k6_setup_aborted':'local_k6_run_failed');
++      need(!run.error&&run.status===0&&report.metrics,run.status===108&&!report.timedWindowStarted?(report.setupDiagnostic?.category??'local_k6_setup_aborted'):'local_k6_run_failed');
++      need(report.setupDiagnostic?.category==='marker_validated','local_k6_setup_unconfirmed');
+       need(localK6BudgetConfirmed(report.metrics),'local_k6_budget_unconfirmed');
+       report={...report,status:'passed-local-native-k6',provider:'in-memory-double',syntheticProducts:1,durationSeconds:10,maxTotalRequests:20,
+         technicalChecksSkipped:'already-validated',readiness:'wrangler-loopback-log-no-http'};
+diff --git a/.tools/k6/review-rwuA93/3.before b/tests/local-worker-setup-diagnostic.test.mjs
+index baad476..01bc23a 100644
+--- a/.tools/k6/review-rwuA93/3.before
++++ b/tests/local-worker-setup-diagnostic.test.mjs
+@@ -6,6 +6,7 @@ import vm from 'node:vm';
+ import { readFile } from 'node:fs/promises';
+ import { transformSync } from 'esbuild';
+ import { localWorkerBase,localProductId,syntheticCatalogPayload } from './load/worker-local-policy.mjs';
++import { localK6SetupDiagnostic } from '../scripts/local-k6-summary.mjs';
+ 
+ const source=await readFile(new URL('./load/worker-local.k6.js',import.meta.url),'utf8');
+ const historicalUrl=new URL('../docs/testing/evidencias/sprint2-k6-local.json',import.meta.url);
+@@ -14,25 +15,26 @@ const marker={scope:'synthetic-worker-local',provider:'in-memory',rlsVerified:fa
+ const product={id:localProductId,title:'Producto sintético de medición local',description:'Memoria',category:'Prueba',
+   price_amount:'1.23',condition_description:'Sintético',created_at:'2026-12-02T12:00:00Z'};
+ class Stopped extends Error {}
+-function harness({status=200,payload=marker,jsonThrows=false,env={},getThrows=false}={}){
+-  const calls=[],aborts=[];
++function harness({status=200,errorCode=0,payload=marker,jsonThrows=false,env={},getThrows=false,abortThrows=true}={}){
++  const calls=[],aborts=[],gauges={};
++  class Gauge{constructor(name){this.name=name;}add(value){gauges[this.name]={value};}}
+   const http={get(url,options){
+     calls.push({url,options});
+     if(getThrows)throw new Stopped('synthetic_transport_exception');
+-    if(calls.length===1)return {status,json(){if(jsonThrows)throw new Error('DO_NOT_FORWARD');return payload;}};
++    if(calls.length===1)return {status,error_code:errorCode,error:'DO_NOT_FORWARD http://private.invalid',json(){if(jsonThrows)throw new Error('DO_NOT_FORWARD');return payload;}};
+     return {status:200,headers:{'Cache-Control':'no-store'},json:()=>({items:[product]})};
+   }};
+-  const context=vm.createContext({http,check:()=>true,sleep:()=>{},localWorkerBase,localProductId,syntheticCatalogPayload,
++  const context=vm.createContext({http,Gauge,check:()=>true,sleep:()=>{},localWorkerBase,localProductId,syntheticCatalogPayload,
+     __ENV:{UNIMARKET_K6_LOCAL_BASE:'http://127.0.0.1:8787/api/v1',K6_NO_USAGE_REPORT:'true',K6_LOG_OUTPUT:'none',...env},
+-    exec:{test:{abort(message){aborts.push(message);throw new Stopped(message);}},vu:{idInTest:1},instance:{vusActive:1},scenario:{startTime:Date.now()}}});
++    exec:{test:{abort(message){aborts.push(message);if(abortThrows)throw new Stopped(message);}},vu:{idInTest:1},instance:{vusActive:1},scenario:{startTime:Date.now()}}});
+   // No imports survive; no fetch/process/require/http client is exposed to VM.
+-  const code=source.replace(/^import .*;\r?$/gm,'').replace('export default function ()','function iteration()')
++  const code=source.replace(/^import .*;\r?$/gm,'').replace('export default function (setupData)','function iteration(setupData)')
+     .replace(/export (const|function) /g,'$1 ')+'\n globalThis.entry={setup,iteration,handleSummary};';
+   assert.doesNotMatch(code,/\bimport\s/);
+   const load=()=>new vm.Script(code).runInContext(context,{timeout:1000});
+-  return {calls,aborts,load,context,
++  return {calls,aborts,load,context,gauges,
+     // Simulated lifecycle only. An aborted setup never reaches iteration.
+-    lifecycle(){context.entry.setup();context.entry.iteration();}};
++    lifecycle(){const data=context.entry.setup();context.entry.iteration(data);}};
+ }
+ 
+ test('configuración inválida aborta antes de cualquier petición, incluso del marcador',()=>{
+@@ -42,24 +44,30 @@ test('configuración inválida aborta antes de cualquier petición, incluso del
+   }
+ });
+ 
+-for(const [category,parameters] of [
+-  ['transport_status_zero',{status:0}],['status_500',{status:500}],['status_503',{status:503}],
+-  ['json_invalid',{jsonThrows:true}],['body_null',{payload:null}],
+-  ['scope_mismatch',{payload:{...marker,scope:'different'}}],
+-  ['provider_mismatch',{payload:{...marker,provider:'different'}}],
+-  ['rls_flag_mismatch',{payload:{...marker,rlsVerified:true}}],
+-  ['product_count_mismatch',{payload:{...marker,syntheticProducts:0}}],
+-])test(`setup ${category}: reproduce el mismo aborto, un marcador y cero GET de catálogo`,()=>{
++for(const [category,parameters,expected] of [
++  ['transport_status_zero',{status:0,errorCode:1050},'marker_transport_error'],
++  ['status_500',{status:500,errorCode:1500},'marker_http_status'],['status_503',{status:503},'marker_http_status'],
++  ['json_invalid',{jsonThrows:true},'marker_invalid_json'],['body_null',{payload:null},'marker_contract_mismatch'],
++  ['scope_mismatch',{payload:{...marker,scope:'different'}},'marker_contract_mismatch'],
++  ['provider_mismatch',{payload:{...marker,provider:'different'}},'marker_contract_mismatch'],
++  ['rls_flag_mismatch',{payload:{...marker,rlsVerified:true}},'marker_contract_mismatch'],
++  ['product_count_mismatch',{payload:{...marker,syntheticProducts:0}},'marker_contract_mismatch'],
++])test(`setup ${category}: categoría específica, un marcador y cero GET de catálogo`,()=>{
+   const h=harness(parameters);h.load();assert.throws(h.lifecycle,Stopped);
+-  assert.deepEqual(h.aborts,['LOCAL_K6_STOP: unexpected_local_fixture']);
++  assert.deepEqual(h.aborts,['LOCAL_K6_STOP: '+expected]);
++  const summary=JSON.parse(h.context.entry.handleSummary({metrics:Object.fromEntries(Object.entries(h.gauges).map(([key,values])=>[key,{values}]))}).stdout);
++  assert.equal(localK6SetupDiagnostic(summary).category,expected);
++  assert.equal(localK6SetupDiagnostic(summary).httpStatus,parameters.status??200);
++  assert.equal(localK6SetupDiagnostic(summary).transportCode,parameters.errorCode??0);
++  assert.ok(!JSON.stringify(summary).includes('DO_NOT_FORWARD'));
+   assert.equal(h.calls.length,1);assert.equal(h.calls[0].url,'http://127.0.0.1:8787/__local-measurement');
+   assert.equal(h.calls[0].options.timeout,'2s');assert.equal(h.calls[0].options.redirects,0);
+   assert.equal(h.calls.filter(c=>new URL(c.url).pathname.startsWith('/api/v1/')).length,0);
+ });
+ 
+ test('excepción del transporte simulado tampoco alcanza iteraciones ni reintentos',()=>{
+-  const h=harness({getThrows:true});h.load();assert.throws(h.lifecycle,/synthetic_transport_exception/);
+-  assert.equal(h.calls.length,1);assert.equal(h.aborts.length,0);
++  const h=harness({getThrows:true});h.load();assert.throws(h.lifecycle,/marker_transport_error/);
++  assert.equal(h.calls.length,1);assert.equal(h.aborts.length,1);
+ });
+ 
+ test('marcador válido permite la siguiente lectura: no hay fallo determinista en la URL o los campos esperados',()=>{
+@@ -69,6 +77,21 @@ test('marcador válido permite la siguiente lectura: no hay fallo determinista e
+   assert.equal(h.calls[1].url,'http://127.0.0.1:8787/api/v1/products');
+ });
+ 
++test('iteración sin comprobante válido se detiene antes de cualquier GET incluso si abort retorna',()=>{
++  const h=harness({abortThrows:false});h.load();
++  for(const data of [undefined,null,{},false,{localFixtureValidated:false},{localFixtureValidated:'true'}])h.context.entry.iteration(data);
++  assert.equal(h.calls.length,0);assert.equal(h.aborts.length,6);
++  const failed=harness({status:500,abortThrows:false});failed.load();failed.lifecycle();
++  assert.equal(failed.calls.length,1);assert.deepEqual(failed.aborts,['LOCAL_K6_STOP: marker_http_status','LOCAL_K6_STOP: setup_validation_required']);
++});
++
++test('diagnóstico solo enumera categoría fija y códigos numéricos válidos',()=>{
++  for(const value of ['toString',6,0,NaN,'DO_NOT_FORWARD'])assert.equal(localK6SetupDiagnostic({scope:'local-worker-synthetic-only',metrics:{local_setup_category:{value}}}),null);
++  const result=localK6SetupDiagnostic({scope:'local-worker-synthetic-only',secret:'DO_NOT_FORWARD',metrics:{
++    local_setup_category:{value:1},local_setup_http_status:{value:'DO_NOT_FORWARD'},local_setup_transport_code:{value:Infinity}}});
++  assert.deepEqual(result,{stage:'setup',category:'marker_transport_error',httpStatus:null,transportCode:null});
++});
++
+ test('fixture real construye el marcador esperado usando únicamente el proveedor en memoria',async()=>{
+   const providerSource=await readFile(new URL('../deploy/cloudflare/local-supabase-double.mjs',import.meta.url),'utf8');
+   const providerContext=vm.createContext({Request,Response,URL});

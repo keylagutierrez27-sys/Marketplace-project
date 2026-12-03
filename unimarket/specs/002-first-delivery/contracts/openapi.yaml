@@ -1,0 +1,1619 @@
+openapi: 3.0.3
+info:
+  title: UniMarket — primera entrega
+  version: 0.1.0
+  description: Public catalog read-only projection; private actions require enabled
+    membership. No cache for public API, no-store on all responses. 10000 registered
+    accounts is an unmeasured capacity target.
+servers:
+- url: /api/v1
+security:
+- bearerAuth: []
+paths:
+  /session:
+    get:
+      operationId: getSession
+      summary: Consultar identidad y habilitación propias
+      responses:
+        '200':
+          description: Estado propio; enabled=false no habilita negocio.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+  /products:
+    post:
+      operationId: createProduct
+      summary: Crear publicación mínima de producto
+      responses:
+        '201':
+          description: Publicación confirmada con propietario derivado.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '403':
+          description: Error seguro forbidden, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - forbidden
+              example:
+                error:
+                  code: forbidden
+                  message: Operación no permitida.
+        '422':
+          description: Error seguro validation_failed, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - validation_failed
+              example:
+                error:
+                  code: validation_failed
+                  message: Revisa los campos indicados.
+                  fields:
+                  - body
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductInput'
+    get:
+      operationId: listProducts
+      summary: Consultar catálogo común disponible
+      responses:
+        '200':
+          description: Lista disponible; vacío válido.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductList'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      description: Creación descendente e id ascendente. Solo productos disponibles
+        de oferentes habilitados; sin búsqueda/filtros. Caché interna tras identidad/habilitación
+        y revalidación RLS; respuesta no-store.
+      security: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 20
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+  /products/{id}:
+    get:
+      operationId: getProduct
+      summary: Consultar detalle de producto disponible
+      responses:
+        '200':
+          description: Detalle común disponible.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProduct'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '404':
+          description: Error seguro not_found, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - not_found
+              example:
+                error:
+                  code: not_found
+                  message: Recurso no encontrado.
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      parameters: &id001
+      - name: id
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+      security: []
+  /requests:
+    post:
+      operationId: sendPurchaseRequest
+      summary: Enviar o recuperar el mismo intento de compra
+      responses:
+        '201':
+          description: Nueva solicitud pending.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PurchaseRequest'
+                - properties:
+                    status:
+                      enum:
+                      - pending
+                    decided_at:
+                      enum:
+                      - null
+              example:
+                id: 20000000-0000-4000-8000-000000000001
+                product_id: 10000000-0000-4000-8000-000000000001
+                buyer_id: 00000000-0000-4000-8000-000000000002
+                seller_id: 00000000-0000-4000-8000-000000000001
+                idempotency_key: 20000000-0000-4000-8000-000000000020
+                status: pending
+                created_at: '2026-11-26T12:01:00.000Z'
+                decided_at: null
+        '200':
+          description: Mismo intento/producto, sin duplicar.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequest'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '403':
+          description: Error seguro forbidden, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - forbidden
+              example:
+                error:
+                  code: forbidden
+                  message: Operación no permitida.
+        '404':
+          description: Error seguro not_found, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - not_found
+              example:
+                error:
+                  code: not_found
+                  message: Recurso no encontrado.
+        '409':
+          description: Error seguro conflict, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - conflict
+              example:
+                error:
+                  code: conflict
+                  message: La operación entra en conflicto con el estado actual.
+        '422':
+          description: Error seguro validation_failed, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - validation_failed
+              example:
+                error:
+                  code: validation_failed
+                  message: Revisa los campos indicados.
+                  fields:
+                  - body
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequestInput'
+      description: 'Autenticar/habilitar antes de buscar comprador/clave. Si existe,
+        devolver sin disponibilidad ni INSERT, incluso tras ocultar producto; otra
+        publicación con esa clave: 409. Solo intento nuevo consulta disponibilidad
+        y escribe. Escritura incierta: releer primero; 503 no garantiza cero efectos.'
+    get:
+      operationId: listPurchaseRequests
+      summary: Consultar solicitudes propias enviadas o recibidas
+      responses:
+        '200':
+          description: Solo participación propia; vacío válido.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestList'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '403':
+          description: Error seguro forbidden, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - forbidden
+              example:
+                error:
+                  code: forbidden
+                  message: Operación no permitida.
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      parameters:
+      - name: direction
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - sent
+          - received
+      description: Creación descendente e id ascendente. No requiere join a producto
+        visible; no caché de solicitudes.
+  /requests/{id}:
+    get:
+      operationId: getPurchaseRequest
+      summary: Consultar solicitud como participante
+      responses:
+        '200':
+          description: Solicitud propia, también histórica tras ocultación.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PurchaseRequest'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '403':
+          description: Error seguro forbidden, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - forbidden
+              example:
+                error:
+                  code: forbidden
+                  message: Operación no permitida.
+        '404':
+          description: Error seguro not_found, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - not_found
+              example:
+                error:
+                  code: not_found
+                  message: Recurso no encontrado.
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      parameters: *id001
+      description: 404 uniforme para ajeno/inexistente. Sin información privada del
+        producto oculto.
+  /requests/{id}/decision:
+    post:
+      operationId: decidePurchaseRequest
+      summary: Aceptar continuar o rechazar como propietario
+      responses:
+        '200':
+          description: Decisión final o repetición compatible sin UPDATE.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/PurchaseRequest'
+                - properties:
+                    status:
+                      enum:
+                      - accepted
+                      - rejected
+                    decided_at:
+                      type: string
+                      format: date-time
+              example:
+                id: 20000000-0000-4000-8000-000000000001
+                product_id: 10000000-0000-4000-8000-000000000001
+                buyer_id: 00000000-0000-4000-8000-000000000002
+                seller_id: 00000000-0000-4000-8000-000000000001
+                idempotency_key: 20000000-0000-4000-8000-000000000020
+                status: accepted
+                created_at: '2026-11-26T12:01:00.000Z'
+                decided_at: '2026-11-26T12:02:00.000Z'
+        '400':
+          description: Error seguro bad_request, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - bad_request
+              example:
+                error:
+                  code: bad_request
+                  message: Solicitud mal formada.
+        '401':
+          description: Error seguro unauthorized, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - unauthorized
+              example:
+                error:
+                  code: unauthorized
+                  message: Sesión ausente o inválida.
+        '403':
+          description: Error seguro forbidden, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - forbidden
+              example:
+                error:
+                  code: forbidden
+                  message: Operación no permitida.
+        '404':
+          description: Error seguro not_found, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - not_found
+              example:
+                error:
+                  code: not_found
+                  message: Recurso no encontrado.
+        '409':
+          description: Error seguro conflict, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - conflict
+              example:
+                error:
+                  code: conflict
+                  message: La operación entra en conflicto con el estado actual.
+        '422':
+          description: Error seguro validation_failed, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - validation_failed
+              example:
+                error:
+                  code: validation_failed
+                  message: Revisa los campos indicados.
+                  fields:
+                  - body
+        '500':
+          description: Error seguro internal_error, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - internal_error
+              example:
+                error:
+                  code: internal_error
+                  message: Error interno.
+        '503':
+          description: Error seguro provider_unavailable, sin valores privados.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                enum:
+                - no-store
+          content:
+            application/json:
+              schema:
+                allOf:
+                - $ref: '#/components/schemas/Error'
+                - properties:
+                    error:
+                      properties:
+                        code:
+                          enum:
+                          - provider_unavailable
+              example:
+                error:
+                  code: provider_unavailable
+                  message: Servicio temporalmente no disponible.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DecisionInput'
+      parameters: *id001
+      description: 'Solo propietario habilitado desde pending. Repetición compatible
+        conserva fechas; incompatible: 409. UPDATE sin filas exige relectura autorizada.
+        No acuerdo, venta, pago ni notificación automática.'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Price:
+      type: string
+      pattern: ^0*[0-9]{1,10}(?:\.[0-9]{1,2}0*)?$
+      description: Decimal no negativo exacto en centavos. 1.230 equivale a 1.23;
+        rechazar negativos y fracciones no representables antes de redondear. Sin
+        moneda inferida.
+      example: '1.230'
+    ProductInput:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - description
+      - category
+      - condition_description
+      - price_amount
+      properties:
+        title:
+          type: string
+          pattern: '[^ ]'
+          x-unimarket-ascii-trim: true
+          x-unimarket-max-codepoints: 160
+          description: Recortar solo U+0020 al inicio/final; 1 a 160 puntos Unicode
+            después del recorte.
+        description:
+          type: string
+          pattern: '[^ ]'
+          x-unimarket-ascii-trim: true
+          x-unimarket-max-codepoints: 5000
+          description: Recortar solo U+0020 al inicio/final; 1 a 5000 puntos Unicode
+            después del recorte.
+        category:
+          type: string
+          pattern: '[^ ]'
+          x-unimarket-ascii-trim: true
+          x-unimarket-max-codepoints: 80
+          description: Recortar solo U+0020 al inicio/final; 1 a 80 puntos Unicode
+            después del recorte.
+        condition_description:
+          type: string
+          pattern: '[^ ]'
+          x-unimarket-ascii-trim: true
+          x-unimarket-max-codepoints: 200
+          description: Recortar solo U+0020 al inicio/final; 1 a 200 puntos Unicode
+            después del recorte.
+        price_amount:
+          $ref: '#/components/schemas/Price'
+      example:
+        title: Producto sintético
+        description: Descripción sintética de validación.
+        category: Prueba
+        price_amount: '1.230'
+        condition_description: Conservación sintética
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+      - title
+      - description
+      - category
+      - condition_description
+      - id
+      - owner_id
+      - price_amount
+      - is_available
+      - created_at
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        condition_description:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        id: *id002
+        owner_id: *id002
+        price_amount:
+          $ref: '#/components/schemas/Price'
+        is_available:
+          type: boolean
+          enum:
+          - true
+        created_at:
+          type: string
+          format: date-time
+      example:
+        title: Producto sintético
+        description: Descripción sintética de validación.
+        category: Prueba
+        price_amount: '1.23'
+        condition_description: Conservación sintética
+        id: 10000000-0000-4000-8000-000000000001
+        owner_id: 00000000-0000-4000-8000-000000000001
+        is_available: true
+        created_at: '2026-11-26T12:00:00.000Z'
+    Session:
+      type: object
+      additionalProperties: false
+      required:
+      - user_id
+      - enabled
+      properties:
+        user_id: *id002
+        enabled:
+          type: boolean
+      example:
+        user_id: 00000000-0000-4000-8000-000000000001
+        enabled: false
+    RequestInput:
+      type: object
+      additionalProperties: false
+      required:
+      - product_id
+      - idempotency_key
+      properties:
+        product_id: *id002
+        idempotency_key: *id002
+      example:
+        product_id: 10000000-0000-4000-8000-000000000001
+        idempotency_key: 20000000-0000-4000-8000-000000000020
+    DecisionInput:
+      type: object
+      additionalProperties: false
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - accepted
+          - rejected
+      example:
+        status: accepted
+    PurchaseRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - product_id
+      - buyer_id
+      - seller_id
+      - idempotency_key
+      - status
+      - created_at
+      - decided_at
+      properties:
+        id: *id002
+        product_id: *id002
+        buyer_id: *id002
+        seller_id: *id002
+        idempotency_key: *id002
+        status:
+          type: string
+          enum:
+          - pending
+          - accepted
+          - rejected
+        created_at:
+          type: string
+          format: date-time
+        decided_at:
+          type: string
+          format: date-time
+          nullable: true
+      oneOf:
+      - properties:
+          status:
+            enum:
+            - pending
+          decided_at:
+            enum:
+            - null
+      - properties:
+          status:
+            enum:
+            - accepted
+            - rejected
+          decided_at:
+            type: string
+            format: date-time
+      description: Solo participantes habilitados. Partes distintas y referencias/fechas
+        inmutables; la aceptación no genera acuerdo, venta o pago. Comparación temporal
+        y autorización se verifican en casos de uso, no solo con el esquema.
+      example:
+        id: 20000000-0000-4000-8000-000000000001
+        product_id: 10000000-0000-4000-8000-000000000001
+        buyer_id: 00000000-0000-4000-8000-000000000002
+        seller_id: 00000000-0000-4000-8000-000000000001
+        idempotency_key: 20000000-0000-4000-8000-000000000020
+        status: pending
+        created_at: '2026-11-26T12:01:00.000Z'
+        decided_at: null
+    ProductList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - next_offset
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProduct'
+        next_offset:
+          type: integer
+          minimum: 0
+          nullable: true
+      example:
+        items: []
+        next_offset: null
+    RequestList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/PurchaseRequest'
+      example:
+        items: []
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+      - error
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required:
+          - code
+          - message
+          properties:
+            code:
+              type: string
+              enum:
+              - bad_request
+              - unauthorized
+              - forbidden
+              - not_found
+              - conflict
+              - validation_failed
+              - internal_error
+              - provider_unavailable
+            message:
+              type: string
+              minLength: 1
+            fields:
+              type: array
+              uniqueItems: true
+              items:
+                type: string
+                enum:
+                - title
+                - description
+                - category
+                - price_amount
+                - condition_description
+                - product_id
+                - idempotency_key
+                - status
+                - direction
+                - id
+                - body
+                - owner_id
+                - image_paths
+                - is_available
+                - created_at
+                - buyer_id
+                - seller_id
+                - decided_at
+      example:
+        error:
+          code: validation_failed
+          message: Revisa los campos indicados.
+          fields:
+          - price_amount
+    PublicProduct:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - title
+      - description
+      - category
+      - price_amount
+      - condition_description
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        category:
+          type: string
+          minLength: 1
+          maxLength: 80
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        price_amount:
+          $ref: '#/components/schemas/Price'
+        condition_description:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: ^(?:[^ ]|[^ ][\s\S]*[^ ])$
+        created_at:
+          type: string
+          format: date-time
