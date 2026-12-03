@@ -4,5 +4,5 @@ UniMarket es un **monolito modular**: una sola aplicación backend desplegable, 
 
 ## 1. Visión general
 
-[Diagrama de general del sistema](../../img/arquitectura_unimarket.svg)
+[Diagrama de general del sistema](../../img/aarquitectura_unimarket_v2.png)
 
