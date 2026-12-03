@@ -1,16 +1,17 @@
 # 07. Decisiones arquitectónicas - UniMarket
 
-Registros de Decisiones Arquitectónicas (ADRs) de UniMarket, justificando las selecciones tecnológicas y de diseño frente a los Drivers Arquitectónicos.
-
-| ID | Decisión | Driver | Justificación técnica | Resultado en la arquitectura |
-| :--- | :--- | :--- | :--- | :--- |
-| **ADR-001** | **Monolito modular** | DA01, DA04, DA05 | Módulos independientes en una sola aplicación desplegable reducen la complejidad operativa y permiten escalar horizontalmente. | Ocho módulos: `auth`, `users`, `catalog`, `orders`, `booking`, `search-ai`, `notifications` y `administration`. El asistente de IA es parte de `search-ai`. |
-| **ADR-002** | **Clean Architecture dentro de cada módulo** | DA05 | Separa las reglas de negocio de los detalles de infraestructura, frameworks y base de datos. | Cuatro capas por módulo: dominio, aplicación, infraestructura y presentación. |
-| **ADR-003** | **Caché en dos niveles** | DA06, DA09 | Menos consultas repetidas a la base y menos carga al servidor de origen. | Caché en el borde (Cloudflare) solo para contenido público, caché de aplicación para consultas públicas frecuentes e índices B-Tree. Nunca se cachean respuestas privadas ni disponibilidad sensible. |
-| **ADR-004** | **Pagos P2P con Strategy y puertos/adaptadores** | DA03 | Trazabilidad sin capturar ni custodiar fondos, y dominio desacoplado de los medios de pago. | Flujo: orden creada, comprobante cargado, verificación del proveedor, constancia virtual. Strategy por medio (Yape, Plin, transferencia) y adaptadores de almacenamiento y notificación. |
-| **ADR-005** | **Autenticación institucional y RBAC** | DA02 | Restringir el acceso a la comunidad activa y autorizar por rol en la API. | Supabase Auth con filtro de dominio institucional, JWT y RBAC. SSO/OAuth solo si la universidad lo autoriza. |
-| **ADR-006** | **Integridad de reservas** | DA07 | Evitar traslapes y dobles reservas ante peticiones simultáneas. | Reglas en la entidad de dominio y restricción de exclusión transaccional (ACID) en PostgreSQL. |
-| **ADR-007** | **Cloudflare y PaaS en capa gratuita, un proveedor por capa** | DA01, DA06 | Ajustarse al presupuesto resolviendo la seguridad perimetral de forma centralizada. | Cloudflare (DNS, SSL, CDN, protección), Vercel (frontend), Render (backend; Railway como alternativa) y Supabase (base de datos y archivos). |
-| **ADR-008** | **IA como servicio desacoplado y opcional** | DA08 | El asistente no debe comprometer el núcleo del sistema. | Puerto `AIProviderPort` con adaptadores a una API externa o a un modelo de código abierto, detrás de `SearchAssistantFacade`. |
-| **ADR-009** | **API REST única y versionada** | DA10 | Que web y móvil consuman la misma lógica de negocio. | Endpoints bajo `/api/v1` con payloads JSON. |
-| **ADR-010** | **Archivos privados y minimización de datos** | DA11 | Cumplir la Ley N.º 29733 y evitar fugas de comprobantes. | Bucket privado con URL firmada de corta duración, verificación de propiedad en cada descarga y logs sin tokens ni datos bancarios. |
+| ID | Decisión arquitectónica | Driver relacionado | Justificación | Resultado |
+|---|---|---|---|---|
+| ADR-01 | Monolito modular | DA-05 – Mantenibilidad; DA-10 – Plazo y equipo | Organizar las funcionalidades en módulos con límites claros dentro de una misma aplicación desplegable, sin separar servicios. | Ocho módulos: Usuarios, Publicaciones, Tutorías, Acuerdos, Pagos P2P, Reputación, Notificaciones y Administración. |
+| ADR-02 | Clean Architecture | DA-05 – Mantenibilidad | Separar las reglas del negocio de los detalles tecnológicos para probarlas sin infraestructura. | Capas de Dominio, Aplicación, Infraestructura y Presentación. |
+| ADR-03 | API REST con versionado | DA-07 – API REST | Definir un contrato estable entre el frontend y el backend. | Rutas versionadas en JSON, con autenticación en las operaciones privadas. |
+| ADR-04 | Autorización en el backend por rol y participación | DA-03 – Seguridad | Evitar que los permisos dependan solo de lo que muestra la interfaz. | Control de acceso por rol, cuenta habilitada y participación en la operación; doble factor para el administrador. |
+| ADR-05 | Máquina de estados independiente para acuerdo, pago y entrega | DA-01 – Pagos externos; DA-02 – Integridad | Impedir que un estado se confunda con otro (por ejemplo, dinero recibido no implica producto entregado). | Tres estados separados con transiciones validadas en el dominio. |
+| ADR-06 | Validación transaccional de reservas | DA-02 – Integridad y concurrencia | Evitar que dos confirmaciones incompatibles del mismo tutor se completen a la vez. | Restricción en la base de datos contra horarios superpuestos y rechazo de la segunda confirmación. |
+| ADR-07 | Almacenamiento privado de comprobantes | DA-04 – Privacidad | Impedir el acceso a archivos por ruta o identificador conocido. | Archivos privados con acceso temporal y verificación de permisos en cada descarga. |
+| ADR-08 | Servicios gestionados para identidad, datos y archivos | DA-09 – Presupuesto; DA-03 – Seguridad | Reducir el costo y la administración de infraestructura propia. | Autenticación, base de datos y almacenamiento contratados como servicios, detrás de interfaces. |
+| ADR-09 | Pagos P2P mediante interfaces y adaptadores | DA-01 – Pagos externos | Desacoplar los casos de uso del medio de pago, que hoy es manual. | Contrato de pagos con registro, reporte y confirmación manual; permite incorporar una pasarela después. |
+| ADR-10 | Notificaciones persistentes con reintentos | DA-11 – Trazabilidad | Garantizar que los avisos se registren y se reenvíen sin duplicar cambios de negocio. | Registro de avisos internos y envío de correo con reintentos. |
+| ADR-11 | Auditoría de acciones sensibles | DA-11 – Trazabilidad; DA-03 – Seguridad | Dejar constancia de quién hizo qué en moderación y resolución de incidencias. | Registro de actor, acción, entidad y fecha, sin datos sensibles. |
+| ADR-12 | Estrategia de caché para el catálogo | DA-06 – Rendimiento | Reducir consultas repetidas en la consulta más frecuente. | Caché para listados y búsquedas del catálogo. |
+| ADR-13 | Respaldo y monitorización | DA-08 – Disponibilidad | Poder medir la disponibilidad y recuperarse ante fallos. | Copias de respaldo, alertas y reporte mensual de disponibilidad. |
