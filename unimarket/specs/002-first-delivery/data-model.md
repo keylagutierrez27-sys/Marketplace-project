@@ -1,3 +1,5 @@
+**Incremento no aplicado 04/12/2026:** [candidata de registro y Storage](../../supabase/candidates/20261204000100_public_registration_storage.sql) propone trigger Auth de provisión por confirmación, bucket privado y RPC estrechas de imágenes. Conserva nombres/FK, membresías existentes y la vista pública de siete campos. [Diseño y pendientes](../../docs/architecture/06-auth-publico-storage.md). No modifica los SQL históricos ni acredita integración remota.
+
 # Modelo de datos de fase 1
 
 ## Estado incremental propuesto — 2026-11-30

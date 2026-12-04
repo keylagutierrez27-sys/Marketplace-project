@@ -48,6 +48,11 @@ export function readSupabaseConfiguration(target, options = {}) {
 }
 
 export function publicEnvironmentDefinitions(configuration) {
+  // Never embed a privileged modern key or any legacy JWT (including service_role).
+  // Modern publishable keys and the non-credential offline fixtures are opaque.
+  if (configuration.publishableKey.startsWith('sb_secret_') || configuration.publishableKey.split('.').length === 3) {
+    throw new Error('VITE_SUPABASE_PUBLISHABLE_KEY requiere una clave publicable; no se admiten claves secretas ni JWT.');
+  }
   return {
     'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(configuration.url),
     'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(configuration.publishableKey),

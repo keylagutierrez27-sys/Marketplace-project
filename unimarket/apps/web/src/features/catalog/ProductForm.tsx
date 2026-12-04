@@ -9,7 +9,7 @@ import { LocalImagePicker } from '../experience/LocalImages.js';
 import {validateDemoImages} from '../experience/demo-files.js';
 const blank: ProductInput = { title: '', description: '', category: '', price_amount: '', condition_description: '' };
 export function ProductForm() {
-  const { api, mode, local } = useSession();
+  const { api, mode, local, storage, actor } = useSession();
   const [photos,setPhotos]=useState<File[]>([]);
   const [values, setValues] = useState(blank);
   const [errors, setErrors] = useState<Partial<Record<keyof ProductInput, string>>>({});
@@ -28,9 +28,9 @@ export function ProductForm() {
     }
     if(local){try{validateDemoImages(photos);}catch(e){setNotice(e instanceof Error?e.message:'Imágenes inválidas.');return;}}
     locked.current = true; setBusy(true);
-    try { const row = await api.createProduct(validated.input); if(local&&photos.length)local.setPictures(row.id,photos); setSaved(row); setValues(blank); setPhotos([]); setNotice(mode === 'synthetic' ? 'Publicación guardada en la demo (memoria local).' : 'Publicación creada y confirmada por la API.'); }
+    try { const row = await api.createProduct(validated.input); setSaved(row); if(local&&photos.length)local.setPictures(row.id,photos); if(storage&&actor&&photos.length)await storage.upload(actor.user_id,row.id,photos); setValues(blank); setPhotos([]); setNotice(mode === 'synthetic' ? 'Publicación guardada en la demo (memoria local).' : 'Publicación creada y confirmada por la API.'); }
     catch (error) {
-      setNotice(error instanceof ApiError ? error.message : 'No se pudo confirmar la publicación. Consulta el catálogo antes de volver a enviarla.');
+      setNotice(error instanceof ApiError ? error.message : 'No se confirmó el guardado completo. Si aparece la publicación confirmada, el producto ya existe: no lo vuelvas a publicar; las fotos pueden seguir pendientes.');
       if (error instanceof ApiError) setErrors(Object.fromEntries(error.fields.map(field => [field, 'Revisa este campo.'])));
     } finally { locked.current = false; setBusy(false); }
   }
@@ -49,8 +49,8 @@ export function ProductForm() {
           <input id={field} value={values[field]} inputMode={field === 'price_amount' ? 'decimal' : 'text'} disabled={busy} aria-invalid={!!errors[field]} aria-describedby={`${field}-error`} onChange={e => change(field, e.target.value)} />}
         <p id={`${field}-error`} className="field-error">{errors[field]}</p>
       </div>)}
-      {local&&<LocalImagePicker label="Fotos sintéticas locales" files={photos} onChange={setPhotos} disabled={busy}/>}
-      <button className="full-width" disabled={busy}>{busy ? 'Guardando…' : 'Publicar producto'}</button>
+      {(local||storage)&&<LocalImagePicker label={storage?"Fotos de la publicación":"Fotos sintéticas locales"} files={photos} onChange={setPhotos} disabled={busy||!!saved} persistent={!!storage}/>}
+      <button className="full-width" disabled={busy||!!saved}>{busy ? 'Guardando…' : 'Publicar producto'}</button>
     </form>
     <aside className="card preview-card"><h2>Vista previa</h2><p className="muted">Así se presentará el texto. Aún no se ha publicado.</p><PublicationArt category={values.category || 'Producto'} title={values.title || 'Tu próxima publicación'} /><h3>{values.title || 'Tu próxima publicación'}</h3><p className="price">Precio: {values.price_amount || '—'}</p><p className="description">{values.description || 'Añade una descripción para tu comunidad.'}</p></aside></div>
     {notice && <p role="status">{notice}</p>}

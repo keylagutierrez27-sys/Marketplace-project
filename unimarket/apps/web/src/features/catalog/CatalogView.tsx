@@ -3,7 +3,7 @@ import { useSession } from '../../app/session.js';
 import { ApiError } from '../../infrastructure/api-client.js';
 import type { PublicProduct } from '../../infrastructure/api-client.js';
 import { ProductDetail } from './ProductDetail.js';
-import { PublicationArt } from './PublicationArt.js';
+import { StorageImages } from './StorageImages.js';
 export function CatalogView({ openProduct }: { openProduct?(id: string): void } = {}) {
   const { api } = useSession();
   const [items, setItems] = useState<PublicProduct[]>([]); const [selected, setSelected] = useState<string | null>(null);
@@ -22,7 +22,7 @@ export function CatalogView({ openProduct }: { openProduct?(id: string): void } 
     {busy && <p role="status">Cargando catálogo…</p>}{error && <p role="alert">{error}</p>}
     {!busy && !error && !items.length && <p>No hay productos disponibles.</p>}
     <div className="catalog-grid">{items.map(product => <article className="card product-card" key={product.id}>
-      <PublicationArt category={product.category} title={product.title} /><div className="product-card-body"><p className="category">{product.category}</p><h2>{product.title}</h2><p className="price">Precio: {product.price_amount}</p>
+      <StorageImages id={product.id} category={product.category} title={product.title} cover /><div className="product-card-body"><p className="category">{product.category}</p><h2>{product.title}</h2><p className="price">Precio: {product.price_amount}</p>
       <p className="muted">Conservación: {product.condition_description}</p><button className="full-width" aria-label={`Ver producto: ${product.title}`} onClick={() => openProduct ? openProduct(product.id) : setSelected(product.id)}>Ver publicación <span aria-hidden="true">↗</span></button></div>
     </article>)}</div>
     <div className="pagination"><button className="secondary" disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Página anterior</button><span>Página {Math.floor(offset / 20) + 1}</span><button className="secondary" disabled={busy || nextOffset === null} onClick={() => { if (nextOffset !== null) setOffset(nextOffset); }}>Página siguiente</button></div>

@@ -1,5 +1,15 @@
 # UniMarket — API e interfaz local
 
+**Incremento Auth/Storage — 04/12/2026:** registro público para cualquier correo válido,
+confirmación, recuperación PKCE, sesión persistente y fotos JPEG/JFIF/PNG implementados
+y verificados **localmente con proveedor interceptado/dobles**. Requiere configuración
+Auth/SMTP y revisión/aplicación autorizada de la nueva candidata para funcionar en el
+proyecto real; no está aceptado ni desplegado por estas pruebas. [Criterios SDD](docs/sdd/07-registro-publico-storage.md),
+[variables/URLs y pasos manuales](docs/architecture/06-auth-publico-storage.md),
+[SQL revisable](supabase/candidates/20261204000100_public_registration_storage.sql).
+No cambia el historial o estado de T034. Las notas de cuentas solo de prueba inferiores
+describen la línea base anterior; la ruta sintética continúa separada del registro real.
+
 **Cierre Sprint 2 local:** conservar Pages/Worker y Supabase; verificar UI,
 Worker, CORS y caché sin publicar. Despliegue real, dominio, tokens y GitHub
 Secrets quedan para Sprint 3. [Guía de presentación y pendientes reales](docs/sdd/06-cierre-sprint2-local.md).

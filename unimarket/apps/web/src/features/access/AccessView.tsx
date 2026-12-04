@@ -17,14 +17,14 @@ export function AccessView({ returnTo, back, go }: { returnTo?: Destination; bac
     {returnTo && returnTo.page !== 'catalog' && <p className="callout">{returnTo.page === 'publish' ? 'Vuelve a tu publicación después de acceder.' : returnTo.page === 'product' ? 'Conservamos esta publicación para volver después del acceso. El envío requerirá tu confirmación.' : 'Accede para consultar tus solicitudes.'}</p>}
     {notice && <p role="status">{notice}</p>}
     <form onSubmit={event => void submit(event)}>
-      <label htmlFor="email">Correo de prueba</label>
+      <label htmlFor="email">{mode === 'development' ? 'Correo electrónico' : 'Correo de prueba'}</label>
       <input id="email" type="email" autoComplete="username" value={email} onChange={e => setEmail(e.target.value)} required disabled={busy} />
       <label htmlFor="password">Contraseña</label>
       <div className="password-row"><input id="password" type={visible ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required disabled={busy} /><button className="secondary" type="button" aria-label={visible ? 'Ocultar contraseña' : 'Mostrar contraseña'} onClick={() => setVisible(!visible)}>{visible ? 'Ocultar' : 'Ver'}</button></div>
       <button className="full-width" disabled={busy}>{busy ? 'Verificando acceso…' : 'Entrar'}</button>
     </form>
-    {mode==='synthetic'&&go&&<div className="account-links"><button className="text-button" onClick={()=>go({page:'register'})}>Registrarme</button><button className="text-button" onClick={()=>go({page:'recover'})}>Olvidé mi contraseña</button></div>}
-    {mode === 'synthetic' ? <details className="demo-help"><summary>Cuentas sintéticas de esta demo</summary><p>Comprador: comprador@demo.invalid<br />Vendedor: vendedor@demo.invalid<br />Sin habilitación: deshabilitado@demo.invalid</p><p>Contraseña ilustrativa común: <code>demo-local</code>. No uses credenciales reales.</p></details> : <p className="muted">Usa una cuenta de prueba previamente preparada para UniMarket.</p>}
+    {go&&<div className="account-links"><button className="text-button" onClick={()=>go({page:'register'})}>Registrarme</button><button className="text-button" onClick={()=>go({page:'recover'})}>Olvidé mi contraseña</button><button className="text-button" onClick={()=>go({page:'verify'})}>Reenviar confirmación</button></div>}
+    {mode === 'synthetic' ? <details className="demo-help"><summary>Cuentas sintéticas de esta demo</summary><p>Comprador: comprador@demo.invalid<br />Vendedor: vendedor@demo.invalid<br />Sin habilitación: deshabilitado@demo.invalid</p><p>Contraseña ilustrativa común: <code>demo-local</code>. No uses credenciales reales.</p></details> : <p className="muted">Crea una cuenta con tu correo y confírmalo antes de participar. La sesión persiste en este navegador; ciérrala en equipos compartidos.</p>}
     <button className="text-button" onClick={back}>Volver al catálogo</button>
   </section></div>;
 }

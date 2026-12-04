@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { SessionProvider, useSession } from './session.js';
 import { AccessView } from '../features/access/AccessView.js';
+import { PublicAccountFlow } from '../features/access/PublicAccountFlow.js';
 import { ProductForm } from '../features/catalog/ProductForm.js';
 import { CatalogView } from '../features/catalog/CatalogView.js';
 import { ProductDetail } from '../features/catalog/ProductDetail.js';
@@ -12,18 +13,28 @@ import { Home, Explorer, OfferDetail } from '../features/experience/ExperiencePu
 import { AccountFlow, ProfileView, OwnPublications, OfferEditor } from '../features/experience/ExperienceAccount.js';
 import { Agreements, AgreementDetail, Notifications, ExtendedRequests, Incidents } from '../features/experience/ExperienceOperations.js';
 function Content() {
-  const { actor, logout, mode, local } = useSession();
+  const { actor, logout, mode, local, recovery } = useSession();
   const [route, setRoute] = useState<Route>(() => parseRoute(location.hash));
   const pendingAccess = useRef<Destination | null>(null);
   const previousPath = useRef(routePath(route));
   function go(next: Route) {
     if(next.page==='access'){
+      if (['register','verify','recover','reset'].includes(route.page) && !pendingAccess.current) {
+        try { const stored = sessionStorage.getItem('unimarket:return'); const parsed = stored ? parseRoute(stored) : null; if (parsed?.page === 'access') pendingAccess.current = parsed.returnTo; } catch { /* Public fallback. */ }
+      }
       if(['register','verify','recover'].includes(route.page)&&pendingAccess.current)next={page:'access',returnTo:pendingAccess.current};
       pendingAccess.current=next.returnTo;
     }
     setRoute(next); location.hash = routePath(next);
+    if (mode === 'development' && next.page === 'access') { try { sessionStorage.setItem('unimarket:return', routePath(next)); } catch { /* Navigation remains in memory if storage is unavailable. */ } }
   }
   function requireAccess(next: Destination) { go(actor?.enabled ? next : { page: 'access', returnTo: next }); }
+  useEffect(() => {
+    if (location.pathname === '/auth/callback') {
+      try { const saved = sessionStorage.getItem('unimarket:return'); go(saved ? parseRoute(saved) : { page: 'access', returnTo: { page: 'catalog' } }); } catch { go({ page: 'access', returnTo: { page: 'catalog' } }); }
+    }
+  }, []);
+  useEffect(() => { if (recovery) go({ page: 'reset' }); }, [recovery]);
   useEffect(() => { const update = () => setRoute(parseRoute(location.hash)); addEventListener('hashchange', update); return () => removeEventListener('hashchange', update); }, []);
   const path = routePath(route);
   useEffect(() => {
@@ -42,7 +53,7 @@ function Content() {
   else if(route.page==='home')screen=<Home go={go}/>;
   else if(route.page==='explore')screen=<Explorer key={route.kind} kind={route.kind} go={go}/>;
   else if(route.page==='offer')screen=<OfferDetail key={route.id} id={route.id} go={go} enter={requireAccess}/>;
-  else if(route.page==='register'||route.page==='verify'||route.page==='recover')screen=<AccountFlow key={route.page} kind={route.page} go={go}/>;
+  else if(route.page==='register'||route.page==='verify'||route.page==='recover'||route.page==='reset')screen=mode==='synthetic'&&route.page!=='reset'?<AccountFlow key={route.page} kind={route.page} go={go}/>:<PublicAccountFlow key={route.page} kind={route.page} go={go}/>;
   else if(route.page==='profile')screen=<ProfileView/>;
   else if(route.page==='publicProfile')screen=<ProfileView key={route.id} id={route.id}/>;
   else if(route.page==='own')screen=<OwnPublications go={go}/>;

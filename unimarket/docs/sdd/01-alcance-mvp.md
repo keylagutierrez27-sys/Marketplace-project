@@ -1,3 +1,5 @@
+**Incremento aprobado 04/12/2026:** registro público, confirmación, recuperación, persistencia de sesión e imágenes JFIF/JPEG/PNG se incorporan según [decisión y criterios](07-registro-publico-storage.md). Sustituye en este incremento la exclusión de registro real y cuentas solo de prueba. El resto del backlog y T034 no se cierra por estas pruebas locales.
+
 # MVP vigente: sesión, productos y solicitudes
 
 **Ampliación de UI local autorizada, 2026-12-03:** se preparan las ventanas

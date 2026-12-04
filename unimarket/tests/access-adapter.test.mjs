@@ -12,12 +12,12 @@ test('T014: actor inmutable, identificador válido y contrato público sin repos
   expect(Object.keys(publicAccess)).toEqual(['createAccess']);
 });
 
-function fixture({ authError = null, membershipError = null, enabled = true, row = undefined } = {}) {
+function fixture({ authError = null, membershipError = null, enabled = true, row = undefined, confirmed = true } = {}) {
   const observed = [];
   const factory = jwt => ({
     auth: { getUser: async explicit => {
       observed.push(['auth', jwt, explicit]);
-      return { data: { user: { id: jwt === 'synthetic-a' ? a : b } }, error: authError };
+      return { data: { user: { id: jwt === 'synthetic-a' ? a : b, email_confirmed_at: confirmed ? '2026-12-04T00:00:00Z' : null } }, error: authError };
     } },
     from: table => ({ select: columns => ({ eq: (column, userId) => ({ maybeSingle: async () => {
       observed.push(['membership', jwt, table, columns, column, userId]);
@@ -33,6 +33,11 @@ test('T015: getUser JWT explícito, membresía propia y aislamiento concurrente'
   expect(second).toEqual({ user_id: b, enabled: true });
   expect(observed).toContainEqual(['auth', 'synthetic-a', 'synthetic-a']);
   expect(observed).toContainEqual(['membership', 'synthetic-b', 'unimarket_demo_members', 'user_id,enabled', 'user_id', b]);
+});
+test('Registro público: API rechaza identidad sin correo confirmado antes de consultar membresía', async () => {
+  const { ports, observed } = fixture({ confirmed: false });
+  await expect(createAccess(ports).getSession('synthetic-a')).rejects.toMatchObject({ code: 'unauthorized' });
+  expect(observed.filter(row => row[0] === 'membership')).toHaveLength(0);
 });
 test.each([
   [{ status: 401 }, 'unauthorized'], [{ status: 400, code: 'invalid_jwt' }, 'unauthorized'],

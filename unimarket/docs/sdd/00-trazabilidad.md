@@ -1,3 +1,5 @@
+**Enmienda operativa aprobada 04/12/2026:** registro público con cualquier correo válido, confirmación y Storage de publicaciones según [criterios PUB-A/PUB-I](07-registro-publico-storage.md). Conserva identificadores y requisitos originales como históricos; la restricción institucional queda sustituida para este incremento. Sin aceptación remota ni cambios en T034.
+
 # Línea base SDD y trazabilidad de UniMarket
 
 Fecha: 24 de noviembre de 2026. Fuente normativa funcional: [Propuesta v4.1.1](../../UniMarket_Propuesta_v4_1_1.pdf), leída en sus 35 páginas, incluidos anexos y siete figuras. Fuente visual: [prototipo](../referencias/prototipo-unimarket.png), imagen completa de 1487 × 1058 píxeles. La aclaración arquitectónica del solicitante ratifica ADR-01 y ADR-02 de la propuesta.

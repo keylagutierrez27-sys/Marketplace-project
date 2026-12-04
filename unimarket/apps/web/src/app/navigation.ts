@@ -1,5 +1,5 @@
 export type Destination = { page: 'catalog' } | { page: 'publish' } |
-  { page: 'home' | 'register' | 'verify' | 'recover' | 'profile' | 'own' | 'agreements' | 'notifications' | 'incidents' } |
+  { page: 'home' | 'register' | 'verify' | 'recover' | 'reset' | 'profile' | 'own' | 'agreements' | 'notifications' | 'incidents' } |
   { page: 'explore'; kind: 'service' | 'tutoring' } | { page: 'offer'; id: string; action?: 'request' | 'reserve' } |
   { page: 'agreement' | 'editOffer' | 'publicProfile'; id: string } | { page: 'publishOffer'; kind: 'service' | 'tutoring' } |
   { page: 'product'; id: string; request?: boolean } | { page: 'requests'; direction?: 'sent' | 'received' } |
@@ -7,6 +7,7 @@ export type Destination = { page: 'catalog' } | { page: 'publish' } |
 export type Route = Destination | { page: 'access'; returnTo: Destination };
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 export function destination(value: string): Destination | null {
+  if (value === '/nueva-contrasena') return { page: 'reset' };
   if (!value.startsWith('/') || value.startsWith('//') || value.length > 350 || /[\\\r\n#]/.test(value)) return null;
   let url: URL; try { url = new URL(value, 'https://navigation.invalid'); } catch { return null; }
   if (url.origin !== 'https://navigation.invalid') return null;
@@ -47,6 +48,7 @@ export function routePath(route: Route): string {
     case 'register': return '/registro';
     case 'verify': return '/verificar';
     case 'recover': return '/recuperar';
+    case 'reset': return '/nueva-contrasena';
     case 'profile': return '/perfil';
     case 'own': return '/mis-publicaciones';
     case 'agreements': return '/acuerdos';

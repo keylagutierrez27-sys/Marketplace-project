@@ -1,0 +1,114 @@
+{
+  "date": "2026-12-04",
+  "branch": "principal",
+  "base_commit": "a255bf5049f11bb0341446c751e7fecb50dc21af",
+  "scope": "public_registration_storage_local",
+  "candidate_sha256": "d85cca4ec12339817f69212c7f0859632a2fda705bb3ac7b8247496cbc8d7aad",
+  "remote_attempted": false,
+  "migration_applied_remotely": false,
+  "T034_complete": false,
+  "task_count": "52/69 unchanged",
+  "verify": {
+    "exit_code": 0,
+    "stages": 12,
+    "web_client_tests": 27,
+    "jest_tests": 677,
+    "jest_suites": 14,
+    "e2e_tests": 24,
+    "openapi_tests": 18,
+    "web_build": "passed",
+    "api_build": "passed"
+  },
+  "sql_validation": {
+    "engine": "PGlite",
+    "memory_only": true,
+    "connection_url": false,
+    "data_directory": false,
+    "tests": 1,
+    "passed": 1,
+    "failed": 0,
+    "provider_schema": "reduced synthetic Auth and Storage"
+  },
+  "backend_coverage": {
+    "statements_pct": 97.68,
+    "lines_pct": 97.68,
+    "branches_pct": 88.62,
+    "functions_pct": 97.46
+  },
+  "browser_smoke": {
+    "widths": [
+      1280,
+      390
+    ],
+    "provider": "intercepted synthetic HTTP responses",
+    "real_supabase_verified": false
+  },
+  "intermediate_verify_e2e": [
+    {
+      "passed": 22,
+      "failed": 2
+    },
+    {
+      "passed": 23,
+      "failed": 1
+    }
+  ],
+  "changed_files": [
+    "README.md",
+    "apps/api/src/modules/users/infrastructure/supabase-access.ts",
+    "apps/web/src/app/App.tsx",
+    "apps/web/src/app/navigation.ts",
+    "apps/web/src/app/session.tsx",
+    "apps/web/src/features/access/AccessView.tsx",
+    "apps/web/src/features/access/PublicAccountFlow.tsx",
+    "apps/web/src/features/catalog/CatalogView.tsx",
+    "apps/web/src/features/catalog/ProductDetail.tsx",
+    "apps/web/src/features/catalog/ProductForm.tsx",
+    "apps/web/src/features/catalog/StorageImages.tsx",
+    "apps/web/src/features/experience/LocalImages.tsx",
+    "apps/web/src/features/experience/demo-files.ts",
+    "apps/web/src/infrastructure/public-auth.ts",
+    "apps/web/src/infrastructure/publication-storage.ts",
+    "apps/web/src/infrastructure/web-runtime.ts",
+    "config/environment.mjs",
+    "docs/architecture/06-auth-publico-storage.md",
+    "docs/sdd/00-trazabilidad.md",
+    "docs/sdd/01-alcance-mvp.md",
+    "docs/sdd/02-decisiones-pendientes.md",
+    "docs/sdd/07-registro-publico-storage.md",
+    "docs/testing/evidencias/registro-publico-storage-2026-12-04.json",
+    "docs/testing/evidencias/registro-publico-storage-2026-12-04.md",
+    "package.json",
+    "specs/002-first-delivery/backlog.md",
+    "specs/002-first-delivery/contracts/http.md",
+    "specs/002-first-delivery/data-model.md",
+    "specs/002-first-delivery/plan.md",
+    "specs/002-first-delivery/spec.md",
+    "supabase/candidates/20261204000100_public_registration_storage.sql",
+    "tests/access-adapter.test.mjs",
+    "tests/e2e/offline/public-auth-storage.spec.ts",
+    "tests/e2e/offline/ui-expanded-journeys.spec.ts",
+    "tests/environment.test.mjs",
+    "tests/public-auth-storage.test.mjs",
+    "tests/public-registration-sql.test.mjs"
+  ],
+  "pending": [
+    "human SQL/hash review",
+    "migrator authority and effective ACL/defaults",
+    "Confirm email and custom SMTP",
+    "real confirmation/recovery",
+    "real Storage and RLS acceptance",
+    "server-side binary validation",
+    "partial image-upload reconciliation",
+    "T034 historical JWT and independent validation"
+  ],
+  "commit_created": false,
+  "push_performed": false,
+  "additional_checks": {
+    "environment_tests": 11,
+    "environment_passed": 11,
+    "extended_intercepted_sdk_upload_smoke": "passed",
+    "image_uploads_intercepted": 2,
+    "typecheck_tooling_exit": 0
+  }
+}

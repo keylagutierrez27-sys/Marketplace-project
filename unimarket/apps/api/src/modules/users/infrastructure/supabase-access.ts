@@ -3,7 +3,7 @@ import type { AccessPorts } from '../application/access-ports.js';
 import { isUserId } from '../domain/actor.js';
 interface QueryResult { data: unknown; error: unknown }
 interface AccessClient {
-  auth: { getUser(jwt: string): Promise<{ data: { user: { id: string } | null }; error: unknown }> };
+  auth: { getUser(jwt: string): Promise<{ data: { user: { id: string; email_confirmed_at?: string | null } | null }; error: unknown }> };
   from(table: string): { select(columns: string): { eq(column: string, value: string): { maybeSingle(): PromiseLike<QueryResult> } } };
 }
 export function createSupabaseAccess(clientForJwt: (jwt: string) => AccessClient): AccessPorts {
@@ -20,7 +20,7 @@ export function createSupabaseAccess(clientForJwt: (jwt: string) => AccessClient
           }
           throw new AccessFailure('provider_unavailable');
         }
-        if (!result.data.user || !isUserId(result.data.user.id)) throw new AccessFailure('unauthorized');
+        if (!result.data.user || !isUserId(result.data.user.id) || !result.data.user.email_confirmed_at) throw new AccessFailure('unauthorized');
         return { user_id: result.data.user.id };
       } catch (error) {
         if (error instanceof AccessFailure) throw error;

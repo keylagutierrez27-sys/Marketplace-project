@@ -1,3 +1,5 @@
+**Enmienda aprobada 04/12/2026:** se incorpora registro público, correo confirmado, recuperación, sesión persistente e imágenes Storage. [PUB-A01–05/PUB-I01–03 y mapeo RF/HU/CA](../../docs/sdd/07-registro-publico-storage.md) son los criterios incrementales. Sustituyen los supuestos anteriores de correo institucional/cuentas solo de prueba y registro fuera de alcance; no eliminan los 21 ACC ni las 47 filas históricas del backlog. Integración real/T034 pendientes.
+
 # Feature Specification: UniMarket — primera entrega y continuidad del proyecto
 
 **Delimitación temporal aprobada por la usuaria, 2026-12-02:** Sprint 2 conserva

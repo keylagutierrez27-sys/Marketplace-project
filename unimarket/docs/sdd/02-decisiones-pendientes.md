@@ -1,3 +1,5 @@
+**Decisión resuelta por la usuaria 04/12/2026:** cualquier correo válido puede registrarse y una cuenta nueva confirmada puede comprar/publicar. La habilitación se provisiona en servidor y no por metadata cliente. [Criterios, límites y decisiones aún abiertas](07-registro-publico-storage.md); aplicación SQL, SMTP y aceptación remota pendientes.
+
 # Políticas y decisiones pendientes
 
 ## Decisión y pendientes vigentes — 2026-12-01

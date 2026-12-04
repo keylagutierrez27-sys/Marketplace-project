@@ -1,3 +1,5 @@
+**Contrato incremental 04/12/2026:** [Auth público/Storage](../../docs/architecture/06-auth-publico-storage.md). Auth vía SDK: signup, resend, password login, PKCE callback, recovery/updateUser y logout. API Express conserva rutas/DTO, pero verifica email confirmado antes de membresía. Data API añade RPC propuestas `unimarket_product_images(p_product_id uuid)` (anon/authenticated, setof text) y `unimarket_attach_product_image(p_product_id uuid,p_path text)` (authenticated, void). Storage bucket privado `unimarket-publications`: upload propio sin upsert, lectura solo propia o ligada a producto público habilitado. Sin service_role ni modificación de la vista histórica/hook. Son candidatas locales pendientes de aprobación/aplicación remota.
+
 # Contrato HTTP propuesto — fase 1
 
 ## Nota técnica F03 / Data API directa — candidata, 2026-11-30

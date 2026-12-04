@@ -1,0 +1,26 @@
+# Registro público, confirmación y fotografías — incremento aprobado 04/12/2026
+
+Decisión de la usuaria en el chat: cualquier correo sintácticamente válido puede registrarse. Una **cuenta nueva** puede comprar/solicitar y publicar después de confirmar su correo y obtener su membresía mediante una operación controlada del servidor. Sustituye para este incremento la restricción histórica a correo institucional y cuentas de prueba previamente preparadas. No concede administración ni permite auto-habilitación desde el cliente. No cancela ni renumera los 54 RF, 29 HU, 54 CA o las 47 entradas del backlog histórico; RF-01, RF-02 y RF-04 se adelantan en este incremento, sin declarar su aceptación remota.
+
+Fuentes de verdad: decisión actual de la usuaria, [trazabilidad original](00-trazabilidad.md), [especificación](../../specs/002-first-delivery/spec.md), [arquitectura del incremento](../architecture/06-auth-publico-storage.md). Las referencias anteriores a cuentas de prueba o registro fuera de alcance describen la línea base anterior. La simulación conserva sus identidades `@demo.invalid`; la ruta real utiliza el SDK Supabase y no cae silenciosamente a la simulación.
+
+## Criterios verificables del incremento
+
+| Criterio | RF → HU → CA originales | Comportamiento exigido | Evidencia y aceptación pendiente |
+|---|---|---|---|
+| PUB-A01 | RF-01 → HU-01 → CA-01 | Registro con correo válido de cualquier dominio; sin `enabled`, rol ni metadata de habilitación. Respuesta genérica para no enumerar cuentas. Auth gestiona duplicados; nunca se crea otra membresía para el mismo UUID. | Dobles de `signUp`, PGlite PK/ON CONFLICT y smoke interceptado. Confirmar duplicados reales, SMTP, CAPTCHA/rate limits antes de aceptación. |
+| PUB-A02 | RF-02 → HU-01 → CA-02; RF-06 → HU-03 → CA-06 | Solo `auth.users.email_confirmed_at`, controlado por Auth, provisiona una membresía nueva. El cliente no puede INSERT/UPDATE membresías ni reactivar una deshabilitada. | Candidata nueva probada localmente; falta revisión humana y aplicación autorizada, ACL/herencia/trigger reales y prueba de confirmación real. |
+| PUB-A03 | RF-03 → HU-02 → CA-03 | Login solo con correo confirmado, sesión SDK persistente/renovable y restauración validada mediante `getUser`, después `/session`. Logout elimina el bearer y almacenamiento propio; no afirma revocación instantánea de JWT ya emitidos. | Dobles, guard backend y smoke de recarga/logout. Faltan proveedor real y caducidad/revocación real. |
+| PUB-A04 | RF-04 → HU-02 → CA-04 | Enlace PKCE de recuperación; formulario de nueva contraseña solo en sesión de recuperación; Auth rechaza enlaces inválidos/vencidos. Después del cambio se requiere login. | Dobles de evento PASSWORD_RECOVERY, updateUser y error vencido; falta enlace real y entrega de correo. |
+| PUB-A05 | RF-03/06/22 → HU-02/03/13 → CA-03/06/22 | Lectura pública intacta; acciones privadas conservan destino en el mismo navegador y requieren confirmación explícita después de acceder. Retornar no envía ni publica automáticamente. | Smoke interceptado con contador de POST de productos en cero, login/recarga; falta integración real. |
+| PUB-I01 | RF-07 → HU-04 → CA-07; RF-05 → HU-03 → CA-05 (selector compartido) | PNG y JPEG, incluidas `.jfif`, `.jpg`, `.jpeg`; extensión/contenido compatibles, estructura JPEG, decodificación real en navegador y límites 5 MiB/5 fotos. JPEG se normaliza a `.jpg` y `image/jpeg`. | Pruebas unitarias/dobles y JFIF generado mediante canvas en navegador local. No hay reconocimiento IA. Perfil fuera de demo sigue sin endpoint real; no se acredita persistencia de foto de perfil. |
+| PUB-I02 | RF-07/09 → HU-04 → CA-07/09; RF-06 → HU-03 → CA-06 | Subir solo bajo `productId/objectId`, con JWT actual, sin upsert ni privilegios administrativos. Adjuntar al producto propio mediante RPC estrecha. | Dobles de transporte y RLS PGlite. Faltan Storage real, contenido servidor y migrador efectivo. |
+| PUB-I03 | RF-10 → HU-06 → CA-10; RF-13 → HU-06 → CA-13 | Leer públicamente solo imágenes vinculadas a publicaciones disponibles de propietario habilitado. Sin exponer tablas base, comprobantes ni datos privados. | Bucket privado y funciones/políticas locales; falta Data API/Storage real. La vista histórica conserva siete campos. |
+
+Los límites de imágenes de este incremento son una decisión técnica explícita para el nuevo bucket (hasta ahora solo demo), pendiente de aprobación de la candidata SQL antes de aplicación. No se convierten retroactivamente en requisitos de la propuesta original.
+
+## Límite de T034
+
+T034 permanece pendiente; 52/69 no cambia. Su corrida, checkpoint, manifiesto, lock, hook, candidatas previas e historial no se modifican ni se reutilizan. Un JWT nuevo de D no reemplaza su JWT histórico irrecuperable. No se ejecutan New/Continue ni F04–F11. Los tests nuevos usan dobles y una base PGlite sin URL ni directorio persistente. No hubo conexiones Supabase, aplicación remota ni limpieza.
+
+SQL revisable: [20261204000100_public_registration_storage.sql](../../supabase/candidates/20261204000100_public_registration_storage.sql), fuera de `supabase/migrations`. Es un incremento propuesto; requiere aprobación humana por archivo/hash antes de cualquier ejecución remota. No ejecutar la candidata mediante los helpers históricos de T034.

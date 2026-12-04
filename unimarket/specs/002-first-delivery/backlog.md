@@ -1,3 +1,5 @@
+**Incremento aprobado 04/12/2026:** las 47 filas originales se conservan como línea base; RF-01, RF-02 y RF-04 se adelantan mediante [registro público](../../docs/sdd/07-registro-publico-storage.md), con RF-03/06/07/10 ampliados según criterios PUB-A/PUB-I. No se marcan aceptados por pruebas con dobles ni se cancelan requisitos.
+
 # Backlog trazado del alcance completo de UniMarket
 
 Fecha: 2026-11-25. Complementa la [especificación de fase 1](spec.md).
