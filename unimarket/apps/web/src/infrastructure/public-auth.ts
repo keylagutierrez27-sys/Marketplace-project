@@ -40,8 +40,27 @@ export function createPublicAuth(provider?: PublicAuthProvider) {
     return value;
   };
   const passwordInput = (password: string) => { if (password.length < 8) throw new Error('Usa al menos 8 caracteres.'); return password; };
+  const authErrors: Record<string,string> = {
+    signup_disabled: 'El registro está deshabilitado en Supabase. Revisa la configuración de registro público.',
+    email_provider_disabled: 'El acceso por correo está deshabilitado en Supabase.',
+    over_email_send_rate_limit: 'Espera antes de reenviar el correo. Supabase limitó temporalmente los envíos.',
+    over_request_rate_limit: 'Espera antes de volver a intentarlo. Se alcanzó el límite temporal de solicitudes.',
+    email_address_invalid: 'Introduce un correo válido.',
+    email_address_not_authorized: 'El proveedor de correo no permite enviar a esta dirección. Revisa SMTP de desarrollo.',
+    weak_password: 'La contraseña no cumple la política de seguridad de Supabase.',
+    user_already_exists: 'Si ya tienes cuenta, inicia sesión o solicita recuperar el acceso.',
+    unexpected_failure: 'No se pudo crear la cuenta. Revisa la configuración de registro y su aprovisionamiento en Supabase.',
+    email_not_confirmed: 'Confirma tu correo antes de iniciar sesión.',
+    otp_expired: 'El enlace ha vencido o no es válido. Solicita uno nuevo.',
+  };
   async function command(operation: () => Promise<{ error: unknown }>) {
-    try { if ((await operation()).error) throw new Error(); } catch { throw new Error(safe); }
+    let result: {error:unknown};
+    try { result = await operation(); } catch { throw new Error(safe); }
+    if (result.error) {
+      const code=(result.error as {code?:unknown})?.code;
+      if((result.error as {status?:unknown})?.status===429)throw new Error('Espera antes de volver a intentarlo. Se alcanzó el límite temporal de solicitudes.');
+      throw new Error(typeof code==='string' && Object.hasOwn(authErrors,code) ? authErrors[code] : safe);
+    }
   }
   return {
     token: () => session?.access_token ?? null,
@@ -88,6 +107,7 @@ export function createPublicAuth(provider?: PublicAuthProvider) {
     },
     async register(email: string, password: string, origin: string) {
       const input = { email: emailInput(email), password: passwordInput(password), options: { emailRedirectTo: authReturnUrl(origin) } };
+      acceptSession = true;
       await command(() => auth.signUp(input));
     },
     async resend(email: string, origin: string) {
@@ -96,6 +116,7 @@ export function createPublicAuth(provider?: PublicAuthProvider) {
     },
     async recover(email: string, origin: string) {
       const value = emailInput(email), redirectTo = authReturnUrl(origin, true);
+      acceptSession = true;
       await command(() => auth.resetPasswordForEmail(value, { redirectTo }));
     },
     isRecovery: () => recovery,

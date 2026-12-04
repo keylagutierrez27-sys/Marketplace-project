@@ -9,15 +9,15 @@ test.beforeAll(async()=>{server=spawn(process.execPath,[fileURLToPath(new URL('.
 test.afterAll(()=>server?.kill());
 async function fixture(page:Page){
  const state={failList:false,twoPhotos:false,failCreate:false,failAttach:false,writes:0,uploads:0,queries:[] as URL[],photo:false,row:{id,owner_id:uid,title:'Libro de álgebra sintético',description:'Ejercicios de matrices',category:'Libros',price_amount:'12.30',condition_description:'Usado',is_available:true,created_at:'2026-12-04T00:00:00Z'}};
- const path=`${id}/30000000-0000-4000-8000-000000000001.png`;
+ const path=`${id}/30000000-0000-4000-8000-000000000001.png`;const attached:string[]=[];
  await page.route('**/*',async route=>{const url=new URL(route.request().url()),method=route.request().method();
   if(url.origin===provider){const headers={'access-control-allow-origin':origin,'access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,DELETE,OPTIONS'};
    if(method==='OPTIONS')return route.fulfill({status:204,headers});
    const user={id:uid,aud:'authenticated',email:'synthetic@example.invalid',email_confirmed_at:'2026-12-04T00:00:00Z',app_metadata:{},user_metadata:{},created_at:'2026-12-04T00:00:00Z'};
    if(url.pathname==='/auth/v1/token')return route.fulfill({headers,json:{access_token:'synthetic',refresh_token:'synthetic',expires_in:3600,token_type:'bearer',user}});
    if(url.pathname==='/auth/v1/user')return route.fulfill({headers,json:user});
-   if(url.pathname.includes('/rpc/unimarket_product_images')||url.pathname.includes('/rpc/unimarket_owner_product_images'))return route.fulfill({headers,json:state.photo?(state.twoPhotos?[path,path.replace('000000000001.png','000000000002.png')]:[path]):[]});
-   if(url.pathname.includes('/rpc/unimarket_attach_product_image')){if(state.failAttach)return route.fulfill({headers,status:403,json:{code:'42501'}});state.photo=true;return route.fulfill({headers,json:null});}
+   if(url.pathname.includes('/rpc/unimarket_product_images')||url.pathname.includes('/rpc/unimarket_owner_product_images'))return route.fulfill({headers,json:state.photo?(state.twoPhotos?[path,path.replace('000000000001.png','000000000002.png')]:attached.length?attached:[path]):[]});
+   if(url.pathname.includes('/rpc/unimarket_attach_product_image')){if(state.failAttach)return route.fulfill({headers,status:403,json:{code:'42501'}});const selected=route.request().postDataJSON().p_path;if(!attached.includes(selected))attached.push(selected);state.photo=true;return route.fulfill({headers,json:null});}
    if(url.pathname.includes('/rpc/unimarket_detach_product_image')){state.photo=false;return route.fulfill({headers,json:null});}
    if(url.pathname.startsWith('/storage/v1/object/')){
     if(method==='POST'){state.uploads++;return route.fulfill({headers,json:{Id:'synthetic-object',Key:'synthetic'}});}
@@ -69,4 +69,25 @@ test('revisión no guarda automáticamente; fallo API conserva datos y permite r
  await page.getByRole('button',{name:'Continuar a fotos',exact:true}).click();await page.getByRole('button',{name:'Revisar publicación',exact:true}).click();expect(state.writes).toBe(0);state.failCreate=true;
  await page.getByRole('button',{name:'Publicar producto',exact:true}).click();await expect(page.getByRole('region',{name:'Publicación confirmada'})).toHaveCount(0);await expect(page.getByRole('status')).toBeVisible();expect(state.writes).toBe(1);await page.getByRole('button',{name:'Volver',exact:true}).click();await page.getByRole('button',{name:'Volver',exact:true}).click();await expect(page.getByLabel('Título',{exact:true})).toHaveValue('Fallo de guardado sintético');
  state.failCreate=false;await page.getByRole('button',{name:'Continuar a fotos',exact:true}).click();await page.getByRole('button',{name:'Revisar publicación',exact:true}).click();await page.getByRole('button',{name:'Publicar producto',exact:true}).click();await expect(page.getByRole('region',{name:'Publicación confirmada'})).toContainText('Fallo de guardado sintético');expect(state.writes).toBe(2);state.photo=true;state.twoPhotos=true;await page.goto(origin+'/#/productos/'+id);await expect(page.getByRole('group',{name:'Galería guardada'})).toBeVisible();await page.getByRole('button',{name:'Ver foto guardada 2',exact:true}).click();await expect(page.getByRole('button',{name:'Ver foto guardada 2',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('.storage-gallery-main').getByRole('img')).toHaveAttribute('alt',/foto 2$/);
+});
+
+
+test('Fallo attach reanuda solo fotos del producto existente y permite releerlas desde Storage privado',async({page})=>{
+ const state=await fixture(page);state.failAttach=true;
+ await page.goto(origin+'/#/publicar');await login(page);
+ for(const [label,value]of [['Título','Producto de reintento'],['Descripción','Solo sintético'],['Categoría','Libros'],['Precio','1.23'],['Conservación','Usado']])await page.getByLabel(label!,{exact:true}).fill(value!);
+ await page.getByRole('button',{name:'Continuar a fotos',exact:true}).click();
+ await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'retry.png',mimeType:'image/png',buffer:syntheticImage()});await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img')).toHaveCount(1);
+ await page.getByRole('button',{name:'Revisar publicación',exact:true}).click();await page.getByRole('button',{name:'Publicar producto',exact:true}).click();await expect(page.getByRole('alert')).toContainText('no están confirmadas');await expect(page.getByRole('region',{name:'Publicación confirmada'})).toHaveCount(0);expect(state.writes).toBe(1);expect(state.uploads).toBe(1);
+ state.failAttach=false;await page.getByRole('button',{name:'Reintentar imágenes del producto existente',exact:true}).click();await expect(page.getByRole('region',{name:'Publicación confirmada'})).toBeVisible();expect(state.writes).toBe(1);expect(state.uploads).toBe(1);
+ await page.goto(origin+'/#/editar-producto/'+id);await expect(page.getByRole('heading',{name:'Editar producto',exact:true})).toBeVisible();await expect(page.getByRole('img',{name:'Foto guardada 1',exact:true})).toBeVisible();
+});
+
+
+test('No avanza ni publica mientras se valida una foto; PNG inválido conserva selección previa',async({page})=>{
+ const state=await fixture(page);await page.addInitScript(()=>{const original=window.createImageBitmap.bind(window);delete (window as unknown as {releaseImage?:()=>void}).releaseImage;window.createImageBitmap=((...args:unknown[])=>new Promise((resolve,reject)=>{(window as unknown as {releaseImage:()=>void}).releaseImage=()=>{(original as (...args:unknown[])=>Promise<ImageBitmap>)(...args).then(resolve,reject);};})) as typeof createImageBitmap;});
+ await page.goto(origin+'/#/publicar');await login(page);for(const[label,value]of [['Título','Validación pendiente'],['Descripción','Solo prueba local'],['Categoría','Libros'],['Precio','1.23'],['Conservación','Usado']])await page.getByLabel(label!,{exact:true}).fill(value!);await page.getByRole('button',{name:'Continuar a fotos',exact:true}).click();
+ await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'pending.png',mimeType:'image/png',buffer:syntheticImage()});await expect(page.getByRole('button',{name:'Revisar publicación',exact:true})).toBeDisabled();expect(state.writes).toBe(0);
+ await page.evaluate(()=>(window as unknown as {releaseImage:()=>void}).releaseImage());await expect(page.getByRole('button',{name:'Revisar publicación',exact:true})).toBeEnabled();await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img')).toHaveCount(1);
+ await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('not a png')});await expect(page.getByRole('alert')).toContainText('Se conservan');await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img')).toHaveCount(1);expect(state.writes).toBe(0);
 });

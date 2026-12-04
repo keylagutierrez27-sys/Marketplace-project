@@ -19,6 +19,7 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
   const initial = drafts.get(draftKey);
   const [step,setStep]=useState(initial?.step??0);
   const [photos,setPhotos]=useState<File[]>(initial?.photos??[]);
+  const [preparingPhotos,setPreparingPhotos]=useState(false);
   const [values, setValues] = useState(initial?.values??blank);
   useEffect(()=>{if(actor&&!id)drafts.set(draftKey,{values:{...values},photos:[...photos],step});},[values,photos,step,draftKey,actor,id]);
   const [loading,setLoading]=useState(!!id),[loadError,setLoadError]=useState('');
@@ -32,7 +33,7 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
     setErrors(previous => { const next = { ...previous }; delete next[field]; return next; });
   }
   async function submit(event: FormEvent) {
-    event.preventDefault(); if (locked.current || loading || loadError || persisted) return;
+    event.preventDefault(); if (locked.current || preparingPhotos || loading || loadError || persisted) return;
     const validated = validateProduct(values); setErrors(validated.errors); setNotice('');
     if (Object.keys(validated.errors).length) {
       document.getElementById(Object.keys(validated.errors)[0]!)?.focus();
@@ -44,9 +45,16 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
     locked.current = true; setBusy(true);
     try { const row = id ? await (api.updateProduct?api.updateProduct(id,validated.input):Promise.reject(new Error())) : await api.createProduct(validated.input); setPersisted(row); if(local&&photos.length)local.setPictures(row.id,photos); if(storage&&actor&&photos.length)await storage.upload(actor.user_id,row.id,photos); setSaved(row); drafts.delete(draftKey); setValues(blank); setPhotos([]); setNotice(mode === 'synthetic' ? 'Publicación guardada en la demo (memoria local).' : id?'Cambios confirmados por la API.'+(photos.length?' Nuevas imágenes confirmadas por Storage.':' No se añadieron imágenes.'):'Publicación creada y confirmada por la API.'+(photos.length?' Imágenes confirmadas por Storage.':'')); }
     catch (error) {
-      setNotice(error instanceof ApiError ? error.message : 'No se confirmó el guardado completo. Si aparece la publicación confirmada, el producto ya existe: no lo vuelvas a publicar; las fotos pueden seguir pendientes.');
+      setNotice(error instanceof ApiError ? error.message : error instanceof Error && error.message.startsWith('El producto existe,') ? error.message : 'No se confirmó el guardado completo. Si aparece la publicación confirmada, el producto ya existe: no lo vuelvas a publicar; las fotos pueden seguir pendientes.');
       if (error instanceof ApiError) setErrors(Object.fromEntries(error.fields.map(field => [field, 'Revisa este campo.'])));
     } finally { locked.current = false; setBusy(false); }
+  }
+  async function retryPhotos() {
+    if(!persisted||!storage||!actor?.enabled||locked.current||preparingPhotos)return;
+    locked.current=true;setBusy(true);setNotice('');
+    try{await storage.upload(actor.user_id,persisted.id,photos);setSaved(persisted);drafts.delete(draftKey);setPhotos([]);setNotice('Imágenes confirmadas por Storage y referencias consultadas para el mismo producto.');}
+    catch(error){setNotice(error instanceof Error?error.message:'No se confirmó el guardado de imágenes.');}
+    finally{locked.current=false;setBusy(false);}
   }
   async function refreshSaved() {
     if (!saved) return;
@@ -58,6 +66,7 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
   if(loading)return <p role="status">Cargando producto propio…</p>;
   if(loadError)return <p role="alert">{loadError}</p>;
   function next() {
+    if(preparingPhotos)return;
     const validated=validateProduct(values);setErrors(validated.errors);setNotice('');
     if(Object.keys(validated.errors).length){setStep(0);setTimeout(()=>document.getElementById(Object.keys(validated.errors)[0]!)?.focus(),0);return;}
     setStep(old=>Math.min(2,old+1));
@@ -65,7 +74,7 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
   const preview=<>{photos.length?<LocalImages files={photos} cover synthetic={!storage}/>:<PublicationArt category={values.category || 'Producto'} title={values.title || 'Tu próxima publicación'} />}<h3>{values.title || 'Tu próxima publicación'}</h3><p className="price">S/ {values.price_amount || '—'}</p><p>{values.category} · {values.condition_description}</p><p className="description">{values.description || 'Añade una descripción para tu comunidad.'}</p><p className="muted">Oferente: tu cuenta autenticada. Sin valoración disponible.</p></>;
   return <><PublishLayout backTo={next=>{if(!busy&&!persisted)setStep(next);}} step={id?0:step} title={id?'Editar producto':'Crear producto'} preview={preview}>
     <form noValidate onSubmit={event=>{event.preventDefault();if(id||step===2)void submit(event);else next();}} className="card product-wizard" aria-label="Publicar en UniMarket">
-      <fieldset disabled={busy||!!persisted} hidden={!id&&step!==0}><legend>Tipo de publicación</legend>{!id&&<PublishTypes kind="product" choose={choose} disabled={busy}/>}
+      <fieldset disabled={busy||preparingPhotos||!!persisted} hidden={!id&&step!==0}><legend>Tipo de publicación</legend>{!id&&<PublishTypes kind="product" choose={choose} disabled={busy}/>}
       <div className="product-fields">{(['title','category','condition_description','price_amount','description'] as (keyof ProductInput)[]).map(field => <div key={field} className={`field-${field}`}>
         <label htmlFor={field}>{productLabels[field]}</label>
         {field === 'description' ? <textarea id={field} value={values[field]} disabled={busy} aria-invalid={!!errors[field]} aria-describedby={`${field}-error`} onChange={e => change(field, e.target.value)} /> :
@@ -73,12 +82,12 @@ export function ProductForm({id,choose}:{id?:string;choose?(kind:PublishKind):vo
         <p id={`${field}-error`} className="field-error">{errors[field]}</p>
       </div>)}</div>
       </fieldset>
-      <div hidden={!id&&step!==1}><h2>Fotos de tu publicación</h2><LocalImagePicker label={storage?"Fotos de la publicación":"Fotos sintéticas locales"} files={photos} onChange={setPhotos} disabled={busy||!!persisted} persistent={!!storage}/>{!local&&!storage&&<p role="note">Storage no está disponible. Las fotos no se guardarán hasta configurar la integración.</p>}</div>
+      <div hidden={!id&&step!==1}><h2>Fotos de tu publicación</h2><LocalImagePicker label={storage?"Fotos de la publicación":"Fotos sintéticas locales"} files={photos} onChange={setPhotos} onBusyChange={setPreparingPhotos} disabled={busy||preparingPhotos||!!persisted} persistent={!!storage}/>{!local&&!storage&&<p role="note">Storage no está disponible. Las fotos no se guardarán hasta configurar la integración.</p>}</div>
       {!id&&step===2&&<section aria-label="Revisión antes de publicar"><h2>Revisa tu publicación</h2><dl>{(Object.keys(productLabels) as (keyof ProductInput)[]).map(field=><div key={field}><dt>{productLabels[field]}</dt><dd>{values[field]}</dd></div>)}</dl><p>{photos.length} fotos seleccionadas</p><p>Publicar requiere confirmación explícita. {local?'Demo sintética: solo memoria, sin subida real.':'El éxito se mostrará solo tras confirmar API e imágenes en Storage.'}</p></section>}
-      <div className="wizard-actions">{!id&&step>0&&<button type="button" className="secondary" disabled={busy||!!persisted} onClick={()=>setStep(old=>old-1)}>Volver</button>}{!id&&<button type="button" className="text-button" disabled={busy||!!persisted} onClick={()=>{drafts.set(draftKey,{values:{...values},photos:[...photos],step});setNotice('Borrador conservado solo en esta pestaña para tu cuenta. No se ha publicado; al recargar se pierden las fotos.');}}>Guardar borrador</button>}<button disabled={busy||!!persisted}>{busy?'Guardando…':id?'Guardar cambios':step===2?'Publicar producto':step===0?'Continuar a fotos':'Revisar publicación'}</button></div>
+      <div className="wizard-actions">{!id&&step>0&&<button type="button" className="secondary" disabled={busy||preparingPhotos||!!persisted} onClick={()=>setStep(old=>old-1)}>Volver</button>}{!id&&<button type="button" className="text-button" disabled={busy||preparingPhotos||!!persisted} onClick={()=>{drafts.set(draftKey,{values:{...values},photos:[...photos],step});setNotice('Borrador conservado solo en esta pestaña para tu cuenta. No se ha publicado; al recargar se pierden las fotos.');}}>Guardar borrador</button>}<button disabled={busy||preparingPhotos||!!persisted}>{busy?'Guardando…':id?'Guardar cambios':step===2?'Publicar producto':step===0?'Continuar a fotos':'Revisar publicación'}</button></div>
     </form></PublishLayout>
     {id&&storage&&<OwnerImages key={saved?'saved':'edit'} id={id}/>}
-    {persisted&&!saved&&!busy&&<p role="alert">El registro de producto existe, pero sus imágenes no están confirmadas. Consulta Mis publicaciones antes de volver a enviar.</p>}
+    {persisted&&!saved&&!busy&&<section><p role="alert">El registro de producto existe, pero sus imágenes no están confirmadas. Reintenta solo las fotos de este registro.</p><button type="button" className="secondary" disabled={preparingPhotos} onClick={()=>void retryPhotos()}>Reintentar imágenes del producto existente</button></section>}
     {notice && <p role="status">{notice}</p>}
     {saved && <section className="card" aria-label="Publicación confirmada"><h2>{saved.title}</h2><p>Precio: {saved.price_amount}</p><p>{saved.description}</p><button disabled={busy} onClick={() => void refreshSaved()}>Consultar publicación guardada</button></section>}
   </>;

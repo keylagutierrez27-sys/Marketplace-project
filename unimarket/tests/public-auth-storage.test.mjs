@@ -95,7 +95,7 @@ test('Extensión falsa, JPEG truncado, archivo vacío, sobredimensionado y fallo
   assert.throws(()=>imageContentType(new Uint8Array([255,216,255,217])));
 });
 test('Upload autenticado usa prefijo propio, MIME JPEG, no upsert y adjunta por RPC',async()=>{
-  const calls=[]; const transport={upload:async(...x)=>{calls.push(['upload',...x]);return {error:null};},attach:async(...x)=>{calls.push(['attach',...x]);return {error:null};}};
+  const calls=[],linked=[]; const transport={upload:async(...x)=>{calls.push(['upload',...x]);return {error:null};},attach:async(...x)=>{calls.push(['attach',...x]);linked.push(x[1]);return {error:null};},paths:async()=>({data:linked,error:null})};
   const api=createPublicationStorage(()=> 'synthetic',transport, f=>preparePublicationImage(f,async()=>{}));
   await api.upload(user,product,[new File([jpeg],'x.jfif')]);
   assert.ok(calls[0][1].startsWith(`${product}/`)); assert.ok(calls[0][1].endsWith('.jpg')); assert.equal(calls[0][3],'image/jpeg'); assert.equal(calls[1][1],product);
@@ -110,4 +110,44 @@ test('Upload sin sesión o más de cinco fotos no realiza llamadas; fallo attach
 test('Lectura rechaza paths ajenos/malformados antes de descargar',async()=>{
   let calls=0; const api=createPublicationStorage(()=>null,{paths:async()=>({data:[`${user}/${user}/bad.jpg`],error:null}),download:async()=>{calls++;return {data:null,error:null};}});
   await assert.rejects(api.read(product)); assert.equal(calls,0);
+});
+
+
+test('Registro clasifica signup deshabilitado y límite de correo sin mostrar detalles privados', async()=>{
+ for(const [code,expected] of [['signup_disabled',/registro.*deshabilitado/i],['over_email_send_rate_limit',/Espera.*reenviar/],['email_address_invalid',/correo válido/],['unexpected_failure',/configuración.*registro/i]]){
+  const auth=createPublicAuth(provider({async signUp(){return {error:{code,message:'PRIVATE_PROVIDER_DETAIL'}};}}));
+  await assert.rejects(auth.register('synthetic@example.invalid','synthetic-password','https://app.invalid'),e=>expected.test(e.message)&&!e.message.includes('PRIVATE_PROVIDER_DETAIL'));
+ }
+});
+
+test('Reintento de fotos: conserva objetos ya subidos y adjunta el mismo path sin duplicar',async()=>{
+ const calls=[],linked=[];let fail=true;
+ const transport={upload:async(path)=>{calls.push(path);return {error:null};},attach:async(_product,path)=>{if(fail){fail=false;return {error:{code:'42501'}};}if(!linked.includes(path))linked.push(path);return {error:null};},paths:async()=>({data:linked,error:null})};
+ const storage=createPublicationStorage(()=> 'synthetic',transport,f=>preparePublicationImage(f,async()=>{}));const file=new File([jpeg],'retry.jfif');
+ await assert.rejects(storage.upload(user,product,[file]));await storage.upload(user,product,[file]);
+ assert.equal(calls.length,1,'no vuelve a subir un objeto confirmado');assert.deepEqual(linked,calls);
+});
+
+
+test('Recuperación después de logout admite un nuevo enlace, sin reutilizar la sesión cerrada',async()=>{
+ const p=provider(),auth=createPublicAuth(p);auth.watch(()=>{});await auth.logout();
+ await auth.recover('s@example.invalid','https://app.invalid');p.emit('PASSWORD_RECOVERY',confirmed);
+ assert.equal(auth.isRecovery(),true);await auth.resetPassword('synthetic-new-password');assert.equal(auth.token(),null);
+});
+test('Referencia no guardada impide éxito; reintento verifica sin duplicar upload ni attach',async()=>{
+ let uploaded=0,attached=0,visible=false,path;
+ const storage=createPublicationStorage(()=> 'synthetic',{upload:async(p)=>{path=p;uploaded++;return {error:null};},attach:async()=>{attached++;return {error:null};},paths:async()=>({data:visible?[path]:[],error:null})},f=>preparePublicationImage(f,async()=>{}));
+ const file=new File([jpeg],'a.jpg');await assert.rejects(storage.upload(user,product,[file]));visible=true;await storage.upload(user,product,[file]);assert.equal(uploaded,1);assert.equal(attached,1);
+});
+test('Upload incierto consulta objeto exacto en reintento; mismo contenido, sin segundo objeto',async()=>{
+ let uploads=0,downloads=0,path;const linked=[];const file=new File([jpeg],'a.jpg');
+ const storage=createPublicationStorage(()=> 'synthetic',{upload:async(p)=>{path=p;uploads++;throw Error('PRIVATE');},download:async(p)=>{assert.equal(p,path);downloads++;return {data:file,error:null};},attach:async(_p,path)=>{linked.push(path);return {error:null};},paths:async()=>({data:linked,error:null})},f=>preparePublicationImage(f,async()=>{}));
+ await assert.rejects(storage.upload(user,product,[file]));await storage.upload(user,product,[file]);assert.equal(uploads,1);assert.equal(downloads,1);
+ assert.deepEqual((await storage.entries(product,true)).map(x=>x.path),linked);
+});
+test('Objeto incierto con contenido diferente o lectura denegada no se sobrescribe',async()=>{
+ for(const probe of [{data:new Blob(['other']),error:null},{data:null,error:{statusCode:'403',message:'PRIVATE'}}]){
+  let uploads=0,attaches=0;const storage=createPublicationStorage(()=> 'synthetic',{upload:async()=>{uploads++;throw Error('PRIVATE');},download:async()=>probe,attach:async()=>{attaches++;return {error:null};}},f=>preparePublicationImage(f,async()=>{}));const file=new File([jpeg],'a.jpg');
+  await assert.rejects(storage.upload(user,product,[file]));await assert.rejects(storage.upload(user,product,[file]),e=>!e.message.includes('PRIVATE'));assert.equal(uploads,1);assert.equal(attaches,0);
+ }
 });

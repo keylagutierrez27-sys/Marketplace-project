@@ -219,7 +219,7 @@ export function CatalogView({ mode, onNavigate, onSelectListing }: CatalogViewPr
             <p className="mt-2.5 text-sm sm:text-base text-white/90 max-w-xl">
               {config
                 ? config.heroSubtitle
-                : 'Compra libros y materiales, contrata servicios estudiantiles y reserva tutorías entre estudiantes verificados de la UNSCH.'}
+                : 'Compra libros y materiales, contrata servicios estudiantiles y reserva tutorías entre integrantes de la comunidad de la UNSCH.'}
             </p>
 
             <form

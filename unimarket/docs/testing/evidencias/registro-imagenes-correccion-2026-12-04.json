@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-04",
+  "branch": "principal",
+  "base": "dad8a69",
+  "verifyExitCode": 0,
+  "clientsPassed": 33,
+  "jestPassed": 691,
+  "jestSuites": 15,
+  "e2ePassed": 34,
+  "openapiPassed": 18,
+  "remoteSupabaseVerified": false,
+  "environmentPresenceInAgentProcess": {
+    "VITE_SUPABASE_URL": false,
+    "VITE_SUPABASE_PUBLISHABLE_KEY": false,
+    "VITE_API_BASE_URL": false,
+    "SUPABASE_URL": false,
+    "SUPABASE_PUBLISHABLE_KEY": false
+  },
+  "sourceFilesThisTask": [
+    "apps/web/src/features/access/PublicAccountFlow.tsx",
+    "apps/web/src/features/catalog/ProductForm.tsx",
+    "apps/web/src/features/experience/LocalImages.tsx",
+    "apps/web/src/infrastructure/public-auth.ts",
+    "apps/web/src/infrastructure/publication-storage.ts",
+    "apps/web/src/ui/ported/AuthLayout.tsx",
+    "apps/web/src/ui/ported/CatalogView.tsx",
+    "apps/web/src/ui/ported/Navbar.tsx",
+    "tests/public-auth-storage.test.mjs",
+    "tests/e2e/offline/public-auth-storage.spec.ts",
+    "tests/e2e/offline/home-products.spec.ts"
+  ],
+  "documentationThisTask": [
+    "docs/sdd/12-registro-imagenes-correcciones.md",
+    "docs/testing/registro-imagenes-validacion-manual.md",
+    "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.md",
+    "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.json"
+  ],
+  "sourceSHA256": {
+    "apps/web/src/features/access/PublicAccountFlow.tsx": "9b8f3fe87ff7103ccaa553433634aeef50cf189a9b5397d6c518b54e737f3298",
+    "apps/web/src/features/catalog/ProductForm.tsx": "5da6cd1be0f63cd1ab15b60443b6e0555077865928adbbb115ffd1d895b09e69",
+    "apps/web/src/features/experience/LocalImages.tsx": "5e195c7792f81bed53cdced61b75373344050e53dfa58d12fee0ded3660640dd",
+    "apps/web/src/infrastructure/public-auth.ts": "cf04328e3cd1d75fac2331f2bc2406ba420aa1852cca287addf8510d9e5576a2",
+    "apps/web/src/infrastructure/publication-storage.ts": "41278647e2101e634ef287a6327108947a2b2d1549fa5dbed470b7e9112e48fc",
+    "apps/web/src/ui/ported/AuthLayout.tsx": "bfe3805df9696e30b4e0a1fc42d45b5108ba332f450ba2a672bfa318fe736066",
+    "apps/web/src/ui/ported/CatalogView.tsx": "28d4402c98f4f575ba56b5189465599620f9a5f1f3268b9e4207a64144e0f0e6",
+    "apps/web/src/ui/ported/Navbar.tsx": "5eab70470a12592006ca34dd117d1bf920f21e509c558898e4180e06f37d9f29",
+    "tests/public-auth-storage.test.mjs": "be6f848f406a5a8818a1296a999c1b9e7e19cee5cdf6b4db99df163c020975c1",
+    "tests/e2e/offline/public-auth-storage.spec.ts": "2825407f172d5971533631205cb1dc7f3f5aabd970cbf6093c08afc07aa089a7",
+    "tests/e2e/offline/home-products.spec.ts": "8c0199c519e89866ae47bf520af0745909adc5ad0fedeaa281c095fd976ccdc5"
+  },
+  "currentTreeStatusIncludingExistingCaptures": [
+    {
+      "status": " M",
+      "path": "apps/web/src/features/access/PublicAccountFlow.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/ProductForm.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/experience/LocalImages.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/infrastructure/public-auth.ts"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/infrastructure/publication-storage.ts"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/ui/ported/AuthLayout.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/ui/ported/CatalogView.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/ui/ported/Navbar.tsx"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/acuerdo-pago.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/acceso.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-768.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-desktop.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/detalle-publico.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/publicar.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitud-detalle.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-768.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-recibidas.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/inicio.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/notificaciones.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/perfil.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/tutorias.png"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/home-products.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/public-auth-storage.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/public-auth-storage.test.mjs"
+    },
+    {
+      "status": "??",
+      "path": "docs/sdd/12-registro-imagenes-correcciones.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/interfaz-zip-2026-12-04/"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/publicar-tutoria-2026-12-04/"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/registro-imagenes-validacion-manual.md"
+    }
+  ],
+  "expandedTreePaths": [
+    "apps/web/src/features/access/PublicAccountFlow.tsx",
+    "apps/web/src/features/catalog/ProductForm.tsx",
+    "apps/web/src/features/experience/LocalImages.tsx",
+    "apps/web/src/infrastructure/public-auth.ts",
+    "apps/web/src/infrastructure/publication-storage.ts",
+    "apps/web/src/ui/ported/AuthLayout.tsx",
+    "apps/web/src/ui/ported/CatalogView.tsx",
+    "apps/web/src/ui/ported/Navbar.tsx",
+    "docs/sdd/12-registro-imagenes-correcciones.md",
+    "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-1280.png",
+    "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/inicio-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/inicio-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/pagos-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/pagos-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/sdd-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/sdd-390.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-detalles-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-detalles-390.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-revision-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-revision-390.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/tutoria-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/tutoria-390.png",
+    "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.json",
+    "docs/testing/evidencias/registro-imagenes-correccion-2026-12-04.md",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/acuerdo-pago.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/acceso.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-768.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-desktop.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/detalle-publico.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/publicar.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitud-detalle.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-768.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-recibidas.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/inicio.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/notificaciones.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/perfil.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/tutorias.png",
+    "docs/testing/registro-imagenes-validacion-manual.md",
+    "tests/e2e/offline/home-products.spec.ts",
+    "tests/e2e/offline/public-auth-storage.spec.ts",
+    "tests/public-auth-storage.test.mjs"
+  ],
+  "T034Changed": false,
+  "dependenciesChanged": false
+}

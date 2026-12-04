@@ -17,7 +17,7 @@ export function PublicAccountFlow({ kind, go }: { kind: 'register' | 'verify' | 
         else await publicAuth.resetPassword(password);
       } else if (kind === 'recover') await publicAuth.recover(email, location.origin);
       else await publicAuth.resend(email, location.origin);
-      setMessage(kind === 'reset' ? 'Contraseña actualizada. Inicia sesión con la nueva contraseña.' : 'Si la solicitud es válida, recibirás un enlace en tu correo. Revisa también spam.');
+      setMessage(kind === 'reset' ? 'Contraseña actualizada. Inicia sesión con la nueva contraseña.' : kind === 'register' ? 'Solicitud de registro recibida; cuenta pendiente de verificación si aún no confirmaste tu correo. Si la solicitud es válida, recibirás un enlace en tu correo. Revisa también spam. Todavía no se confirmó el acceso para publicar o comprar.' : 'Si la solicitud es válida, recibirás un enlace en tu correo. Revisa también spam.');
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo completar la solicitud.'); }
     finally { setBusy(false); setPassword(''); setRepeat(''); }
   }
@@ -29,6 +29,6 @@ export function PublicAccountFlow({ kind, go }: { kind: 'register' | 'verify' | 
       <button disabled={busy || !publicAuth}>{busy ? 'Procesando…' : kind === 'register' ? 'Crear cuenta' : kind === 'reset' ? 'Guardar contraseña' : 'Enviar enlace'}</button>
     </form>}
     {message && <p role="status">{message}</p>}{error && <p role="alert">{error}</p>}
-    <div className="account-links"><button className="text-button" onClick={() => go({ page: 'access', returnTo: { page: 'catalog' } })}>Iniciar sesión</button><button className="text-button" onClick={() => go({ page: 'catalog' })}>Volver al catálogo</button></div>
+    <div className="account-links">{kind==='register'&&<button type="button" className="text-button" disabled={busy||!email} onClick={async()=>{if(!publicAuth||busy)return;setBusy(true);setError('');try{await publicAuth.resend(email,location.origin);setMessage('Si la solicitud es válida, recibirás un nuevo enlace de confirmación. Revisa spam.');}catch(e){setError(e instanceof Error?e.message:'No se pudo reenviar.');}finally{setBusy(false);}}}>Reenviar confirmación</button>}<button className="text-button" onClick={() => go({ page: 'access', returnTo: { page: 'catalog' } })}>Iniciar sesión</button><button className="text-button" onClick={() => go({ page: 'catalog' })}>Volver al catálogo</button></div>
   </section></AuthLayout>;
 }

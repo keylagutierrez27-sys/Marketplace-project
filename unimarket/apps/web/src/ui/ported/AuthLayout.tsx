@@ -30,7 +30,7 @@ export function AuthLayout({mode,children}:{mode:'login'|'registro';children:Rea
             )}
           </h1>
           <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-            Conecta con estudiantes verificados de la Universidad Nacional de San Cristóbal de Huamanga para comprar,
+            Conecta con integrantes de la comunidad de la Universidad Nacional de San Cristóbal de Huamanga para comprar,
             vender y aprender.
           </p>
 

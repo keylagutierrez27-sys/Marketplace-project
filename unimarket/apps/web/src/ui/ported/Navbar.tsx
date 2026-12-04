@@ -52,7 +52,7 @@ export function Navbar({ activeView, user, unreadCount, onNavigate, onLogout,ext
 
   return (
     <header className="sticky top-0 z-40 bg-[#6B1222] text-white border-b border-[#520C19]">
-      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-6 min-h-16 py-3 flex flex-wrap items-center justify-between gap-3 xl:grid xl:grid-cols-[1fr_auto_1fr]">
         {/* Zona 1: Wordmark */}
         <button
           type="button"
