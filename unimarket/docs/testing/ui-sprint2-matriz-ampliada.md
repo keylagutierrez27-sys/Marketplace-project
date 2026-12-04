@@ -86,3 +86,25 @@ Las pantallas ampliadas solo mutan el proveedor de memoria de la demo explícita
 La [evidencia del cierre local](evidencias/ui-sprint2-cierre-brechas-2026-12-03.md) registra 62 pruebas sin red, la regresión de 23 E2E agrupadas y el smoke estático de dos tamaños. Se conservan los 54 RF/29 HU/54 CA y el backlog de 47 RF; no se cambian checkboxes ni el estado 52/69. Las filas describen capacidades de UI sintética, no aceptación remota.
 
 El SDD no fija una semántica especial para tildes ni una política numérica definitiva de archivos: la normalización y el límite técnico de 5 MiB se documentan como decisiones de esta demo. No hay IA, subida ni análisis antivirus. Los errores de decodificación se muestran y requieren retirar o sustituir la imagen.
+
+## Corrección reportada de perfil, fotos, P2P y seguimiento — 2026-12-04
+
+Las 54 filas anteriores conservan identificadores y alcance. La ampliación de
+esta revisión implementa componentes, no fondos con las capturas adjuntas.
+
+| RF / HU / CA | Pantalla corregida | Evidencia local y límite de integración |
+|---|---|---|
+| Corrección de UI — RF-05 / HU-03 / CA-05 | Perfil: PNG/JPEG decodificados antes de selección, foto visible tras guardar, retiro y pestañas | Titular sintético; corrupción no sustituye foto válida. No Storage ni perfil persistente |
+| Corrección de UI — RF-07 / HU-04 / CA-07; RF-09 / HU-04 / CA-09; RF-10 / HU-06 / CA-10 | Fotos: selector, portada en vista previa, catálogo/detalle, edición local | File/Blob en memoria y revocación de URLs; API pública real sigue sin imágenes |
+| Corrección de UI — RF-03 / HU-02 / CA-03; RF-06 / HU-03 / CA-06 | Área personal y configuración de pagos protegidas | Retorno interno tras acceso sin guardado ni compra automáticos; prueba con doble Auth |
+| Corrección de UI — RF-22 / HU-13 / CA-22; RF-23 / HU-14 / CA-23; RF-27 / HU-16 / CA-27; RF-32 / HU-17 / CA-32 | Seguimiento de solicitud/acuerdo y acciones con estados derivados | Rechazo no continúa; reporte no equivale a dinero/entrega. RLS real pendiente |
+| Corrección de UI — RF-33 / HU-19 / CA-33; RF-34 / HU-19 / CA-34 | Configuración P2P propia, tarjeta centrada, vista privada y QR opcional | Yape/Plin/Transferencia ya previstos; solo referencias ficticias; datos aislados por cuenta y aceptación del acuerdo |
+| Corrección de UI — RF-35 / HU-20 / CA-35 a RF-39 / HU-22 / CA-39 | Reporte, comprobante y respuesta del receptor | Recorrido sintético existente conservado; no se procesa ni verifica dinero |
+
+Menú lateral en escritorio y navegación personal ajustada en móvil; granate,
+dorado, superficies claras y controles funcionales. Límite 5 MiB técnico de demo,
+sin presentarlo como política Storage aprobada. No IA ni análisis antivirus.
+La [evidencia nueva](evidencias/ui-reparacion-2026-12-04.md) registra los resultados
+finales; la [matriz de integración](ui-integracion-aceptacion-pendiente.md) separa
+contratos reales, dobles y validaciones remotas pendientes. Ningún CA se declara
+aceptado remotamente ni cambia un checkbox: 52/69; T034 permanece pendiente.

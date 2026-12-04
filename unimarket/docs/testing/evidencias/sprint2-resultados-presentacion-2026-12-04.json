@@ -1,0 +1,257 @@
+{
+  "date": "2026-12-04",
+  "scope": "documentation_from_recorded_evidence",
+  "newTestsExecuted": false,
+  "remoteQueried": false,
+  "activities": [
+    {
+      "id": "C1",
+      "name": "Estilo arquitectónico",
+      "implemented": "Una API Express/TypeScript, monolito modular de ocho módulos/cuatro capas.",
+      "check": "check:architecture en el último verify e inventario estático documental.",
+      "result": "Verify salida 0; ocho módulos y 32 directorios de capa confirmados.",
+      "limit": "Operación con Supabase real y aceptación humana pendientes.",
+      "paths": [
+        "docs/architecture/00-arquitectura.md",
+        "docs/architecture/01-diseno-tecnico.md",
+        "scripts/check-architecture.mjs",
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.json"
+      ]
+    },
+    {
+      "id": "C2",
+      "name": "Enfoque/patrón arquitectónico",
+      "implemented": "Arquitectura limpia, puertos/adaptadores e inyección; React/Vite y adaptador Express/Workers; Supabase previsto, sin D1.",
+      "check": "Composición con dobles en verify; antecedente T062 en workerd.",
+      "result": "T062: dos procesos workerd nuevos, 315 aserciones por proceso, 630 total, salida 0 (2026-11-27).",
+      "limit": "Viabilidad local condicionada; no integración real, costo cloud o despliegue.",
+      "paths": [
+        "apps/api/src/composition/app.ts",
+        "apps/api/src/composition/worker-bindings.ts",
+        "docs/testing/evidencias/sprint2-workers-viabilidad.md"
+      ]
+    },
+    {
+      "id": "C3",
+      "name": "Desarrollo basado en SDD",
+      "implemented": "Constitución/spec/plan/tasks/backlog; RF/HU/CA conservados en la matriz de pantallas.",
+      "check": "Auditoría documental previa y conteos estáticos, sin ejecutar tareas.",
+      "result": "54 RF, 29 HU, 54 CA; 47 RF posteriores; 52/69 tareas. Auditoría previa: 8 pruebas offline aprobadas.",
+      "limit": "No acepta funcionalidad remota; T042/T043/T061 y aceptación ACC/SC pendientes.",
+      "paths": [
+        ".specify/memory/constitution.md",
+        "docs/sdd/00-trazabilidad.md",
+        "specs/002-first-delivery/tasks.md",
+        "specs/002-first-delivery/backlog.md",
+        "docs/testing/evidencias/sprint2-entrega-auditoria-2026-12-04.json"
+      ]
+    },
+    {
+      "id": "C4",
+      "name": "API REST + OpenAPI/Swagger",
+      "implemented": "Routers/casos reales, contrato canónico y Swagger con assets locales sin CDN.",
+      "check": "check:openapi, test:openapi, concordancia HTTP y Swagger E2E en verify.",
+      "result": "8 operaciones; 18 pruebas del validador. Concordancia registrada: 133 capturas HTTP/8 operaciones; verify salida 0.",
+      "limit": "Fuentes sustituidas; no acredita Auth/PostgREST/RLS remoto.",
+      "paths": [
+        "specs/002-first-delivery/contracts/openapi.yaml",
+        "specs/002-first-delivery/contracts/http.md",
+        "docs/testing/evidencias/050-concordancia-openapi.md",
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.json"
+      ]
+    },
+    {
+      "id": "C5",
+      "name": "Base de datos y caché",
+      "implemented": "Modelo de tres tablas, RLS y vista pública; caché distinta de CDN: autorización/revalidación, TTL/invalidez; Worker con bypass.",
+      "check": "Pruebas con puertos dobles; antecedente T054 de caché y suites en verify final.",
+      "result": "T054: 23/23 locales; TTL máximo 15 s, 100 entradas/10 MiB son límites configurados, no capacidad medida.",
+      "limit": "T034/RLS, T036/T051/T054 integrados pendientes; beneficio distribuido no medido. Metadatos previos no prueban RLS funcional.",
+      "paths": [
+        "specs/002-first-delivery/data-model.md",
+        "specs/002-first-delivery/contracts/cache.md",
+        "docs/testing/evidencias/sprint2-cache.md"
+      ]
+    },
+    {
+      "id": "C6",
+      "name": "SOLID y patrones",
+      "implemented": "Dominio independiente; aplicación consume puertos; repositorios en infraestructura; controladores HTTP; composición inyectable.",
+      "check": "Reglas de imports/pruebas de arquitectura y revisión T047 conservada.",
+      "result": "T047: 3/3, salida 0 (2026-11-26); verify final supera check:architecture.",
+      "limit": "No prueba formal de todo SOLID; aceptación técnica y operación real pendientes. Cinco módulos reservados no implementan negocios completos.",
+      "paths": [
+        "docs/testing/evidencias/sprint2-arquitectura-solid.md",
+        "tests/architecture.test.mjs",
+        "apps/api/src/modules/catalog/application/products.ts",
+        "apps/api/src/modules/catalog/infrastructure/supabase-products.ts"
+      ]
+    },
+    {
+      "id": "C7",
+      "name": "Jest, cobertura y CI/CD",
+      "implemented": "Jest/gates, verificación offline y workflow raíz con verify, sin job de publicación activo.",
+      "check": "Verify local registrado; Actions real comunicado por usuaria para main/11fdb4b.",
+      "result": "676 Jest/14 suites. Cobertura local: líneas/sentencias 97.68 %, ramas 88.29 %, funciones 97.46 %. CI: verify exitoso, 146 s, Artifacts ninguno.",
+      "limit": "Cobertura parcial backend, no artefacto CI. T055 integral pendiente; CD/gates de publicación T063/T064 pendientes.",
+      "paths": [
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.json",
+        "docs/testing/evidencias/sprint2-cobertura.md",
+        "docs/testing/evidencias/sprint2-ci-11fdb4b-reportada.json",
+        "docs/testing/evidencias/sprint2-github-actions.md",
+        "../.github/workflows/ci.yml"
+      ]
+    },
+    {
+      "id": "C8",
+      "name": "Pruebas de calidad, E2E y k6",
+      "implemented": "Escenarios de calidad trazados, E2E agrupadas y perfiles acotados con proveedor sintético.",
+      "check": "25 E2E Edge finales, 58 UI offline; recuperación/k6 históricos separados de progresión fallida.",
+      "result": "25/25 E2E; smoke 390/1440 px. Recuperación: 3 muestras, mediana 411.36 ms. k6 histórico: 1 VU/18 GET/p95 236.50434 ms; progresión sin resultado válido.",
+      "limit": "9 escenarios trazados, no 9 aprobados; sin 2 000 VU, capacidad productiva o RLS real.",
+      "paths": [
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.json",
+        "docs/testing/evidencias/sprint2-calidad.md",
+        "docs/testing/evidencias/056-recuperacion-local.json",
+        "docs/testing/evidencias/sprint2-worker-estable-edge.md",
+        "docs/testing/evidencias/sprint2-k6-progresion-2026-12-04.json"
+      ]
+    }
+  ],
+  "deliveries": [
+    {
+      "name": "Código organizado",
+      "implemented": "Ocho módulos/cuatro capas y React; puertos/adaptadores separados.",
+      "result": "Tipos/builds y verify locales salida 0; base main/11fdb4b en GitHub según evidencia compartida.",
+      "limit": "Cambios posteriores sin commit/push; no integración real acreditada.",
+      "paths": [
+        "apps/web/src/app/App.tsx",
+        "apps/api/src/composition/app.ts",
+        "docs/architecture/01-diseno-tecnico.md"
+      ]
+    },
+    {
+      "name": "Primera versión funcional local",
+      "implemented": "Catálogos/detalles públicos, acceso con retorno/confirmación, publicaciones/solicitudes; perfil/fotos/P2P/seguimiento ampliados.",
+      "result": "25 E2E y 58 UI offline; smoke 390/1440 px; PNG/JPEG y privacidad P2P probadas.",
+      "limit": "Memoria/dobles; sin persistencia/Storage/correo reales para ampliación. P2P no procesa ni verifica dinero.",
+      "paths": [
+        "docs/entregables/sprint2-demo-ui-local.md",
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.md",
+        "docs/testing/evidencias/ui-reparacion-2026-12-04/perfil-1440.png",
+        "docs/testing/evidencias/ui-reparacion-2026-12-04/p2p-390.png"
+      ]
+    },
+    {
+      "name": "OpenAPI/Swagger",
+      "implemented": "Contrato canónico y assets locales para ocho operaciones.",
+      "result": "18 pruebas validador; concordancia 133 capturas HTTP; Swagger E2E dentro de verify.",
+      "limit": "No es ejecución contra Supabase ni 133 E2E.",
+      "paths": [
+        "specs/002-first-delivery/contracts/openapi.yaml",
+        "docs/testing/evidencias/050-concordancia-openapi.md",
+        "tests/e2e/offline/openapi-ui.spec.ts"
+      ]
+    },
+    {
+      "name": "Pruebas/cobertura",
+      "implemented": "Jest, suites técnicas/clientes, E2E y reportes locales.",
+      "result": "676 Jest/14 suites, 96 técnicas/10 clientes; cobertura 97.68/88.29/97.46/97.68 %.",
+      "limit": "Cobertura solo users/catalog/agreements; no todo el frontend ni artefacto de CI.",
+      "paths": [
+        "docs/testing/evidencias/ui-reparacion-2026-12-04.json",
+        "coverage/jest/coverage-summary.json",
+        "coverage/jest/lcov.info",
+        "coverage/jest/lcov-report/index.html"
+      ]
+    },
+    {
+      "name": "Evidencias de calidad/carga",
+      "implemented": "Nueve escenarios; recuperación local, k6 histórico y progresión detenida.",
+      "result": "3 muestras/mediana 411.36 ms; antecedente 1 VU/18 GET/p95 236.50434 ms; progresión sin métricas válidas.",
+      "limit": "No 2 000 VU, capacidad real Supabase o disponibilidad mensual.",
+      "paths": [
+        "docs/testing/evidencias/sprint2-calidad.md",
+        "docs/testing/evidencias/056-recuperacion-local.json",
+        "docs/testing/evidencias/sprint2-k6-validacion-12-integrada.json",
+        "docs/testing/evidencias/sprint2-k6-progresion-2026-12-04.json"
+      ]
+    },
+    {
+      "name": "CI/material para exposición",
+      "implemented": "Workflow raíz y resultado positivo reportado; informe/ficha/guion revisables y PPTX/PDF previo.",
+      "result": "Actions main/11fdb4b verify exitoso, 146 s, Artifacts ninguno. Ensayo humano pendiente.",
+      "limit": "CI no cubre cambios posteriores; CD pendiente; revisar cifras del deck antiguo antes de proyectarlo.",
+      "paths": [
+        "../.github/workflows/ci.yml",
+        "docs/testing/evidencias/sprint2-ci-11fdb4b-reportada.json",
+        "docs/entregables/sprint2-presentacion-borrador.pptx",
+        "docs/entregables/sprint2-presentacion-borrador.pdf"
+      ]
+    }
+  ],
+  "localSource": "ui-reparacion-2026-12-04.json",
+  "localVerification": {
+    "command": "npm run verify",
+    "exitCode": 0,
+    "stages": 12,
+    "technical": 96,
+    "webClients": 10,
+    "jest": {
+      "tests": 676,
+      "suites": 14
+    },
+    "openapi": {
+      "tests": 18,
+      "operations": 8
+    },
+    "e2e": {
+      "tests": 25,
+      "browser": "installed Edge",
+      "reportedDuration": "1.1m"
+    },
+    "coverage": {
+      "scope": "backend users/catalog/agreements",
+      "statements": 97.68,
+      "branches": 88.29,
+      "functions": 97.46,
+      "lines": 97.68
+    },
+    "builds": [
+      "web",
+      "api"
+    ]
+  },
+  "offlineUI": {
+    "command": "node --test --test-isolation=none tests/ui-navigation-demo.test.mjs tests/ui-expanded-market.test.mjs tests/ui-gaps.test.mjs tests/ui-repair.test.mjs",
+    "passed": 58,
+    "failed": 0,
+    "newTests": 9
+  },
+  "ci": {
+    "source": "resultado de GitHub Actions comunicado por la usuaria en el chat",
+    "branch": "main",
+    "commit": "11fdb4b",
+    "workflowReported": "ci: verify UniMarket from repository root",
+    "job": "verify",
+    "conclusion": "success",
+    "durationSeconds": 146,
+    "artifacts": [],
+    "artifactCount": 0,
+    "resultsLocation": "Actions → ci: verify UniMarket from repository root (main, 11fdb4b) → All jobs → verify",
+    "runUrl": null,
+    "coverageArtifact": false
+  },
+  "k6Progression": {
+    "nativeInvocations": 0,
+    "validMeasurement": false,
+    "profiles2and5": "not_run"
+  },
+  "capacity2000VU": "pending_not_demonstrated",
+  "T034": "pending",
+  "tasks": {
+    "completed": 52,
+    "total": 69,
+    "changed": false
+  }
+}

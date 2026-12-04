@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-04",
+  "command": "npm run verify",
+  "cwd": "copy/unimarket",
+  "profile": "offline-no-sql",
+  "exitCode": 0,
+  "stagesPassed": 12,
+  "technical": {
+    "passed": 96,
+    "failed": 0
+  },
+  "webClients": {
+    "passed": 10,
+    "failed": 0
+  },
+  "jest": {
+    "passed": 676,
+    "failed": 0,
+    "suites": 14,
+    "scope": "backend users/catalog/agreements; no cobertura de todo el sistema"
+  },
+  "coverage": {
+    "statements": {
+      "pct": 97.68,
+      "covered": 633,
+      "total": 648
+    },
+    "branches": {
+      "pct": 88.29,
+      "covered": 332,
+      "total": 376
+    },
+    "functions": {
+      "pct": 97.46,
+      "covered": 77,
+      "total": 79
+    },
+    "lines": {
+      "pct": 97.68,
+      "covered": 633,
+      "total": 648
+    }
+  },
+  "openapiValidatorTests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "e2e": {
+    "passed": 23,
+    "failed": 0,
+    "durationReported": "1.0m",
+    "browser": "installed-msedge",
+    "providers": "substituted"
+  },
+  "builds": {
+    "web": "passed",
+    "api": "passed"
+  },
+  "warnings": [
+    "vite_chunk_513.42_kB",
+    "node_vm_modules_experimental"
+  ],
+  "auditTests": {
+    "passed": 8,
+    "failed": 0,
+    "scope": "static_document_consistency"
+  },
+  "httpScope": "loopback_only_inside_verify_authorized",
+  "WranglerStarted": false,
+  "k6Started": false,
+  "SQLExecuted": false,
+  "remoteConnected": false,
+  "realCIReexecuted": false,
+  "UIVisualChanges": false,
+  "tasks": "52/69",
+  "T034Complete": false
+}

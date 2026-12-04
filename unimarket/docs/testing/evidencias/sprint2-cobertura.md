@@ -1,3 +1,24 @@
+# Cobertura vigente para entrega — 2026-12-04
+
+Medida por la ejecución actual de verify; salida 0.
+
+| Métrica | Porcentaje | Cubiertos/total |
+|---|---|---|
+| statements | 97.68 % | 633/648 |
+| branches | 88.29 % | 332/376 |
+| functions | 97.46 % | 77/79 |
+| lines | 97.68 % | 633/648 |
+
+Scope: JS emitido/remapeado del backend users/catalog/agreements. No representa
+cobertura de frontend, composición/shared, scripts o cinco módulos reservados.
+Los gates locales pasaron; no se inventa una aprobación docente o cobertura integral.
+
+[Resultados de esta ejecución](sprint2-entrega-pruebas-2026-12-04.json),
+[paquete y límites de entrega](sprint2-entrega-2026-12-04.md).
+Los resultados anteriores se conservan debajo como antecedentes fechados.
+
+## Antecedente histórico
+
 # T046 — cobertura backend local
 
 2026-11-26. Dependencias T027/T045 completas. npm run test:coverage: salida 0,

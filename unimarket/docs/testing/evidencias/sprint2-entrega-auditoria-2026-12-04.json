@@ -1,0 +1,160 @@
+{
+  "scope": "read_only_delivery_consistency",
+  "status": "passed",
+  "issues": [],
+  "counts": {
+    "RF": 54,
+    "HU": 29,
+    "CA": 54,
+    "tasks": 69,
+    "checked": 52,
+    "pending": 17,
+    "guards": 16,
+    "offlineTests": 26
+  },
+  "acceptanceClaim": false,
+  "evaluationCounts": {
+    "activities": 8,
+    "criteria": 16
+  },
+  "artifacts": [
+    {
+      "path": "apps/web/src/app/App.tsx",
+      "exists": true,
+      "sha256": "233a96e5fc724be6f570404e7a1af3c9d76a1ca096634effe376d7505e4516e7"
+    },
+    {
+      "path": "apps/api/src/composition/app.ts",
+      "exists": true,
+      "sha256": "75c3bdadc468cf2e315eb7141c2590be845f4b7be6589551ff30dccfce5410e3"
+    },
+    {
+      "path": "specs/002-first-delivery/contracts/openapi.yaml",
+      "exists": true,
+      "sha256": "9c82a2dd40d05b4f4e76890268e81c74748ef310c6450137f7abbeedf35db030"
+    },
+    {
+      "path": "docs/entregables/sprint2-demo-ui-local.md",
+      "exists": true,
+      "sha256": "c1387a47d1babaaec2c7486fd1eb1192fbb6aebe1029895f938404aa02f5e8a5"
+    },
+    {
+      "path": "docs/entregables/sprint2-informe-final-borrador.md",
+      "exists": true,
+      "sha256": "4cf4150bb007c9831423f207005d94e2841091794ee5a593f319779e49031563"
+    },
+    {
+      "path": "docs/entregables/sprint2-ficha-revision-entrega.md",
+      "exists": true,
+      "sha256": "0edafbf611d6c1d0df5d8ba7fa5aa653031b42b1ce0c8713f4e404de81bd3902"
+    },
+    {
+      "path": "docs/entregables/sprint2-presentacion-borrador.pptx",
+      "exists": true,
+      "sha256": "630ac634effae4d788ed4d4e79e5db1541474335a63d9a2df5c1fce5bdf75e7c"
+    },
+    {
+      "path": "docs/entregables/sprint2-presentacion-borrador.pdf",
+      "exists": true,
+      "sha256": "23a15af6cbb78e38943191b8f5734bf2db00d0dba713acae4f8b4f2252ce4a3e"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-jest.md",
+      "exists": true,
+      "sha256": "af7c9ff58746f8a71849b84009eb8add912b412c5688e34dc41fbc22ad74c886"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-cobertura.md",
+      "exists": true,
+      "sha256": "d960e53fcfe8c8cdefbcb34242871069066030cc95be659f5189a459948ee6d6"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-calidad.md",
+      "exists": true,
+      "sha256": "0a6fd98a0ec047783e8b474604ee650559db759375fd2c43839c1692828a3805"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-ci-11fdb4b-reportada.json",
+      "exists": true,
+      "sha256": "cbde59dad1ac627d09529ea76c5f84cf83ee0c6ddc5e91316cd50a16feb70f36"
+    },
+    {
+      "path": ".specify/memory/constitution.md",
+      "exists": true,
+      "sha256": "5b1df93147d5267f68ff96692b4ae261d19f9d23205efb606feab23f732a5ed0"
+    },
+    {
+      "path": "docs/sdd/00-trazabilidad.md",
+      "exists": true,
+      "sha256": "082c89719781a6d03b536799815af711310ffccdf6d23e66c713d519c5a47309"
+    },
+    {
+      "path": "docs/architecture/00-arquitectura.md",
+      "exists": true,
+      "sha256": "08475355bcbee40612eb507954beab6ebe3ddf69814625fa942021f04c0a650b"
+    },
+    {
+      "path": "docs/architecture/01-diseno-tecnico.md",
+      "exists": true,
+      "sha256": "656d40b09514e26f2213d9043762304adc17740e22f1b31df88b54971a5757e8"
+    },
+    {
+      "path": "docs/sdd/05-arquitectura-evaluacion.md",
+      "exists": true,
+      "sha256": "3a56e318b917a6fef6240a5635258a428bf093e7fc6088e3d20118fe2bdcdfce"
+    },
+    {
+      "path": "specs/002-first-delivery/spec.md",
+      "exists": true,
+      "sha256": "56995f96546cb188e50b354a0d8f71fccd186be9a18fbe416757a52f7ccd0b32"
+    },
+    {
+      "path": "specs/002-first-delivery/plan.md",
+      "exists": true,
+      "sha256": "5ff6ab43c471e2c15abfa35cc43775453e7fbad4991729209e78c716b8005997"
+    },
+    {
+      "path": "specs/002-first-delivery/tasks.md",
+      "exists": true,
+      "sha256": "91b4faee43d7aefa1ea77675031cfe87963c5cec3c0259317f35c28e443f66c7"
+    },
+    {
+      "path": "specs/002-first-delivery/backlog.md",
+      "exists": true,
+      "sha256": "305d1669fe6ad1def1214b983e53a8b6a1b9d3f84a5d49e3184f4872616f4b99"
+    },
+    {
+      "path": "specs/002-first-delivery/contracts/http.md",
+      "exists": true,
+      "sha256": "ebfc0d1afe617136e28ac79e1279fbb204709ab1cb265d5f68de002c240aefb8"
+    },
+    {
+      "path": "docs/testing/ui-sprint2-matriz-ampliada.md",
+      "exists": true,
+      "sha256": "8c0bc80b328a8c41deb97db5f632f6ddbf4d84dd6850ce40af5e119d6e27aae2"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-matriz.md",
+      "exists": true,
+      "sha256": "c6fd597de1d2919726a463185d7d5bb76ffc08fa4360ad754273042d960c29e3"
+    },
+    {
+      "path": "docs/testing/sprint2-operaciones-manuales-pendientes.md",
+      "exists": true,
+      "sha256": "e882affe6e3e8a4066585d7d43e71e6107a645a1315d1493777752ebbaed99df"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-loader-comprobacion-reportada.json",
+      "exists": true,
+      "sha256": "e5d8d8d21b48d036cab6dc0cb9eb158c5b8e02f0f212870f7ef0de100f94d0d6"
+    },
+    {
+      "path": "docs/testing/evidencias/sprint2-entrega-pruebas-2026-12-04.json",
+      "exists": true,
+      "sha256": "8ff2a522cf7d9bf31751d6fc706b76960de3357ac50e74dcd510d0410fcc2be3"
+    }
+  ],
+  "CIProvenance": "resultado de GitHub Actions comunicado por la usuaria en el chat",
+  "remoteChecked": false,
+  "T034RunRead": false
+}

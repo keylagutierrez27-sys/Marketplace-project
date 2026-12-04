@@ -1,3 +1,9 @@
+**Nota del corte c3ab483:** la regresión actual tiene 23 E2E y verify salida 0;
+[revisión actual](../testing/evidencias/sprint2-cierre-c3ab483.md). Los 12 casos
+y métricas de la presentación anterior son antecedentes. No se regeneró el
+PPTX/PDF ni se ensayó la exposición. Mostrar UI sintética y mantener T034/RLS,
+CI real y despliegue pendientes.
+
 # UniMarket — notas de exposición de las diapositivas
 
 Borrador del 2026-12-03. Duración propuesta: 9 min 15 s, aún no ensayada.

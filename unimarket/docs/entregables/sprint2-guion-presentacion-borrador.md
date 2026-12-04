@@ -1,85 +1,85 @@
-# UniMarket — guion de presentación del Sprint 2 (borrador)
+# UniMarket — guion de exposición del Sprint 2
 
-2026-12-03. Propuesta de **unos 9 minutos**, no ensayo ejecutado ni duración
-medida. Presentadores/roles por asignar por el equipo. Solo usa evidencias ya
-registradas. El [informe borrador](sprint2-informe-final-borrador.md) conserva
-**52/69** y T034/RLS pendientes.
+2026-12-04. Propuesta de **9 minutos**, no ensayo medido. Presentadora(s),
+reparto de tiempo y datos del curso/docente pendientes. 52/69; T034/RLS e
+integración real pendientes. No se ejecutó ninguna demo/prueba al redactarlo.
 
-## Preparación de material, sin operaciones nuevas
+## Material que debe quedar abierto
 
-Tener abiertos el informe, las matrices separadas
-[C1–C8](../testing/evidencias/sprint2-matriz.md) y
-[1–16 del chat](../sdd/05-arquitectura-evaluacion.md),
-[verify registrado](../testing/evidencias/sprint2-verify-2026-12-03.md),
-[k6 local](../testing/evidencias/sprint2-worker-estable-edge.md) y
-[las cuatro capturas](../testing/evidencias/063-capturas-presentacion/README.md).
-No abrir .env, consola de credenciales, cuentas reales o archivos privados.
+- [docs/entregables/sprint2-informe-final-borrador.md](sprint2-informe-final-borrador.md)
+- [docs/entregables/sprint2-ficha-revision-entrega.md](sprint2-ficha-revision-entrega.md)
+- [docs/testing/evidencias/sprint2-resultados-presentacion-2026-12-04.md](../testing/evidencias/sprint2-resultados-presentacion-2026-12-04.md)
+- [docs/testing/evidencias/ui-reparacion-2026-12-04.json](../testing/evidencias/ui-reparacion-2026-12-04.json)
+- [docs/testing/evidencias/ui-reparacion-2026-12-04/perfil-1440.png](../testing/evidencias/ui-reparacion-2026-12-04/perfil-1440.png)
+- [docs/testing/evidencias/ui-reparacion-2026-12-04/p2p-390.png](../testing/evidencias/ui-reparacion-2026-12-04/p2p-390.png)
+- [docs/testing/evidencias/sprint2-worker-estable-edge.md](../testing/evidencias/sprint2-worker-estable-edge.md)
+- [docs/testing/evidencias/sprint2-k6-progresion-2026-12-04.json](../testing/evidencias/sprint2-k6-progresion-2026-12-04.json)
+- Actions: ejecución reportada main/11fdb4b → All jobs → verify.
 
-La demo visible existente es automatizada y usa proveedores sustituidos:
+No abrir .env, tokens, cuentas reales, logs privados o archivos de la corrida.
+El PPTX/PDF previo no se regeneró y puede mostrar cifras antiguas; contrastarlo
+con este guion. Si no hay demo en vivo, mostrar capturas registradas y decirlo.
 
-```powershell
-# Referencia para la operadora; no ejecutado al redactar este guion.
-npm run demo:sprint2:visible
-```
+## Secuencia y notas para exponer
 
-No necesita iniciar dev:api/dev:web ni conectar Supabase. Seguir
-[la guía local](../sdd/06-cierre-sprint2-local.md) y pulsar Resume en Playwright
-Inspector. El modo visible **no se declara ensayado** por haber pasado las E2E
-headless. Para una presentación sin ejecutar comandos, utilizar las capturas y
-los reportes guardados. No lanzar k6, SQL, migraciones, limpieza o despliegues
-durante la presentación para intentar obtener evidencia adicional.
+| Tiempo propuesto | Actividad/material | Qué mostrar y decir |
+|---|---|---|
+| 0:00–0:35 | Problema/alcance | Intercambio universitario trazable. 54 RF/29 HU/54 CA, 47 RF posteriores conservados; no prometer implementación real total. |
+| 0:35–1:35 | C1/C2: arquitectura/patrón | Diagrama y composition/app.ts: API única, ocho módulos/cuatro capas y puertos/adaptadores. T062 registra 630 aserciones workerd locales; operación real condicionada. |
+| 1:35–2:10 | C3: SDD | Abrir RF→HU→CA→tarea/evidencia; 52/69 no son 52 requisitos aceptados; auditoría documental no prueba proveedor real. |
+| 2:10–2:55 | C4: API/OpenAPI | Mostrar contrato/Swagger: ocho operaciones, 18 pruebas validador, 133 capturas HTTP de concordancia con fuentes dobles. |
+| 2:55–3:40 | C5: BD/caché | Modelo de tres tablas; autorización/revalidación antes de hit; TTL máximo 15 s. Antecedente de 23 pruebas locales; RLS/beneficio distribuido pendientes. No abrir SQL Editor. |
+| 3:40–4:10 | C6: SOLID | Comparar puerto/repositorio/adaptador; dominio independiente, composición inyectable. T047: 3/3 histórico; verify actual pasa arquitectura. No certificación formal de todo SOLID. |
+| 4:10–5:40 | Primera versión/adaptación | Catálogo/detalle públicos; intentar solicitar, entrar y confirmar explícitamente. Perfil PNG/JPEG o captura; P2P ficticio y seguimiento separado. UI real; proveedor de demo en memoria. |
+| 5:40–7:00 | C7: Jest/cobertura/Actions | JSON local: verify 0, 676 Jest/14 suites, 25 E2E, builds correctos. Cobertura local 97.68 % líneas, 88.29 % ramas, 97.46 % funciones. Luego Actions → ejecución 11fdb4b → All jobs → verify: exitoso, 2 min 26 s, Artifacts ninguno. No CD. |
+| 7:00–8:15 | C8: calidad/k6 | 9 escenarios trazados, no 9 aceptados. Antecedente 1 VU/10 s/18 GET/p95 236.50434 ms, proveedor simulado. Progresión posterior 1/2/5: 0 invocaciones k6, sin resultado válido; 2 000 VU pendiente. Recuperación local: 3 muestras/mediana 411.36 ms; no disponibilidad mensual. |
+| 8:15–9:00 | Entregables/aceptación | Mostrar rutas de código organizado, versión local, OpenAPI, pruebas/cobertura y evidencia. T034/RLS, integración y aceptación humana pendientes. Despliegue/DNS/CDN Sprint 3. |
 
-## Secuencia sugerida
+## Resultados y ubicación por actividad
 
-| Tiempo propuesto | Mostrar | Explicación sugerida y límite |
-| --- | --- | --- |
-| 0:00–0:45 | Problema y alcance | “UniMarket conserva su alcance completo. Esta primera entrega se concentra en publicaciones y solicitudes. Los 47 RF posteriores siguen trazados.” |
-| 0:45–1:45 | Arquitectura de cuatro capas | “Una sola API Express, ocho módulos y dominio independiente de proveedores. Pages/Workers son los destinos previstos; Supabase aporta Auth/PostgreSQL/RLS/Storage. No son microservicios ni D1.” |
-| 1:45–3:00 | Catálogo/detalle, escritorio y móvil | “Estas imágenes salen del frontend compilado. La interfaz es real; el producto y las respuestas de API son sintéticos. El visitante consulta, pero no compra sin cuenta habilitada.” |
-| 3:00–4:30 | Recorrido de la UI automatizada o evidencia E2E | “Las 12 pruebas de Edge cubren estados de acceso, publicación, catálogo y solicitudes/decisiones con Auth/API interceptados. No es persistencia PostgreSQL. Aceptar no significa pago o venta confirmada.” |
-| 4:30–5:30 | Informe verify | “Verify completo terminó con salida 0: 676 Jest/14 suites, tipos, cobertura, OpenAPI, 12 E2E y builds. Esto es verificación local, no GitHub Actions.” |
-| 5:30–6:30 | Tabla k6 existente | “Una ejecución válida: 1 VU, 10 segundos, loopback, 18 GET medidos/19 totales, checks 100 %, errores 0 %, p95 236,50 ms. Supabase está simulado; no inferimos capacidad productiva.” |
-| 6:30–7:45 | Separación local/simulado/remoto | “El Worker y HTTP locales son reales, pero su proveedor es un doble. La operadora reportó base aplicada y metadatos; F03 falló y RLS funcional sigue pendiente. Un hook documentado no está por eso activo.” |
-| 7:45–9:00 | Matrices y pendientes | “52 de 69 tareas completas. No cerramos integración, CI o despliegue por pasar pruebas locales. Falta revisar T034, validar los casos funcionales y limpieza, y aceptación del equipo. Publicación en Sprint 3.” |
+| Actividad | Qué se implementó | Comprobación y resultado disponible | Limitaciones | Rutas concretas |
+|---|---|---|---|---|
+| C1. Estilo arquitectónico | Una API Express/TypeScript, monolito modular de ocho módulos/cuatro capas. | check:architecture en el último verify e inventario estático documental. **Verify salida 0; ocho módulos y 32 directorios de capa confirmados.** | Operación con Supabase real y aceptación humana pendientes. | [docs/architecture/00-arquitectura.md](../architecture/00-arquitectura.md); [docs/architecture/01-diseno-tecnico.md](../architecture/01-diseno-tecnico.md); [scripts/check-architecture.mjs](../../scripts/check-architecture.mjs); [docs/testing/evidencias/ui-reparacion-2026-12-04.json](../testing/evidencias/ui-reparacion-2026-12-04.json) |
+| C2. Enfoque/patrón arquitectónico | Arquitectura limpia, puertos/adaptadores e inyección; React/Vite y adaptador Express/Workers; Supabase previsto, sin D1. | Composición con dobles en verify; antecedente T062 en workerd. **T062: dos procesos workerd nuevos, 315 aserciones por proceso, 630 total, salida 0 (2026-11-27).** | Viabilidad local condicionada; no integración real, costo cloud o despliegue. | [apps/api/src/composition/app.ts](../../apps/api/src/composition/app.ts); [apps/api/src/composition/worker-bindings.ts](../../apps/api/src/composition/worker-bindings.ts); [docs/testing/evidencias/sprint2-workers-viabilidad.md](../testing/evidencias/sprint2-workers-viabilidad.md) |
+| C3. Desarrollo basado en SDD | Constitución/spec/plan/tasks/backlog; RF/HU/CA conservados en la matriz de pantallas. | Auditoría documental previa y conteos estáticos, sin ejecutar tareas. **54 RF, 29 HU, 54 CA; 47 RF posteriores; 52/69 tareas. Auditoría previa: 8 pruebas offline aprobadas.** | No acepta funcionalidad remota; T042/T043/T061 y aceptación ACC/SC pendientes. | [.specify/memory/constitution.md](../../.specify/memory/constitution.md); [docs/sdd/00-trazabilidad.md](../sdd/00-trazabilidad.md); [specs/002-first-delivery/tasks.md](../../specs/002-first-delivery/tasks.md); [specs/002-first-delivery/backlog.md](../../specs/002-first-delivery/backlog.md); [docs/testing/evidencias/sprint2-entrega-auditoria-2026-12-04.json](../testing/evidencias/sprint2-entrega-auditoria-2026-12-04.json) |
+| C4. API REST + OpenAPI/Swagger | Routers/casos reales, contrato canónico y Swagger con assets locales sin CDN. | check:openapi, test:openapi, concordancia HTTP y Swagger E2E en verify. **8 operaciones; 18 pruebas del validador. Concordancia registrada: 133 capturas HTTP/8 operaciones; verify salida 0.** | Fuentes sustituidas; no acredita Auth/PostgREST/RLS remoto. | [specs/002-first-delivery/contracts/openapi.yaml](../../specs/002-first-delivery/contracts/openapi.yaml); [specs/002-first-delivery/contracts/http.md](../../specs/002-first-delivery/contracts/http.md); [docs/testing/evidencias/050-concordancia-openapi.md](../testing/evidencias/050-concordancia-openapi.md); [docs/testing/evidencias/ui-reparacion-2026-12-04.json](../testing/evidencias/ui-reparacion-2026-12-04.json) |
+| C5. Base de datos y caché | Modelo de tres tablas, RLS y vista pública; caché distinta de CDN: autorización/revalidación, TTL/invalidez; Worker con bypass. | Pruebas con puertos dobles; antecedente T054 de caché y suites en verify final. **T054: 23/23 locales; TTL máximo 15 s, 100 entradas/10 MiB son límites configurados, no capacidad medida.** | T034/RLS, T036/T051/T054 integrados pendientes; beneficio distribuido no medido. Metadatos previos no prueban RLS funcional. | [specs/002-first-delivery/data-model.md](../../specs/002-first-delivery/data-model.md); [specs/002-first-delivery/contracts/cache.md](../../specs/002-first-delivery/contracts/cache.md); [docs/testing/evidencias/sprint2-cache.md](../testing/evidencias/sprint2-cache.md) |
+| C6. SOLID y patrones | Dominio independiente; aplicación consume puertos; repositorios en infraestructura; controladores HTTP; composición inyectable. | Reglas de imports/pruebas de arquitectura y revisión T047 conservada. **T047: 3/3, salida 0 (2026-11-26); verify final supera check:architecture.** | No prueba formal de todo SOLID; aceptación técnica y operación real pendientes. Cinco módulos reservados no implementan negocios completos. | [docs/testing/evidencias/sprint2-arquitectura-solid.md](../testing/evidencias/sprint2-arquitectura-solid.md); [tests/architecture.test.mjs](../../tests/architecture.test.mjs); [apps/api/src/modules/catalog/application/products.ts](../../apps/api/src/modules/catalog/application/products.ts); [apps/api/src/modules/catalog/infrastructure/supabase-products.ts](../../apps/api/src/modules/catalog/infrastructure/supabase-products.ts) |
+| C7. Jest, cobertura y CI/CD | Jest/gates, verificación offline y workflow raíz con verify, sin job de publicación activo. | Verify local registrado; Actions real comunicado por usuaria para main/11fdb4b. **676 Jest/14 suites. Cobertura local: líneas/sentencias 97.68 %, ramas 88.29 %, funciones 97.46 %. CI: verify exitoso, 146 s, Artifacts ninguno.** | Cobertura parcial backend, no artefacto CI. T055 integral pendiente; CD/gates de publicación T063/T064 pendientes. | [docs/testing/evidencias/ui-reparacion-2026-12-04.json](../testing/evidencias/ui-reparacion-2026-12-04.json); [docs/testing/evidencias/sprint2-cobertura.md](../testing/evidencias/sprint2-cobertura.md); [docs/testing/evidencias/sprint2-ci-11fdb4b-reportada.json](../testing/evidencias/sprint2-ci-11fdb4b-reportada.json); [docs/testing/evidencias/sprint2-github-actions.md](../testing/evidencias/sprint2-github-actions.md); [../.github/workflows/ci.yml](../../../.github/workflows/ci.yml) |
+| C8. Pruebas de calidad, E2E y k6 | Escenarios de calidad trazados, E2E agrupadas y perfiles acotados con proveedor sintético. | 25 E2E Edge finales, 58 UI offline; recuperación/k6 históricos separados de progresión fallida. **25/25 E2E; smoke 390/1440 px. Recuperación: 3 muestras, mediana 411.36 ms. k6 histórico: 1 VU/18 GET/p95 236.50434 ms; progresión sin resultado válido.** | 9 escenarios trazados, no 9 aprobados; sin 2 000 VU, capacidad productiva o RLS real. | [docs/testing/evidencias/ui-reparacion-2026-12-04.json](../testing/evidencias/ui-reparacion-2026-12-04.json); [docs/testing/evidencias/sprint2-calidad.md](../testing/evidencias/sprint2-calidad.md); [docs/testing/evidencias/056-recuperacion-local.json](../testing/evidencias/056-recuperacion-local.json); [docs/testing/evidencias/sprint2-worker-estable-edge.md](../testing/evidencias/sprint2-worker-estable-edge.md); [docs/testing/evidencias/sprint2-k6-progresion-2026-12-04.json](../testing/evidencias/sprint2-k6-progresion-2026-12-04.json) |
 
-Si no se ejecuta la demo visible, sustituir ese tramo por las capturas y el
-resultado E2E guardado; **no afirmar que se mostró un login, solicitud o decisión
-real en vivo**. Si la demo se detiene, mostrar la evidencia registrada y describir
-el fallo, sin recurrir al proyecto remoto ni reintentar pruebas de carga.
+## Demo opcional para una exposición posterior
 
-## Qué señalar al mostrar las capturas
+[Procedimiento existente](sprint2-demo-ui-local.md).
+Desde la carpeta unimarket de la copia integrada:
 
-1. Catálogo de escritorio: jerarquía, paleta granate/dorada y tarjeta pública.
-2. Móvil: disposición y controles sin desbordamiento horizontal.
-3. Detalle: descripción, precio ilustrativo y condición; no hay owner_id visible.
-4. Mensaje de cuenta habilitada para solicitar; acciones privadas ausentes como
-   visitante. El formulario de acceso está vacío, no demuestra autenticación.
+~~~powershell
+node scripts/demo-ui-local.mjs --serve
+~~~
 
-Son datos ilustrativos: no convertir precio o título del producto de ejemplo en
-requisito. Las capturas no demuestran pagos, chat, disponibilidad productiva o
-RLS. [Índice de SHA-256](../testing/evidencias/063-capturas-presentacion/index.json).
+Abrir http://127.0.0.1:5180/#/inicio y comprobar banda Demostración local. Usar
+solo cuentas/archivos sintéticos de la guía. No inicia API/Supabase real; datos
+en memoria se reinician al recargar. Mantener terminal; Ctrl+C termina ese
+servidor propio. No se inicia ahora. Si falla en exposición, usar capturas y
+registros, sin pruebas remotas, SQL, limpieza o carga improvisada.
 
-## Respuestas breves a preguntas previsibles
+## Respuestas respaldadas
 
-| Pregunta | Respuesta respaldada |
-| --- | --- |
-| ¿Ya está todo conectado a Supabase? | Los adaptadores y la configuración previstos existen; las pruebas locales usan dobles. Hay antecedentes remotos de aplicación/metadatos, pero la integración funcional y RLS no están aceptadas. |
-| ¿Por qué sigue pendiente T034? | La corrida está bloqueada en F03; faltan validación funcional completa y limpieza comprobada. Corregir solo el hook no certifica F01–F11. |
-| ¿Qué es real en la demo? | React y su build, acciones de navegador y, en su prueba separada, la composición Express/Worker. Las respuestas de Auth/API de las E2E y el proveedor del Worker local son simulados. |
-| ¿El p95 mide Supabase? | No. Mide HTTP al Worker de loopback en esta laptop, con un producto sintético y proveedor en memoria. |
-| ¿Soporta 10000 usuarios? | No hay medición que lo demuestre; cuentas registradas y usuarios concurrentes son magnitudes distintas. |
-| ¿CI está verde? | Verify local pasó. Falta evidencia de un run real de GitHub Actions en el repositorio autorizado. |
-| ¿Dónde está publicado? | No hay publicación verificada. El proyecto Pages vacío reportado no es un despliegue; la publicación se reserva para Sprint 3. |
-| ¿Cuál es el siguiente paso? | Incorporar la inspección de la operadora, revisar las puertas de T034 y completar las validaciones autorizadas con limpieza, sin saltar dependencias ni modificar el fallo histórico. |
+| Pregunta | Respuesta |
+|---|---|
+| ¿CI está verde? | Sí: main/11fdb4b/verify exitoso, 146 s según captura reportada. All jobs → verify. No demuestra CI de cambios posteriores ni CD. |
+| ¿Dónde descargo cobertura de CI? | Artifacts ninguno en esa ejecución. La cobertura mostrada proviene del reporte local y su evidencia, no de CI. |
+| ¿Ya está integrado Supabase? | Hay adaptadores y antecedentes remotos documentados; las verificaciones actuales usan dobles. Integración funcional/RLS pendientes. |
+| ¿Soporta 2 000 VU? | Pendiente, no demostrado. Hay medición histórica local de 1 VU y progresión posterior sin resultado válido. |
+| ¿Procesa Yape/Plin? | No. Solo configuración/reporte de demo, sin transferir ni verificar dinero. |
+| ¿Por qué T034 sigue pendiente? | Faltan validación funcional/cierre autorizados; JWT previo D irrecuperable. F03-only separado no sustituye F01–F11 ni cambia el fallo histórico. |
+| ¿Está publicado? | No hay despliegue funcional acreditado; Pages/Workers previstos. Despliegue/DNS/CDN efectivo en Sprint 3. |
 
-## Datos que debe completar el equipo antes de presentar
+## Aceptación humana antes de presentar
 
-- Presentadores y reparto real del tiempo; curso/docente y fecha/formato.
-- Elegir capturas o demo automatizada; realizar ensayo y registrar su resultado.
-- Confirmar cuáles resultados nuevos de la inspección remota se han documentado;
-  si no hay evidencia nueva, conservar el estado pendiente sin improvisar.
-- Revisar decisiones por ACC/SC y aceptación integral con el equipo; este guion
-  no completa T042, T043 o T061 ni otorga una calificación a los 16 puntos.
-
-No se ejecutó ningún comando o prueba al preparar estos documentos; no se
-modificaron estados de tareas ni archivos de la corrida bloqueada.
+Asignar presentadores y completar campos académicos. Ensayar los 9 minutos
+propuestos y registrar observaciones, teclado/móvil y éxito/denegación. Revisar
+cifras y cortes del deck, claridad de simulación y evidencia por actividad/ACC.
+El ensayo y exposición siguen pendientes, no inferibles de E2E. No completa
+T042/T043/T061, T034 ni los 16 criterios por documentación.
+No SQL, conexiones, k6, limpieza, despliegue, commit/push ni cambios de la corrida.

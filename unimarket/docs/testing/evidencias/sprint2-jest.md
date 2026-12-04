@@ -1,3 +1,16 @@
+# Pruebas vigentes para entrega — 2026-12-04
+
+npm run verify pasó: salida 0, 676 Jest/14 suites, 96 técnicas, 10 clientes,
+OpenAPI/18 pruebas y 23 E2E Edge. Son pruebas locales con dobles/proveedores
+sustituidos; no integración Supabase. Las ocho pruebas de auditoría se ejecutaron
+aparte y no se suman a las 676 de Jest.
+
+[Resultados de esta ejecución](sprint2-entrega-pruebas-2026-12-04.json),
+[paquete y límites de entrega](sprint2-entrega-2026-12-04.md).
+Los resultados anteriores se conservan debajo como antecedentes fechados.
+
+## Antecedente histórico
+
 # T045 — Jest sobre TypeScript compilado y ESM
 
 Fecha: 2026-11-25. Funcionalidad activa: `002-first-delivery`.

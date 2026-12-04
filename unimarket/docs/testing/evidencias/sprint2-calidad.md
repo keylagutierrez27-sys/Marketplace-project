@@ -1,3 +1,18 @@
+# Corte de calidad para entrega — 2026-12-04
+
+23 E2E locales aprobadas, 676 Jest/14 suites y builds correctos dentro de verify.
+Los nueve escenarios ESC/CQ siguientes siguen trazados, no todos aprobados.
+ESC-09 tiene evidencia local; ESC-04 no tiene prueba a 500 concurrentes ni
+medición válida de la progresión nueva. No se ejecutaron Wrangler/k6 o servicios.
+canonical_loader_verified es evidencia de rutas/pins informada por la usuaria,
+no causa acreditada del cierre histórico o prueba de capacidad.
+
+[Resultados de esta ejecución](sprint2-entrega-pruebas-2026-12-04.json),
+[paquete y límites de entrega](sprint2-entrega-2026-12-04.md).
+Los resultados anteriores se conservan debajo como antecedentes fechados.
+
+## Antecedente histórico
+
 # T056 — matriz de calidad y medición local acotada
 
 2026-11-27. **T056 completa como tarea de matriz y medición local; ningún cierre
