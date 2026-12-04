@@ -1,3 +1,5 @@
+**Edición propia no aplicada — 04/12/2026:** [candidata incremental](../../supabase/candidates/20261204000200_product_owner_edit.sql) permite UPDATE solo de los cinco campos de producto con política por propietario habilitado; añade RPC de fotos propias/retiro de vínculo. Depende del incremento Auth/Storage, no cambia la vista de siete campos, FK, hook o datos de T034. [Revisión y efectos](../../docs/sdd/08-inicio-productos-api.md).
+
 **Incremento no aplicado 04/12/2026:** [candidata de registro y Storage](../../supabase/candidates/20261204000100_public_registration_storage.sql) propone trigger Auth de provisión por confirmación, bucket privado y RPC estrechas de imágenes. Conserva nombres/FK, membresías existentes y la vista pública de siete campos. [Diseño y pendientes](../../docs/architecture/06-auth-publico-storage.md). No modifica los SQL históricos ni acredita integración remota.
 
 # Modelo de datos de fase 1

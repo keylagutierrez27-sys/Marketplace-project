@@ -1,0 +1,577 @@
+{
+  "date": "2026-12-04",
+  "scope": "static source inspection; no remote operations",
+  "composition": "apps/api/src/composition/app.ts",
+  "compositionCondition": "11 module routes are mounted when dependencies are supplied; health-only no-argument composition is technical",
+  "modules": [
+    {
+      "name": "administration",
+      "mounted": false,
+      "files": 6,
+      "implemented": 0,
+      "placeholders": 1,
+      "empty": 4
+    },
+    {
+      "name": "agreements",
+      "mounted": true,
+      "files": 13,
+      "implemented": 8,
+      "placeholders": 0,
+      "empty": 4
+    },
+    {
+      "name": "catalog",
+      "mounted": true,
+      "files": 15,
+      "implemented": 10,
+      "placeholders": 0,
+      "empty": 4
+    },
+    {
+      "name": "notifications",
+      "mounted": false,
+      "files": 6,
+      "implemented": 0,
+      "placeholders": 1,
+      "empty": 4
+    },
+    {
+      "name": "payments",
+      "mounted": false,
+      "files": 6,
+      "implemented": 0,
+      "placeholders": 1,
+      "empty": 4
+    },
+    {
+      "name": "trust",
+      "mounted": false,
+      "files": 6,
+      "implemented": 0,
+      "placeholders": 1,
+      "empty": 4
+    },
+    {
+      "name": "tutoring",
+      "mounted": false,
+      "files": 6,
+      "implemented": 0,
+      "placeholders": 1,
+      "empty": 4
+    },
+    {
+      "name": "users",
+      "mounted": true,
+      "files": 11,
+      "implemented": 6,
+      "placeholders": 0,
+      "empty": 4
+    }
+  ],
+  "directories": [
+    "apps/api/src/modules/administration",
+    "apps/api/src/modules/administration/application",
+    "apps/api/src/modules/administration/domain",
+    "apps/api/src/modules/administration/infrastructure",
+    "apps/api/src/modules/administration/presentation",
+    "apps/api/src/modules/agreements",
+    "apps/api/src/modules/agreements/application",
+    "apps/api/src/modules/agreements/domain",
+    "apps/api/src/modules/agreements/infrastructure",
+    "apps/api/src/modules/agreements/presentation",
+    "apps/api/src/modules/catalog",
+    "apps/api/src/modules/catalog/application",
+    "apps/api/src/modules/catalog/domain",
+    "apps/api/src/modules/catalog/infrastructure",
+    "apps/api/src/modules/catalog/presentation",
+    "apps/api/src/modules/notifications",
+    "apps/api/src/modules/notifications/application",
+    "apps/api/src/modules/notifications/domain",
+    "apps/api/src/modules/notifications/infrastructure",
+    "apps/api/src/modules/notifications/presentation",
+    "apps/api/src/modules/payments",
+    "apps/api/src/modules/payments/application",
+    "apps/api/src/modules/payments/domain",
+    "apps/api/src/modules/payments/infrastructure",
+    "apps/api/src/modules/payments/presentation",
+    "apps/api/src/modules/trust",
+    "apps/api/src/modules/trust/application",
+    "apps/api/src/modules/trust/domain",
+    "apps/api/src/modules/trust/infrastructure",
+    "apps/api/src/modules/trust/presentation",
+    "apps/api/src/modules/tutoring",
+    "apps/api/src/modules/tutoring/application",
+    "apps/api/src/modules/tutoring/domain",
+    "apps/api/src/modules/tutoring/infrastructure",
+    "apps/api/src/modules/tutoring/presentation",
+    "apps/api/src/modules/users",
+    "apps/api/src/modules/users/application",
+    "apps/api/src/modules/users/domain",
+    "apps/api/src/modules/users/infrastructure",
+    "apps/api/src/modules/users/presentation"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/modules/administration/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/administration/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/administration/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/administration/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/administration/public.ts",
+      "kind": "placeholder",
+      "bytes": 100,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/administration/README.md",
+      "kind": "documentación",
+      "bytes": 642,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/decide-request.ts",
+      "kind": "código implementado",
+      "bytes": 1646,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/read-requests.ts",
+      "kind": "código implementado",
+      "bytes": 1298,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/request-ports.ts",
+      "kind": "código implementado",
+      "bytes": 795,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/application/send-request.ts",
+      "kind": "código implementado",
+      "bytes": 2982,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/domain/purchase-request.ts",
+      "kind": "código implementado",
+      "bytes": 2331,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/infrastructure/supabase-requests.ts",
+      "kind": "código implementado",
+      "bytes": 2905,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "kind": "código implementado",
+      "bytes": 1366,
+      "routes": [
+        {
+          "method": "POST",
+          "path": "/api/v1/requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/requests"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/requests/:id"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/requests/:id/decision"
+        }
+      ]
+    },
+    {
+      "path": "apps/api/src/modules/agreements/public.ts",
+      "kind": "contrato público implementado",
+      "bytes": 292,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/agreements/README.md",
+      "kind": "documentación",
+      "bytes": 619,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/catalog-cache.ts",
+      "kind": "código implementado",
+      "bytes": 1807,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/product-search.ts",
+      "kind": "código implementado",
+      "bytes": 1259,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/products.ts",
+      "kind": "código implementado",
+      "bytes": 6150,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/application/public-products.ts",
+      "kind": "código implementado",
+      "bytes": 2760,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/domain/product.ts",
+      "kind": "código implementado",
+      "bytes": 2117,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/catalog-cache.ts",
+      "kind": "código implementado",
+      "bytes": 2571,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/supabase-products.ts",
+      "kind": "código implementado",
+      "bytes": 3356,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/infrastructure/supabase-public-products.ts",
+      "kind": "código implementado",
+      "bytes": 2934,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "kind": "código implementado",
+      "bytes": 1456,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/api/v1/my/products"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/my/products/:id"
+        },
+        {
+          "method": "PATCH",
+          "path": "/api/v1/products/:id"
+        },
+        {
+          "method": "POST",
+          "path": "/api/v1/products"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/products"
+        },
+        {
+          "method": "GET",
+          "path": "/api/v1/products/:id"
+        }
+      ]
+    },
+    {
+      "path": "apps/api/src/modules/catalog/public.ts",
+      "kind": "contrato público implementado",
+      "bytes": 139,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/catalog/README.md",
+      "kind": "documentación",
+      "bytes": 654,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/public.ts",
+      "kind": "placeholder",
+      "bytes": 100,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/notifications/README.md",
+      "kind": "documentación",
+      "bytes": 613,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/public.ts",
+      "kind": "placeholder",
+      "bytes": 100,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/payments/README.md",
+      "kind": "documentación",
+      "bytes": 595,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/public.ts",
+      "kind": "placeholder",
+      "bytes": 100,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/trust/README.md",
+      "kind": "documentación",
+      "bytes": 621,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/public.ts",
+      "kind": "placeholder",
+      "bytes": 100,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/tutoring/README.md",
+      "kind": "documentación",
+      "bytes": 633,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/application/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/application/access-ports.ts",
+      "kind": "código implementado",
+      "bytes": 615,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/application/get-session.ts",
+      "kind": "código implementado",
+      "bytes": 998,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/domain/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/domain/actor.ts",
+      "kind": "código implementado",
+      "bytes": 481,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/infrastructure/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/infrastructure/supabase-access.ts",
+      "kind": "código implementado",
+      "bytes": 2389,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/presentation/.gitkeep",
+      "kind": "vacío",
+      "bytes": 2,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/presentation/session-routes.ts",
+      "kind": "código implementado",
+      "bytes": 1117,
+      "routes": [
+        {
+          "method": "GET",
+          "path": "/api/v1/session"
+        }
+      ]
+    },
+    {
+      "path": "apps/api/src/modules/users/public.ts",
+      "kind": "contrato público implementado",
+      "bytes": 138,
+      "routes": []
+    },
+    {
+      "path": "apps/api/src/modules/users/README.md",
+      "kind": "documentación",
+      "bytes": 608,
+      "routes": []
+    }
+  ]
+}

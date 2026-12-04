@@ -10,6 +10,9 @@ export interface ProductRepository {
   insert(input: ProductInput, jwt: string): Promise<Product>;
   list(jwt: string): Promise<Product[]>;
   detail(id: string, jwt: string): Promise<Product | null>;
+  owned?(id: string, userId: string, jwt: string): Promise<Product | null>;
+  listOwned?(userId: string, jwt: string): Promise<Product[]>;
+  update?(id: string, userId: string, input: ProductInput, jwt: string): Promise<Product | null>;
 }
 export interface ListingReader { readAvailable(id: string, jwt: string): Promise<Product> }
 export class CatalogFailure extends Error {
@@ -39,6 +42,35 @@ export function createProductCases(access: AccessService, repository: ProductRep
   }
   return {
     readAvailable,
+    async owned(id: string, jwt: string) {
+      const current = await access.requireEnabled(jwt); productId(id);
+      if (!repository.owned) throw new CatalogFailure('provider_unavailable');
+      const row = await repository.owned(id.toLowerCase(),current.user_id,jwt);
+      if (!row || row.owner_id !== current.user_id) throw new CatalogFailure('not_found');
+      return productDto(row);
+    },
+    async listOwned(jwt: string) {
+      const current = await access.requireEnabled(jwt);
+      if (!repository.listOwned) throw new CatalogFailure('provider_unavailable');
+      const rows = await repository.listOwned(current.user_id,jwt);
+      if (rows.some(row => row.owner_id !== current.user_id)) throw new CatalogFailure('provider_unavailable');
+      return { items: rows.map(productDto) };
+    },
+    async update(id: string, input: unknown, jwt: string) {
+      const current = await access.requireEnabled(jwt); productId(id);
+      if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ProductValidation(['body']);
+      if (Object.keys(input).some(key => !productFields.includes(key as typeof productFields[number]))) throw new ProductValidation(['body']);
+      const { owner_id: _owner, ...values } = createProductDraft(input,current.user_id);
+      if (!repository.owned || !repository.update) throw new CatalogFailure('provider_unavailable');
+      const previous = await repository.owned(id.toLowerCase(),current.user_id,jwt);
+      if (!previous || previous.owner_id !== current.user_id) throw new CatalogFailure('not_found');
+      const next = await repository.update(id.toLowerCase(),current.user_id,values,jwt);
+      if (!next) throw new CatalogFailure('not_found');
+      const row = productDto(next);
+      if (row.id !== previous.id || row.owner_id !== current.user_id || row.is_available !== previous.is_available || row.created_at !== previous.created_at) throw new CatalogFailure('provider_unavailable');
+      try { cache?.invalidate(); } catch { /* Reads always revalidate source/RLS. */ }
+      return row;
+    },
     async detail(id: string, jwt: string) {
       await access.requireEnabled(jwt); productId(id);
       id = id.toLowerCase();

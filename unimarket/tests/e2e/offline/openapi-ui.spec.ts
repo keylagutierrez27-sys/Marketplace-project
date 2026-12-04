@@ -14,7 +14,7 @@ test.beforeAll(async () => {
   catch{throw new Error(`OpenAPI local no listo: category=${category}; exitCode=${exitCode??'running_or_unknown'}`);}
 });
 test.afterAll(() => server?.kill());
-test('T049: Swagger UI renderiza las ocho operaciones sin tráfico externo', async ({ page }) => {
+test('T049: Swagger UI renderiza las once operaciones sin tráfico externo', async ({ page }) => {
   const external: string[] = [];
   await page.route('**/*', route => {
     if (new URL(route.request().url()).origin === origin) return route.continue();
@@ -22,7 +22,7 @@ test('T049: Swagger UI renderiza las ocho operaciones sin tráfico externo', asy
   });
   await page.goto(origin + '/api/docs?url=https://ignored.invalid/spec.json');
   await expect(page.locator('.swagger-ui .info .title')).toContainText('UniMarket');
-  await expect(page.locator('.opblock')).toHaveCount(8);
+  await expect(page.locator('.opblock')).toHaveCount(11);
   await expect(page.getByText('Try it out', { exact: true })).toHaveCount(0);
   expect(external).toEqual([]);
   expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0]);

@@ -1,7 +1,7 @@
 import { test, expect } from '@jest/globals';
 import { spawnSync } from 'node:child_process';
 import { offlineEnvironment } from '../scripts/test-environment.mjs';
-import { productContractCases, catalogRows } from './fixtures/products.mjs';
+import { productContractCases, catalogRows, validProductInput } from './fixtures/products.mjs';
 import { requestContractCases } from './fixtures/requests.mjs';
 import { createRealRequestFixture } from './helpers/request-real-fixture.mjs';
 import { withHttpHarness } from './helpers/http-harness.mjs';
@@ -13,7 +13,7 @@ import { createSessionRouter } from '../apps/api/dist/modules/users/presentation
 import { createAccess } from '../apps/api/dist/modules/users/application/get-session.js';
 import { AccessFailure } from '../apps/api/dist/modules/users/application/access-ports.js';
 
-test('T050: ocho operaciones HTTP reales concuerdan con OpenAPI, sin persistir inválidos', async () => {
+test('T050: once operaciones HTTP reales concuerdan con OpenAPI, sin persistir inválidos', async () => {
   const captures = [];
   async function capture(base, path, method = 'GET', input, authorization = 'Bearer synthetic-test-only') {
     const response = await fetch(base + '/api/v1' + path, {
@@ -61,6 +61,13 @@ test('T050: ocho operaciones HTTP reales concuerdan con OpenAPI, sin persistir i
   await withHttpHarness(createSessionRouter, access, async base => {
     expect((await capture(base, '/session')).status).toBe(200);
     expect((await capture(base, '/session', 'GET', undefined, '')).status).toBe(401);
+  });
+  const ownRow={...catalogRows[0]};
+  const ownCases=createProductCases(access,{async owned(){return ownRow;},async listOwned(){return [ownRow];},async update(_id,_user,input){return {...ownRow,...input};}});
+  await withHttpHarness(createProductRouter,{cases:ownCases,publicCases:createPublicProductCases({}),guard:(_req,res,next)=>{res.locals.jwt='synthetic';next();}},async base=>{
+    expect((await capture(base,'/my/products')).status).toBe(200);
+    expect((await capture(base,`/my/products/${ownRow.id}`)).status).toBe(200);
+    expect((await capture(base,`/products/${ownRow.id}`,'PATCH',validProductInput)).status).toBe(200);
   });
   const validate = values => spawnSync('python', ['tools/openapi/validate_http.py'], { input: JSON.stringify(values), encoding: 'utf8', env: { ...offlineEnvironment(), PYTHONUTF8: '1', PYTHONDONTWRITEBYTECODE: '1' }, windowsHide: true });
   const correct = validate(captures);

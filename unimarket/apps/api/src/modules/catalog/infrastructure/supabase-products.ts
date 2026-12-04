@@ -9,6 +9,25 @@ export function createSupabaseProducts(clientForJwt: (jwt: string) => SupabaseCl
     try { return productDto(row as Product); } catch { throw new CatalogFailure('provider_unavailable'); }
   };
   return {
+    async owned(id, userId, jwt) {
+      try {
+        const { data, error } = await clientForJwt(jwt).from('unimarket_products').select(productProjection).eq('id',id).eq('owner_id',userId).maybeSingle();
+        if (error) throw new Error(); return data === null ? null : decode(data);
+      } catch { throw new CatalogFailure('provider_unavailable'); }
+    },
+    async listOwned(userId,jwt) {
+      try {
+        const {data,error} = await clientForJwt(jwt).from('unimarket_products').select(productProjection).eq('owner_id',userId).order('created_at',{ascending:false}).order('id',{ascending:true});
+        if (error || !Array.isArray(data)) throw new Error(); return data.map(decode);
+      } catch { throw new CatalogFailure('provider_unavailable'); }
+    },
+    async update(id,userId,input,jwt) {
+      try {
+        const values = Object.fromEntries(productFields.map(field=>[field,input[field]]));
+        const {data,error} = await clientForJwt(jwt).from('unimarket_products').update(values).eq('id',id).eq('owner_id',userId).select(productProjection).maybeSingle();
+        if (error) throw new Error(); return data === null ? null : decode(data);
+      } catch { throw new CatalogFailure('provider_unavailable'); }
+    },
     async insert(input, jwt) {
       try {
         const values = Object.fromEntries(productFields.map(field => [field, input[field]]));

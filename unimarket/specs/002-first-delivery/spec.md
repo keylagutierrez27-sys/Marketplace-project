@@ -1,3 +1,5 @@
+**Incremento Inicio/productos API — 04/12/2026:** [INI-01–08 y límites](../../docs/sdd/08-inicio-productos-api.md). Inicio real consulta API sin ejemplos; búsqueda/filtros en proveedor; lectura y edición propias con campos cerrados. La parte de RF-09 adelantada no cancela backlog ni acredita aceptación remota. T034/historial intactos.
+
 **Enmienda aprobada 04/12/2026:** se incorpora registro público, correo confirmado, recuperación, sesión persistente e imágenes Storage. [PUB-A01–05/PUB-I01–03 y mapeo RF/HU/CA](../../docs/sdd/07-registro-publico-storage.md) son los criterios incrementales. Sustituyen los supuestos anteriores de correo institucional/cuentas solo de prueba y registro fuera de alcance; no eliminan los 21 ACC ni las 47 filas históricas del backlog. Integración real/T034 pendientes.
 
 # Feature Specification: UniMarket — primera entrega y continuidad del proyecto

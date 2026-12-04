@@ -1,3 +1,5 @@
+**Incremento Inicio/productos API (04/12/2026):** [INI-01–08](08-inicio-productos-api.md) mapea RF-06/07/09/10/11/12/13 y las brechas RF-08/14/41. Se conserva la matriz original, sin cerrar aceptación real o T034.
+
 **Enmienda operativa aprobada 04/12/2026:** registro público con cualquier correo válido, confirmación y Storage de publicaciones según [criterios PUB-A/PUB-I](07-registro-publico-storage.md). Conserva identificadores y requisitos originales como históricos; la restricción institucional queda sustituida para este incremento. Sin aceptación remota ni cambios en T034.
 
 # Línea base SDD y trazabilidad de UniMarket

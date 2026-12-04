@@ -6,6 +6,7 @@ export interface Product extends ProductInput {
   id: string; owner_id: string; is_available: boolean; created_at: string;
 }
 export type PublicProduct = ProductInput & { id: string; created_at: string };
+export interface ProductSearch { q?: string; category?: string; min_price?: string; max_price?: string; condition?: string }
 export type Decision = 'accepted' | 'rejected';
 export interface PurchaseRequest {
   id: string; product_id: string; buyer_id: string; seller_id: string; idempotency_key: string;
@@ -60,7 +61,14 @@ export function createApiClient(options: { base: string; token: () => string | n
   }
   return {
     session: () => call<SessionActor>('/session'),
-    products: (offset = 0) => call<{ items: PublicProduct[]; next_offset: number | null }>(`/products?limit=20&offset=${offset}`, 'GET', undefined, true),
+    products: (offset = 0, filters: ProductSearch = {}) => {
+      const params = new URLSearchParams({ limit:'20', offset:String(offset) });
+      for (const key of ['q','category','min_price','max_price','condition'] as const) if (filters[key]) params.set(key,filters[key]);
+      return call<{ items: PublicProduct[]; next_offset: number | null }>(`/products?${params}`, 'GET', undefined, true);
+    },
+    ownedProducts: () => call<{ items: Product[] }>('/my/products'),
+    ownedProduct: (id: string) => call<Product>(`/my/products/${encodeURIComponent(id)}`),
+    updateProduct: (id: string, input: ProductInput) => call<Product>(`/products/${encodeURIComponent(id)}`, 'PATCH', input),
     product: (id: string) => call<PublicProduct>(`/products/${encodeURIComponent(id)}`, 'GET', undefined, true),
     createProduct: (input: ProductInput) => call<Product>('/products', 'POST', input),
     send: (product_id: string, idempotency_key: string) => call<PurchaseRequest>('/requests', 'POST', { product_id, idempotency_key }),
@@ -69,4 +77,6 @@ export function createApiClient(options: { base: string; token: () => string | n
     decide: (id: string, status: Decision) => call<PurchaseRequest>(`/requests/${encodeURIComponent(id)}/decision`, 'POST', { status }),
   };
 }
-export type ApiClient = ReturnType<typeof createApiClient>;
+type Client = ReturnType<typeof createApiClient>;
+// Read-only/memory fixtures from the previous contract do not acquire editing implicitly.
+export type ApiClient = Omit<Client,'ownedProducts'|'ownedProduct'|'updateProduct'> & Partial<Pick<Client,'ownedProducts'|'ownedProduct'|'updateProduct'>>;

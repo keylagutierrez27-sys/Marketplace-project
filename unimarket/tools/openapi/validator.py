@@ -87,6 +87,7 @@ LocalValidator = validators.extend(Draft4Validator, {
 
 class Profile:
     expected_operations = {
+        ("get", "/my/products"), ("get", "/my/products/{id}"), ("patch", "/products/{id}"),
         ("get", "/session"), ("get", "/products"), ("post", "/products"),
         ("get", "/products/{id}"), ("get", "/requests"), ("post", "/requests"),
         ("get", "/requests/{id}"), ("post", "/requests/{id}/decision"),
@@ -214,7 +215,7 @@ class Profile:
         ids = set()
         for path, methods in doc["paths"].items():
             require(isinstance(path, str) and path.startswith("/"))
-            keys(methods, ["get", "post"])
+            keys(methods, ["get", "post", "patch"])
             require(methods)
             for method, op in methods.items():
                 keys(op, ["operationId", "summary", "description", "tags", "parameters", "requestBody", "responses", "security"], ["operationId", "responses", "summary"])
@@ -242,7 +243,7 @@ class Profile:
                     self.schema(param["schema"])
                 require({name for location, name in names if location == "path"} == set(re.findall(r"\{([^}]+)\}", path)), "invalid_path_parameters")
                 if "requestBody" in op:
-                    require(method == "post")
+                    require(method in ["post", "patch"])
                     keys(op["requestBody"], ["required", "content"], ["required", "content"])
                     require(op["requestBody"]["required"] is True)
                     self.content(op["requestBody"]["content"])

@@ -6,10 +6,17 @@ import { CatalogFailure } from '../application/products.js';
 export const publicProductProjection = 'id,title,description,category,price_amount::text,condition_description,created_at';
 export function createSupabasePublicProducts(client: () => SupabaseClient): PublicProductRepository {
   return {
-    async list(limit, offset) {
+    async list(limit, offset, filters = {}) {
       try {
-        const { data, error } = await client().from('unimarket_public_products').select(publicProductProjection)
-          .order('created_at', { ascending: false }).order('id', { ascending: true }).range(offset, offset + limit - 1);
+        let query = client().from('unimarket_public_products').select(publicProductProjection);
+        // Quote PostgREST OR literals; wildcard characters are literal search text.
+        const literal = (text: string) => text.replace(/\\/g,'\\\\').replace(/[%_]/g,'\\$&').replace(/"/g,'\\"');
+        if (filters.q) { const pattern = `%${literal(filters.q)}%`; query = query.or(`title.ilike."${pattern}",description.ilike."${pattern}"`); }
+        if (filters.category) query = query.eq('category', filters.category);
+        if (filters.min_price) query = query.gte('price_amount', filters.min_price);
+        if (filters.max_price) query = query.lte('price_amount', filters.max_price);
+        if (filters.condition) query = query.ilike('condition_description', `%${literal(filters.condition)}%`);
+        const { data, error } = await query.order('created_at', { ascending: false }).order('id', { ascending: true }).range(offset, offset + limit - 1);
         if (error || !Array.isArray(data)) throw new Error();
         return data.map(row => publicProductDto(row as PublicProduct));
       } catch { throw new CatalogFailure('provider_unavailable'); }

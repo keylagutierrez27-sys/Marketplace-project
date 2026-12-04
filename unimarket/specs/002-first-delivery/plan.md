@@ -1,3 +1,5 @@
+**Plan del incremento Inicio — 04/12/2026:** [alcance/pruebas y revisión SQL](../../docs/sdd/08-inicio-productos-api.md). UI → casos/puertos → SDK bajo JWT → pruebas locales → revisión humana de candidatas/dependencias → eventual autorización remota separada. Sin estados nuevos de T034.
+
 **Incremento 04/12/2026:** [Auth público y Storage](../../docs/architecture/06-auth-publico-storage.md). Orden: contratos/dobles → Auth/UI → fotos → candidata independiente → pruebas locales → revisión humana SQL/ACL → eventual autorización remota separada. No ejecutar helpers históricos ni avanzar T034 por inferencia.
 
 # Implementation Plan: UniMarket — primera entrega

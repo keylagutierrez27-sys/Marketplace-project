@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
 
 test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-    await page.setViewportSize(viewport); await page.goto(origin);
+    await page.setViewportSize(viewport); await page.goto(origin+'/?viewport='+viewport.width+'#/catalogo');await page.getByRole('link',{name:'Saltar al contenido'}).waitFor({state:'attached'});
     await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
     await page.keyboard.press('Enter'); await expect(page.locator('main')).toBeFocused();
     await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
@@ -44,7 +44,7 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
     await page.getByLabel('Contraseña', { exact: true }).press('Enter');
     await expect(page.getByRole('heading', { name: 'Catálogo', exact: true })).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Principal' });
-    await expect(nav.getByRole('button')).toHaveCount(3);
+    await expect(nav.getByRole('button')).toHaveCount(6);
     await nav.getByRole('button', { name: 'Crear producto', exact: true }).focus(); await page.keyboard.press('Enter');
     await page.getByRole('button', { name: 'Publicar producto' }).click();
     const title = page.getByLabel('Título', { exact: true }); await expect(title).toBeFocused();
@@ -61,7 +61,7 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
   }
 });
 async function login(page: import('@playwright/test').Page) {
-  await page.goto(origin);
+  await page.goto(origin+'/#/catalogo');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
   await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
@@ -136,7 +136,7 @@ test('T031: catálogo/detalle, texto seguro, oculto/vacío/error y refrescos', a
   await expect(page.getByRole('alert')).toContainText('Recurso no disponible');
   await page.getByRole('button', { name: 'Volver al catálogo' }).click();
   state = 'empty'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
-  await expect(page.getByText('No hay productos disponibles.')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Aún no hay publicaciones disponibles',exact:true})).toBeVisible();
   state = 'error'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
   await expect(page.getByRole('alert')).toContainText('temporalmente no disponible');
   state = 'list'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
@@ -255,7 +255,7 @@ test('T069: visitante consulta páginas/detalle sin bearer; CTA privada solo abr
     expect(route.request().headers()['authorization']).toBeUndefined();
     return route.fulfill({ json: publicRow(productFixture) });
   });
-  await page.goto(origin);
+  await page.goto(origin+'/#/catalogo');
   await expect(page.getByRole('heading', { name: 'Producto público 1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Crear producto', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mis solicitudes', exact: true })).toBeVisible();

@@ -1,7 +1,7 @@
 export type Destination = { page: 'catalog' } | { page: 'publish' } |
   { page: 'home' | 'register' | 'verify' | 'recover' | 'reset' | 'profile' | 'own' | 'agreements' | 'notifications' | 'incidents' } |
   { page: 'explore'; kind: 'service' | 'tutoring' } | { page: 'offer'; id: string; action?: 'request' | 'reserve' } |
-  { page: 'agreement' | 'editOffer' | 'publicProfile'; id: string } | { page: 'publishOffer'; kind: 'service' | 'tutoring' } |
+  { page: 'agreement' | 'editOffer' | 'editProduct' | 'publicProfile'; id: string } | { page: 'publishOffer'; kind: 'service' | 'tutoring' } |
   { page: 'product'; id: string; request?: boolean } | { page: 'requests'; direction?: 'sent' | 'received' } |
   { page: 'request'; id: string };
 export type Route = Destination | { page: 'access'; returnTo: Destination };
@@ -23,6 +23,7 @@ export function destination(value: string): Destination | null {
   if (parts.length === 3 && uuid.test(parts[2]!)) {
     if(parts[1]==='ofertas'&&(!url.search||url.search==='?accion=solicitar'||url.search==='?accion=reservar'))return {page:'offer',id:parts[2]!,...(url.search?{action:url.search.endsWith('reservar')?'reserve' as const:'request' as const}:{})};
     if(!url.search&&parts[1]==='acuerdos')return {page:'agreement',id:parts[2]!};
+    if(!url.search&&parts[1]==='editar-producto')return {page:'editProduct',id:parts[2]!};
     if(!url.search&&parts[1]==='editar-publicacion')return {page:'editOffer',id:parts[2]!};
     if(!url.search&&parts[1]==='oferentes')return {page:'publicProfile',id:parts[2]!};
     if (parts[1] === 'productos' && (!url.search || url.search === '?accion=solicitar')) return { page: 'product', id: parts[2]!, request: !!url.search };
@@ -57,6 +58,7 @@ export function routePath(route: Route): string {
     case 'explore': return route.kind==='service'?'/servicios':'/tutorias';
     case 'offer': return `/ofertas/${route.id}${route.action?'?accion='+ (route.action==='reserve'?'reservar':'solicitar'):''}`;
     case 'agreement': return '/acuerdos/'+route.id;
+    case 'editProduct': return '/editar-producto/'+route.id;
     case 'editOffer': return '/editar-publicacion/'+route.id;
     case 'publicProfile': return '/oferentes/'+route.id;
     case 'publishOffer': return route.kind==='service'?'/publicar-servicio':'/publicar-tutoria';
@@ -68,4 +70,4 @@ export function routePath(route: Route): string {
     case 'access': return `/acceso?volver=${encodeURIComponent(routePath(route.returnTo))}`;
   }
 }
-export const isPrivate = (route: Route) => ['publish', 'requests', 'request','profile','own','agreements','agreement','notifications','incidents','editOffer','publishOffer'].includes(route.page);
+export const isPrivate = (route: Route) => ['publish', 'requests', 'request','profile','own','agreements','agreement','notifications','incidents','editOffer','editProduct','publishOffer'].includes(route.page);

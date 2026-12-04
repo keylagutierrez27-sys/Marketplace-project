@@ -1,5 +1,8 @@
 # UniMarket — API e interfaz local
 
+**Inicio/productos API — 04/12/2026:** la ruta inicial real consulta productos de API/Supabase, con búsqueda/filtros y edición propia preparados. No se acredita integración alojada; foto independiente del campus, oferente/reputación y servicios/tutorías reales siguen pendientes. [Criterios, contratos y pasos SQL](docs/sdd/08-inicio-productos-api.md). No cambia T034 ni aplica candidatas.
+
+
 **Incremento Auth/Storage — 04/12/2026:** registro público para cualquier correo válido,
 confirmación, recuperación PKCE, sesión persistente y fotos JPEG/JFIF/PNG implementados
 y verificados **localmente con proveedor interceptado/dobles**. Requiere configuración

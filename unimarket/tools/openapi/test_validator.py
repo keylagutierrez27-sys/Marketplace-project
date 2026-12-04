@@ -15,7 +15,7 @@ class ValidatorTests(unittest.TestCase):
 
     def test_current_document_and_versions(self):
         counts = self.profile().validate()
-        self.assertEqual((counts["paths"], counts["operations"], counts["schemas"]), (6, 8, 11))
+        self.assertEqual((counts["paths"], counts["operations"], counts["schemas"]), (8, 11, 11))
         self.assertGreater(counts["examples"], 0)
 
     def test_external_reference_rejected_without_retrieval(self):

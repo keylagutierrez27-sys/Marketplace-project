@@ -9,6 +9,7 @@ export default {
   transform: {},
   injectGlobals: false,
   testMatch: [
+    '<rootDir>/tests/home-products.test.mjs',
     '<rootDir>/tests/jest-bootstrap.test.mjs',
     '<rootDir>/tests/http-foundation.test.mjs',
     '<rootDir>/tests/session-contract.test.mjs',
