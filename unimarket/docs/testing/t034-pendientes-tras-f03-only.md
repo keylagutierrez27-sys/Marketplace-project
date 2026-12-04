@@ -6,6 +6,17 @@ F03_catalog_only_completed, cinco checks correctos y tres denegaciones, datos y
 artefactos sin cambios según el ejecutor. No es una nueva ejecución de Codex.
 T034 pendiente; 52/69. F03 failed histórico y corrida blocked sin cambios.
 
+Actualización local de integridad: [contrato por fases renovado tras revisión de
+la base de dependencias](evidencias/034-linea-base-dependencias-2026-12-03.md).
+CheckOnly salida 0, localImplementationReady=true y remoteExecutionReady=false;
+phase_hash_mismatch resuelto para ese corte. Esto no resuelve la continuidad
+desde blocked ni recupera el JWT previo de D; no habilita F04–F11.
+
+Diseño local posterior: [suplemento F04–F11](t034-f04-f11-diseno.md), con registro
+separado, 16 guardas y 26 pruebas offline planificadas, ninguna implementada o
+ejecutada. No hay entrypoint ni perfil remoto habilitado. El perfil íntegro sigue
+bloqueado por el JWT previo D; un perfil parcial requiere revisar su cobertura.
+
 Fuentes: [plan F01–F11](t034-plan-rls-fixtures.md),
 [procedimiento manual vigente](t034-hook-sql-editor-manual.md),
 [alcance F03-only](t034-f03-only.md) y

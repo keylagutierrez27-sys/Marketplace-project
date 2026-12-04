@@ -181,16 +181,29 @@ test('v1 aborted_clean histories cannot open as a phased checkpoint',async t=>{
   const b=await base(t),dir=await mkdtemp(path.join(b,'unimarket-t034-'));await writeFile(path.join(dir,'checkpoint.json'),JSON.stringify({manifest:{version:1,outcome:'aborted_clean'},state:{}}));
   await assert.rejects(openPhasedJournal(path.join(dir,'checkpoint.json'),{base:b}),/phase_state_invalid/);
 });
-test('local entry check pins all modules and reports the reviewed gate without network or starting a run',async()=>{
-  assert.equal((await localCheck()).remoteExecutionReady,true);let calls=0;
+test('local entry check pins reviewed dependencies but keeps remote continuation closed',async()=>{
+  assert.equal((await localCheck()).remoteExecutionReady,false);let calls=0;
   const r=await main({action:'check',env:{},fetcher:async()=>{calls++;assert.fail('network forbidden');}});
-  assert.equal(r.remoteExecutionReady,true);assert.equal(r.localImplementationReady,true);assert.equal(calls,0);
+  assert.equal(r.remoteExecutionReady,false);assert.equal(r.localImplementationReady,true);assert.equal(calls,0);
   const source=await readFile(new URL('../scripts/t034-phased.mjs',import.meta.url),'utf8');
   assert.ok(source.indexOf("ensure(contract.remoteExecutionReady===true")<source.indexOf('config=readInputs('));
 });
 test('new PowerShell entry Check is noninteractive, no credentials, and default is not New',()=>{
   const p=spawnSync('pwsh',['-NoProfile','-NonInteractive','-File','scripts/t034-phased-manual.ps1'],{encoding:'utf8',cwd:new URL('../',import.meta.url),timeout:10000});
-  assert.equal(p.status,0);const r=JSON.parse(p.stdout);assert.equal(r.categoria,'local_ready_remote_review_required');assert.equal(r.remoteExecutionReady,true);
+  assert.equal(p.status,0);const r=JSON.parse(p.stdout);assert.equal(r.categoria,'local_ready_remote_review_required');assert.equal(r.remoteExecutionReady,false);
+});
+
+test('reviewed baseline is tied to the dependency commit, retaining the historical hash',async()=>{
+  const c=await localCheck();assert.equal(c.files.length,50);assert.equal(c.files[4].path,'package-lock.json');
+  assert.equal(c.files[4].sha256,'708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0');
+  assert.equal(c.baselineReview.dependencyCommit,'0dff65b21c1a91c678494aebd9737639996a9d34');
+  assert.equal(c.baselineReview.previousPackageLockSha256,'4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3');
+  assert.equal(c.baselineReview.type,'reviewed_current_snapshot_not_historical_reconstruction');
+});
+for(const action of ['new','continue','cleanup','auth-only'])test(`closed remote gate rejects ${action} before inputs, journals or network`,async()=>{
+  let calls=0;
+  const r=await main({action,checkpointPath:'DO_NOT_OPEN_PRESERVED_CHECKPOINT',env:{},fetcher:async()=>{calls++;assert.fail('network forbidden');}});
+  assert.equal(r.category,'remote_review_required');assert.equal(r.lockReleased,false);assert.equal(calls,0);
 });
 test('D session is captured while enabled and is not replaced after technical changes',async()=>{
   const t=setup();await business(t);const logins=t.events.filter(e=>e.label==='login_D');

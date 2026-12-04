@@ -1,8 +1,15 @@
 {
   "protocol": "unimarket-t034-phases-v1",
   "localImplementationReady": true,
-  "remoteExecutionReady": true,
-  "reviewStatus": "static_review_complete_reported_inventory_visibility_verified_2026_11_28",
+  "remoteExecutionReady": false,
+  "reviewStatus": "dependency_baseline_reviewed_2026_12_03_remote_continuation_pending",
+  "baselineReview": {
+    "dependencyCommit": "0dff65b21c1a91c678494aebd9737639996a9d34",
+    "evidence": "docs/testing/evidencias/034-linea-base-dependencias-2026-12-03.md",
+    "previousPackageLockSha256": "4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3",
+    "type": "reviewed_current_snapshot_not_historical_reconstruction",
+    "remoteGateReason": "blocked_run_not_resumable_and_pre_disable_D_session_unavailable"
+  },
   "files": [
     {
       "path": "scripts/t034/journal.mjs",
@@ -22,7 +29,7 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3"
+      "sha256": "708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0"
     },
     {
       "path": "supabase/migrations/20261125000100_product_purchase_requests.sql",

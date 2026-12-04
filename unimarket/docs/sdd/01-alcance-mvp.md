@@ -1,5 +1,13 @@
 # MVP vigente: sesión, productos y solicitudes
 
+**Ampliación de UI local autorizada, 2026-12-03:** se preparan las ventanas
+principales del alcance original con datos sintéticos, conforme al
+[contrato ampliado](../../specs/002-first-delivery/contracts/ui-ampliada-local.md)
+y su [matriz RF/HU/CA](../testing/ui-sprint2-matriz-ampliada.md). Esta instrucción
+posterior amplía la experiencia local respecto del recorte siguiente; no elimina
+los 47 RF del backlog de integración ni los declara completos. No autoriza
+operaciones remotas ni altera T034. Tasks.md conserva 52/69.
+
 Actualización: 25 de noviembre de 2026. El recorrido funcional se conserva; la
 funcionalidad activa specs/002-first-delivery sustituye el supuesto histórico de
 día y medio por esfuerzo para una persona sin fecha prometida. Sprint 2 añade

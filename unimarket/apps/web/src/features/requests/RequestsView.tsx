@@ -3,9 +3,11 @@ import { useSession } from '../../app/session.js';
 import { ApiError } from '../../infrastructure/api-client.js';
 import type { Decision, PurchaseRequest } from '../../infrastructure/api-client.js';
 import { statusLabel } from './RequestAction.js';
-export function RequestsView() {
+export function RequestsView({ direction: chosen = 'sent', changeDirection, open }: { direction?: 'sent' | 'received'; changeDirection?(direction: 'sent' | 'received'): void; open?(id: string): void } = {}) {
   const { actor, api } = useSession();
-  const [direction, setDirection] = useState<'sent' | 'received'>('sent');
+  const [localDirection, setLocalDirection] = useState<'sent' | 'received'>(chosen);
+  const direction = changeDirection ? chosen : localDirection;
+  const setDirection = (value: 'sent' | 'received') => changeDirection ? changeDirection(value) : setLocalDirection(value);
   const [items, setItems] = useState<PurchaseRequest[]>([]); const [busy, setBusy] = useState(false);
   const [error, setError] = useState(''); const [revision, setRevision] = useState(0);
   const deciding = useRef(false); const [decisionBusy, setDecisionBusy] = useState(false);
@@ -34,21 +36,23 @@ export function RequestsView() {
       } catch { if (mounted.current) setItems([]); }
     } finally { deciding.current = false; if (mounted.current) setDecisionBusy(false); }
   }
-  return <section><h1>Mis solicitudes</h1>
+  return <section><div className="page-heading"><p className="eyebrow">TU ACTIVIDAD</p><h1>Mis solicitudes</h1><p>Consulta lo que enviaste y responde al interés en tus publicaciones.</p></div>
     <div className="heading-row"><div role="group" aria-label="Dirección de solicitudes">
       <button disabled={decisionBusy} aria-pressed={direction === 'sent'} onClick={() => setDirection('sent')}>Enviadas</button>{' '}
       <button disabled={decisionBusy} aria-pressed={direction === 'received'} onClick={() => setDirection('received')}>Recibidas</button>
     </div><button disabled={busy || decisionBusy} onClick={() => setRevision(n => n + 1)}>Actualizar solicitudes</button></div>
     {busy && <p role="status">Cargando solicitudes…</p>}{error && <p role="alert">{error}</p>}
     {!busy && !error && !items.length && <p>No hay solicitudes en esta lista.</p>}
-    <div className="catalog-grid">{items.map(item => <article className="card" key={item.id}>
-      <h2>{statusLabel[item.status]}</h2><p className="reference">Producto: {item.product_id}</p>
+    {!busy && !error && <div className="request-stats" aria-label="Resumen de esta lista">{(['pending', 'accepted', 'rejected'] as const).map(status => <div className="card" key={status}><span>{status === 'pending' ? 'Pendientes' : status === 'accepted' ? 'Aceptadas' : 'Rechazadas'}</span><strong>{items.filter(x => x.status === status).length}</strong><small>En esta lista</small></div>)}</div>}
+    <div className="request-list">{items.map(item => <article className="card request-row" key={item.id}>
+      <div className="request-emblem" aria-hidden="true">↗</div><div className="request-copy"><p className="category">Solicitud de compra</p><h2><span className={`status-badge ${item.status}`}>{statusLabel[item.status]}</span></h2><p className="reference">Producto: {item.product_id}</p>
       <p className="reference">Solicitud: {item.id}</p><p>Creada: <time dateTime={item.created_at}>{item.created_at}</time></p>
-      {item.decided_at && <p>Decisión: <time dateTime={item.decided_at}>{item.decided_at}</time></p>}
-      {item.seller_id === actor?.user_id && item.status === 'pending' && <div className="request-actions">
+      {item.decided_at && <p>Decisión: <time dateTime={item.decided_at}>{item.decided_at}</time></p>}</div>
+      <div className="request-actions">{open && <button className="secondary" onClick={() => open(item.id)}>Ver solicitud</button>}
+      {item.seller_id === actor?.user_id && item.status === 'pending' && <>
         <button disabled={decisionBusy} onClick={() => void decide(item.id, 'accepted')}>Aceptar para continuar</button>{' '}
         <button disabled={decisionBusy} onClick={() => void decide(item.id, 'rejected')}>Rechazar solicitud</button>
-      </div>}
+      </>}</div>
     </article>)}</div>
   </section>;
 }

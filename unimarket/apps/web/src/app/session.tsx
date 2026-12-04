@@ -3,8 +3,12 @@ import type { ReactNode } from 'react';
 import { createWebAuth } from '../infrastructure/supabase-auth.js';
 import { apiBaseUrl, createApiClient, ApiError } from '../infrastructure/api-client.js';
 import type { ApiClient, SessionActor } from '../infrastructure/api-client.js';
+import { createSyntheticRuntime } from '../infrastructure/synthetic-runtime.js';
+import type { UiMode, WebRuntime } from '../infrastructure/web-runtime.js';
+import type { LocalMarket } from '../features/experience/local-market.js';
 interface SessionContext {
-  actor: SessionActor | null; busy: boolean; notice: string; api: ApiClient;
+  actor: SessionActor | null; busy: boolean; notice: string; api: ApiClient; mode: UiMode;
+  local: LocalMarket | undefined;
   attempt(productId: string): string;
   login(email: string, password: string): Promise<void>; logout(): Promise<void>;
 }
@@ -14,7 +18,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const generation = useRef(0);
-  const [runtime] = useState(() => {
+  const mode = import.meta.env.UNIMARKET_UI_MODE as UiMode;
+  const [runtime] = useState<WebRuntime>(() => {
+    if (mode === 'synthetic') return createSyntheticRuntime();
     const auth = createWebAuth();
     const attempts = new Map<string, string>(); // Intent metadata only, not request DTO cache.
     const api = createApiClient({
@@ -52,7 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!key) { key = crypto.randomUUID(); runtime.attempts.set(productId, key); }
     return key;
   }
-  return <Context.Provider value={{ actor, busy, notice, api: runtime.api, attempt, login, logout }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ actor, busy, notice, api: runtime.api, mode, local: runtime.local, attempt, login, logout }}>{children}</Context.Provider>;
 }
 export function useSession() {
   const value = useContext(Context);

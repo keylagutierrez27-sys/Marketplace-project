@@ -2689,3 +2689,57 @@ Solo documentación y JSON sanitizado. No se ejecutaron SQL, CLI, conexiones,
 HTTP, pruebas, carga o limpieza para este registro; no se leyeron/modificaron
 checkpoint, manifiesto, origin, lock o archivos de la corrida. T034 pendiente,
 F03 histórico failed/corrida blocked; 52/69 conservado.
+
+### 2026-12-03 — línea base de dependencias revisada; CheckOnly local correcto
+
+Se revisó el corte de manifiestos versionado en el commit local
+0dff65b21c1a91c678494aebd9737639996a9d34, no una reconstrucción del lockfile antiguo.
+Antes del cambio, 49/50 entradas del contrato por fases coincidían; la quinta,
+package-lock.json, era la única distinta. La nueva base conserva las otras 49
+huellas y registra la procedencia y el hash antiguo como histórico.
+
+[Revisión y resultados](034-linea-base-dependencias-2026-12-03.md):
+49 pruebas offline correctas, cero fallidas/omitidas, salida 0; SQL solo como
+texto y acciones/inventarios mediante dobles y temporales sintéticos propios.
+CheckOnly salida 0 con localImplementationReady=true y remoteExecutionReady=false.
+La nueva huella esperada del lockfile es
+708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0;
+la anterior 4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3
+queda registrada, no borrada de la historia.
+
+phase_hash_mismatch resuelto localmente para ese contrato; la puerta remota se
+cierra explícitamente. No existe una ruta aislada revisada F04–F11: Continue
+rechaza blocked y la sesión JWT previa de D se vacía en close(). No se reanuda,
+crea o limpia una corrida, ni se cambian sus archivos o estados. F03 histórico
+failed permanece junto al resultado aislado de catálogo, sin sobrescribirlo.
+
+No se ejecutaron SQL, CLI Supabase, conexiones, HTTP, carga, pruebas remotas o
+limpieza real. No hubo lectura de .env/secretos ni de artefactos de la corrida.
+No se cambiaron tareas, candidata o migración; no hubo commit/push. T034 pendiente,
+52/69. El siguiente paso manual es solo CheckOnly; la continuación requiere
+diseño/revisión independiente, no otra habilitación automática por hash.
+
+### 2026-12-03 — diseño local de suplemento F04–F11, sin ejecución
+
+Se documentó [el diseño independiente](../t034-f04-f11-diseno.md) y su contrato
+descriptivo, sin crear un ejecutor ni un expediente de corrida. Registro separado
+para P_N/R_N y decisiones F10, guardas de inmutabilidad del padre, presupuesto,
+intención durable, snapshots y resultado incierto sin retry/limpieza. La futura
+limpieza requiere revisar IDs padre + suplemento; no usar el manifiesto antiguo
+como inventario completo ni modificarlo para incorporarlos.
+
+La sesión previa de D no es recuperable del checkpoint y un login nuevo no la
+reemplaza. Perfil íntegro bloqueado antes de login/red; perfil parcial con sesiones
+actuales solo propuesto, sin aprobación de cobertura o habilitación. No se
+reactiva D, repite F03 ni altera F01–F11 histórico.
+
+[Comprobación documental](034-f04-f11-diseno-local.md): JSON/enlaces coherentes,
+8 casos y 16 guardas cubiertos por 26 pruebas planificadas; **cero pruebas de ese
+diseño ejecutadas**. Los 50 hashes por fases siguen coincidiendo, puerta remota
+false. No se repitieron las suites de línea base ni CheckOnly por no haber cambios
+en su código. La copia de integración se prepara para reflejar estos documentos
+y la nueva línea base, sin CI remota, commit o push.
+
+Sin SQL, conexiones, HTTP, cuentas/fixtures, limpieza o lectura/modificación de
+checkpoint, manifiesto, origen o lock. Tareas/SQL/candidatas y resultados históricos
+intactos. T034 pendiente, F03 histórico failed/corrida blocked; 52/69.

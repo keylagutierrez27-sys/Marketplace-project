@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-03",
+  "scope": "synthetic-student-ui-local",
+  "matrix": {
+    "RF": 54,
+    "HU": 29,
+    "CA": 54
+  },
+  "offlineTests": {
+    "passed": 54,
+    "failed": 0,
+    "exitCode": 0
+  },
+  "e2e": {
+    "passed": 22,
+    "failed": 0,
+    "exitCode": 0,
+    "seconds": 46.2,
+    "browser": "msedge",
+    "priorRegressionIncluded": true,
+    "newGroupedJourneys": 4
+  },
+  "buildBrowser": {
+    "passed": true,
+    "viewports": 2,
+    "unexpectedRequests": 0,
+    "provider": "intercepted-synthetic"
+  },
+  "T034": "pending",
+  "tasks": {
+    "completed": 52,
+    "total": 69
+  },
+  "remoteOperations": false,
+  "sqlExecuted": false,
+  "blockedRunTouched": false,
+  "dependenciesInstalled": false
+}

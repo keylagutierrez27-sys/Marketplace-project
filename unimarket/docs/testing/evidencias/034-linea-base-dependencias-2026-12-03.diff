@@ -1,0 +1,183 @@
+--- a/scripts/t034-phased.contract.json
++++ b/scripts/t034-phased.contract.json
+@@ -1,8 +1,15 @@
+ {
+   "protocol": "unimarket-t034-phases-v1",
+   "localImplementationReady": true,
+-  "remoteExecutionReady": true,
+-  "reviewStatus": "static_review_complete_reported_inventory_visibility_verified_2026_11_28",
++  "remoteExecutionReady": false,
++  "reviewStatus": "dependency_baseline_reviewed_2026_12_03_remote_continuation_pending",
++  "baselineReview": {
++    "dependencyCommit": "0dff65b21c1a91c678494aebd9737639996a9d34",
++    "evidence": "docs/testing/evidencias/034-linea-base-dependencias-2026-12-03.md",
++    "previousPackageLockSha256": "4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3",
++    "type": "reviewed_current_snapshot_not_historical_reconstruction",
++    "remoteGateReason": "blocked_run_not_resumable_and_pre_disable_D_session_unavailable"
++  },
+   "files": [
+     {
+       "path": "scripts/t034/journal.mjs",
+@@ -22,7 +29,7 @@
+     },
+     {
+       "path": "package-lock.json",
+-      "sha256": "4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3"
++      "sha256": "708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0"
+     },
+     {
+       "path": "supabase/migrations/20261125000100_product_purchase_requests.sql",
+--- a/tests/t034-phased.test.mjs
++++ b/tests/t034-phased.test.mjs
+@@ -181,16 +181,29 @@
+   const b=await base(t),dir=await mkdtemp(path.join(b,'unimarket-t034-'));await writeFile(path.join(dir,'checkpoint.json'),JSON.stringify({manifest:{version:1,outcome:'aborted_clean'},state:{}}));
+   await assert.rejects(openPhasedJournal(path.join(dir,'checkpoint.json'),{base:b}),/phase_state_invalid/);
+ });
+-test('local entry check pins all modules and reports the reviewed gate without network or starting a run',async()=>{
+-  assert.equal((await localCheck()).remoteExecutionReady,true);let calls=0;
++test('local entry check pins reviewed dependencies but keeps remote continuation closed',async()=>{
++  assert.equal((await localCheck()).remoteExecutionReady,false);let calls=0;
+   const r=await main({action:'check',env:{},fetcher:async()=>{calls++;assert.fail('network forbidden');}});
+-  assert.equal(r.remoteExecutionReady,true);assert.equal(r.localImplementationReady,true);assert.equal(calls,0);
++  assert.equal(r.remoteExecutionReady,false);assert.equal(r.localImplementationReady,true);assert.equal(calls,0);
+   const source=await readFile(new URL('../scripts/t034-phased.mjs',import.meta.url),'utf8');
+   assert.ok(source.indexOf("ensure(contract.remoteExecutionReady===true")<source.indexOf('config=readInputs('));
+ });
+ test('new PowerShell entry Check is noninteractive, no credentials, and default is not New',()=>{
+   const p=spawnSync('pwsh',['-NoProfile','-NonInteractive','-File','scripts/t034-phased-manual.ps1'],{encoding:'utf8',cwd:new URL('../',import.meta.url),timeout:10000});
+-  assert.equal(p.status,0);const r=JSON.parse(p.stdout);assert.equal(r.categoria,'local_ready_remote_review_required');assert.equal(r.remoteExecutionReady,true);
++  assert.equal(p.status,0);const r=JSON.parse(p.stdout);assert.equal(r.categoria,'local_ready_remote_review_required');assert.equal(r.remoteExecutionReady,false);
++});
++
++test('reviewed baseline is tied to the dependency commit, retaining the historical hash',async()=>{
++  const c=await localCheck();assert.equal(c.files.length,50);assert.equal(c.files[4].path,'package-lock.json');
++  assert.equal(c.files[4].sha256,'708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0');
++  assert.equal(c.baselineReview.dependencyCommit,'0dff65b21c1a91c678494aebd9737639996a9d34');
++  assert.equal(c.baselineReview.previousPackageLockSha256,'4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3');
++  assert.equal(c.baselineReview.type,'reviewed_current_snapshot_not_historical_reconstruction');
++});
++for(const action of ['new','continue','cleanup','auth-only'])test(`closed remote gate rejects ${action} before inputs, journals or network`,async()=>{
++  let calls=0;
++  const r=await main({action,checkpointPath:'DO_NOT_OPEN_PRESERVED_CHECKPOINT',env:{},fetcher:async()=>{calls++;assert.fail('network forbidden');}});
++  assert.equal(r.category,'remote_review_required');assert.equal(r.lockReleased,false);assert.equal(calls,0);
+ });
+ test('D session is captured while enabled and is not replaced after technical changes',async()=>{
+   const t=setup();await business(t);const logins=t.events.filter(e=>e.label==='login_D');
+--- /dev/null
++++ b/docs/testing/evidencias/034-linea-base-dependencias-2026-12-03.md
+@@ -0,0 +1,115 @@
++# T034 — nueva línea base local de dependencias, puerta remota cerrada
++
++2026-12-03. Alcance: resolver phase_hash_mismatch mediante revisión de base y
++verificación offline, sin reanudar o alterar la corrida bloqueada. T034 pendiente,
++52/69. No se ejecutaron SQL, conexiones, pruebas remotas, aprovisionamiento,
++F03/F04–F11 o limpieza de recursos reales.
++
++## Base revisada; no reconstrucción histórica
++
++La huella antigua de package-lock.json no pudo reconstruirse ni atribuirse
++exclusivamente a Wrangler. No se modifica ese hecho ni se afirma haber recuperado
++la base antigua. La nueva base es el corte de manifiestos revisado y autorizado
++que ya está versionado en el commit local:
++
++```text
++0dff65b21c1a91c678494aebd9737639996a9d34
++```
++
++Se contrastaron los cuatro manifiestos y la evidencia consolidada contra ese
++commit: sin diferencias de contenido salvo la representación de finales de
++línea de Git. Los manifiestos coinciden con sus entradas del lockfile en
++dependencies/devDependencies/optionalDependencies/engines. La revisión acumulada
++de dependencias está en [su evidencia](sprint2-dependencias-consolidacion-local.md):
++SDK, Playwright, Jest, CLI, node-pty, Swagger y Wrangler incorporados en etapas
++documentadas; ninguna alteración inesperada de los paquetes preexistentes en la
++base Git disponible. No es una revisión de vulnerabilidades ni de tarballs.
++
++Antes de editar se calcularon las 50 huellas del contrato: **49 coincidían**;
++única discrepancia, quinta entrada package-lock.json. La migración y todos los
++módulos fijados del ejecutor conservan sus hashes. Se guardó una copia del
++contrato anterior únicamente en el área local de revisión .tools, fuera de la
++corrida y de los artefactos propuestos para integración.
++
++| Entrada | SHA-256 |
++| --- | --- |
++| package-lock anterior esperado, conservado como histórico | 4d80d800c945ea1d7a2428686a3dcec50748bf4619bb3750af8e8d10b5aa32c3 |
++| package-lock del commit revisado, nueva base | 708e88bf291f026bc3d85fa822d5b5d365aa6a765e3ce2a69a2d26e9391d7bd0 |
++
++## Cambio delimitado
++
++- scripts/t034-phased.contract.json: solo cambia la huella de la quinta entrada;
++  las otras 49 entradas quedan idénticas. Añade procedencia, commit, huella previa
++  y tipo reviewed_current_snapshot_not_historical_reconstruction.
++- localImplementationReady conserva true. remoteExecutionReady cambia de true a
++  **false**: la revisión del lockfile no autoriza operaciones. reviewStatus y el
++  motivo identifican la continuidad bloqueada y la pérdida de la sesión previa D.
++- tests/t034-phased.test.mjs: expectativas de CheckOnly actualizadas a puerta
++  cerrada, prueba de procedencia y cuatro casos que exigen rechazo antes de
++  entradas/journal/red para new, continue, cleanup y auth-only. No se relajan las
++  reglas de negocio, conteos, permisos, reanudación o limpieza.
++- No se modifican los módulos de ejecución, la candidata, la migración ni el
++  contrato del ejecutor legacy. Esta revisión solo renueva el contrato por fases;
++  no se permite usar el legacy como alternativa ni se aprueba otro contrato.
++
++## Comprobaciones reales exclusivamente locales
++
++```powershell
++node --test --test-isolation=none --test-reporter=spec tests/t034-phased.test.mjs
++```
++
++**49 pruebas correctas, cero fallidas/omitidas, salida 0.** SQL tratado únicamente
++como texto; acciones de negocio/Auth/inventario con dobles independientes. La
++suite bloquea fetch global y crea, escribe y retira exclusivamente temporales
++sintéticos propios de sus tests; no abre la corrida conservada. La creación o
++limpieza simulada no es una operación contra Supabase ni una prueba funcional RLS.
++
++```powershell
++& './scripts/t034-phased-manual.ps1' -Action Check -CheckOnly
++```
++
++Salida 0, sin prompts, sin abrir journal o ejecutar CLI/SQL/red:
++
++```json
++{"categoria":"local_ready_remote_review_required","salida":0,"remoteExecutionReady":false,"localImplementationReady":true}
++```
++
++phase_hash_mismatch queda resuelto **para este contrato por fases y la base
++revisada actual**. Un archivo fijado diferente volverá a bloquear. No se fuerza
++la guarda, se omite una entrada o se activa la operación remota. Las suites
++anteriores de verify no se repiten ni se contabilizan como nuevas.
++
++## Lo que falta antes de avanzar T034
++
++La corrida sigue blocked/F03 histórico failed; el éxito aislado del catálogo se
++mantiene separado. Continue no admite ese estado y abre/escribe journal antes de
++rechazarlo: no se debe usar para comprobar el bloqueo. El finally del ejecutor
++fallido llama close(), que vacía los JWT en memoria. El checkpoint no contiene
++el token previo de D; un login posterior no acredita el escenario de revocación
++con una sesión anterior. No reactivar D o modificar el checkpoint para fabricarlo.
++
++Puede avanzarse localmente el diseño y pruebas con dobles de un ejecutor F04–F11
++independiente: leer el snapshot sin alterarlo, expediente separado, sin F01–F03,
++sin aprovisionamiento/limpieza, límite de una P_N/una R_N y registro durable de
++sus UUID, decisiones F10 y errores inciertos. Debe detenerse si no puede cumplir
++el escenario previo D; cualquier cobertura parcial debe quedar explícita, nunca
++contabilizarse como validación integral. Ese ejecutor todavía no existe ni se
++habilita por esta revisión.
++
++Siguiente paso manual seguro, solo local:
++
++```powershell
++Set-Location E:\UniMarket
++pwsh -NoProfile -File .\scripts\t034-phased-manual.ps1 -Action Check -CheckOnly
++```
++
++Debe informar salida 0, localImplementationReady=true y remoteExecutionReady=false.
++Ante cualquier otro resultado, detenerse y compartir solo su diagnóstico
++sanitizado. No seguir con New/Continue/ConfirmTechnical/Cleanup/AuthOnly.
++La autorización previa no sustituye la revisión del nuevo procedimiento aislado.
++
++La copia de integración Marketplace-project preparada anteriormente conserva su
++snapshot previo y no se modificó en esta revisión. Si se propone integrar este
++ajuste, debe regenerarse y revisarse su diff; no se considera incorporado allí.
++No se hizo commit o push. Manifiesto, checkpoint, origen, lock y demás archivos
++de la corrida se mantienen sin leer ni modificar; tareas y SQL protegidos intactos.

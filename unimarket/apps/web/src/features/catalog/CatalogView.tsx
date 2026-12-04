@@ -3,7 +3,8 @@ import { useSession } from '../../app/session.js';
 import { ApiError } from '../../infrastructure/api-client.js';
 import type { PublicProduct } from '../../infrastructure/api-client.js';
 import { ProductDetail } from './ProductDetail.js';
-export function CatalogView() {
+import { PublicationArt } from './PublicationArt.js';
+export function CatalogView({ openProduct }: { openProduct?(id: string): void } = {}) {
   const { api } = useSession();
   const [items, setItems] = useState<PublicProduct[]>([]); const [selected, setSelected] = useState<string | null>(null);
   const [offset, setOffset] = useState(0); const [nextOffset, setNextOffset] = useState<number | null>(null);
@@ -16,13 +17,14 @@ export function CatalogView() {
     return () => { current = false; };
   }, [api, revision, offset]);
   if (selected) return <ProductDetail id={selected} back={() => { setSelected(null); setRevision(n => n + 1); }} />;
-  return <section><div className="heading-row"><h1>Catálogo</h1><button disabled={busy} onClick={() => setRevision(n => n + 1)}>Actualizar catálogo</button></div>
+  return <section aria-label="Catálogo público"><div className="catalog-hero"><div><span className="eyebrow">EXPLORA TU COMUNIDAD</span><p className="hero-title">Encuentra lo que<br /><span>necesitas.</span></p><p>Libros, materiales y artículos para tu vida universitaria.</p><span className="hero-tag">Consulta pública · Sin iniciar sesión</span></div><div className="hero-illustration" aria-hidden="true"><div className="hero-circle" /><div className="hero-book one">Aprende.</div><div className="hero-book two">Comparte.</div><div className="hero-book three">Conecta.</div></div></div>
+    <div className="heading-row"><div><p className="breadcrumb">Inicio / Productos</p><h1>Catálogo</h1><p className="muted">{busy ? 'Buscando publicaciones disponibles' : `${items.length} publicaciones en esta página`} · Detalles abiertos a la comunidad</p></div><button className="secondary" disabled={busy} onClick={() => setRevision(n => n + 1)}>Actualizar catálogo</button></div>
     {busy && <p role="status">Cargando catálogo…</p>}{error && <p role="alert">{error}</p>}
     {!busy && !error && !items.length && <p>No hay productos disponibles.</p>}
-    <div className="catalog-grid">{items.map(product => <article className="card" key={product.id}>
-      <p className="category">{product.category}</p><h2>{product.title}</h2><p className="price">Precio: {product.price_amount}</p>
-      <p>Conservación: {product.condition_description}</p><button onClick={() => setSelected(product.id)}>Ver producto: {product.title}</button>
+    <div className="catalog-grid">{items.map(product => <article className="card product-card" key={product.id}>
+      <PublicationArt category={product.category} title={product.title} /><div className="product-card-body"><p className="category">{product.category}</p><h2>{product.title}</h2><p className="price">Precio: {product.price_amount}</p>
+      <p className="muted">Conservación: {product.condition_description}</p><button className="full-width" aria-label={`Ver producto: ${product.title}`} onClick={() => openProduct ? openProduct(product.id) : setSelected(product.id)}>Ver publicación <span aria-hidden="true">↗</span></button></div>
     </article>)}</div>
-    <div className="heading-row"><button disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Página anterior</button><button disabled={busy || nextOffset === null} onClick={() => { if (nextOffset !== null) setOffset(nextOffset); }}>Página siguiente</button></div>
+    <div className="pagination"><button className="secondary" disabled={busy || offset === 0} onClick={() => setOffset(Math.max(0, offset - 20))}>Página anterior</button><span>Página {Math.floor(offset / 20) + 1}</span><button className="secondary" disabled={busy || nextOffset === null} onClick={() => { if (nextOffset !== null) setOffset(nextOffset); }}>Página siguiente</button></div>
   </section>;
 }

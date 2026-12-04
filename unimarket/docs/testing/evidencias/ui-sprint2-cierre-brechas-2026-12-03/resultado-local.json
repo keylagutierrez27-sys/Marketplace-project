@@ -1,0 +1,35 @@
+{
+  "scope": "sprint2-ui-memory-demo",
+  "date": "2026-12-03",
+  "offline": {
+    "passed": 62,
+    "failed": 0
+  },
+  "e2e": {
+    "passed": 23,
+    "failed": 0,
+    "lastRun": "passed"
+  },
+  "staticBrowser": {
+    "status": "passed-local-browser",
+    "viewports": 2,
+    "unexpectedRequests": 0,
+    "provider": "intercepted-public-synthetic",
+    "deployed": false
+  },
+  "traceability": {
+    "RF": 54,
+    "HU": 29,
+    "CA": 54,
+    "rows": 54,
+    "tasks": "52/69",
+    "T034": "pending"
+  },
+  "protected": {
+    "checked": 61,
+    "unchanged": true,
+    "changed": []
+  },
+  "remoteExecuted": false,
+  "sqlExecuted": false
+}

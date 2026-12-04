@@ -38,6 +38,7 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
     await page.setViewportSize(viewport); await page.goto(origin);
     await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
     await page.keyboard.press('Enter'); await expect(page.locator('main')).toBeFocused();
+    await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
     await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
     await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
     await page.getByLabel('Contraseña', { exact: true }).press('Enter');
@@ -61,6 +62,7 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
 });
 async function login(page: import('@playwright/test').Page) {
   await page.goto(origin);
+  await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
   await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
@@ -77,6 +79,7 @@ test('T029: no habilitado no entra y credenciales inválidas no simulan sesión'
   await login(page); await expect(page.getByRole('heading', { name: 'Cuenta sin habilitación' })).toBeVisible();
   await page.getByRole('button', { name: 'Cerrar sesión' }).click();
   await page.route('**/auth/v1/token?*', route => route.request().method() === 'OPTIONS' ? route.fallback() : route.fulfill({ status: 400, headers: { 'access-control-allow-origin': origin, 'access-control-expose-headers': 'x-supabase-api-version', 'x-supabase-api-version': '2024-01-01' }, json: { code: 'invalid_credentials', error_code: 'invalid_credentials', msg: 'Do not echo' } }));
+  await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
   await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
   await page.getByRole('button', { name: 'Entrar', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Credenciales inválidas');
@@ -144,7 +147,7 @@ test('T031: catálogo/detalle, texto seguro, oculto/vacío/error y refrescos', a
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await page.screenshot({ path: 'test-results/catalog-local-mobile.png' });
-  await page.reload(); await expect(page.getByRole('heading', { name: 'Iniciar sesión' })).toBeVisible();
+  await page.reload(); await expect(page.getByRole('heading', { name: 'Catálogo', exact: true })).toBeVisible();
   await login(page); await expect(page.getByRole('heading', { name: row.title, exact: true })).toBeVisible();
 });
 
@@ -210,7 +213,37 @@ for (const outcome of ['accepted', 'rejected', 'conflict'] as const) test(`T032:
   await expect(page.getByRole('heading', { name: outcome === 'accepted' ? 'Aceptada para continuar' : 'Rechazada', exact: true })).toBeVisible();
 });
 
-test('T069: visitante consulta páginas/detalle sin bearer y no tiene acciones privadas', async ({ page }) => {
+test('UI: detalle de solicitud consulta API sustituida, no el producto; 404 no expone una operación', async ({ page }) => {
+  let unavailable = false;
+  await page.route(`**/api/v1/requests/${requestId}`, route => unavailable
+    ? route.fulfill({ status: 404, json: { error: { code: 'not_found' } } })
+    : route.fulfill({ json: requestFixture }));
+  await login(page);
+  await page.goto(`${origin}/#/solicitudes/${requestId}`);
+  await expect(page.getByRole('heading', { name: 'Detalle de solicitud' })).toBeVisible();
+  await expect(page.getByText(requestId, { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Aceptar para continuar' })).toHaveCount(0);
+  unavailable = true;
+  await page.getByRole('button', { name: 'Actualizar detalle' }).click();
+  await expect(page.getByRole('alert')).toContainText('Recurso no disponible');
+  await expect(page.getByText(requestId, { exact: true })).toHaveCount(0);
+});
+
+test('UI: visitante conserva producto después de acceso sin enviar solicitud automáticamente', async ({ page }) => {
+  let sends = 0;
+  await page.route(`**/api/v1/products/${productId}`, route => route.fulfill({ json: publicRow(productFixture) }));
+  await page.route('**/api/v1/requests', route => { sends++; return route.abort(); });
+  await page.goto(`${origin}/#/productos/${productId}`);
+  await page.getByRole('button', { name: 'Iniciar sesión para solicitar' }).click();
+  await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
+  await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Solicitar compra' })).toBeFocused();
+  expect(sends).toBe(0);
+  await expect(page.getByRole('button', { name: 'Enviar solicitud', exact: true })).toBeVisible();
+});
+
+test('T069: visitante consulta páginas/detalle sin bearer; CTA privada solo abre acceso', async ({ page }) => {
   let reads = 0;
   const firstPage = Array.from({ length: 20 }, (_, index) => publicRow({ ...productFixture, id: `10000000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`, title: `Producto público ${index + 1}` }));
   await page.route(/\/api\/v1\/products(?:\?.*)?$/, route => {
@@ -224,8 +257,9 @@ test('T069: visitante consulta páginas/detalle sin bearer y no tiene acciones p
   });
   await page.goto(origin);
   await expect(page.getByRole('heading', { name: 'Producto público 1', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Crear producto', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Mis solicitudes', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Crear producto', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Mis solicitudes', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Publicar producto', exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Página siguiente' }).click();
   await expect(page.getByRole('heading', { name: productFixture.title, exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Ver producto: ${productFixture.title}` }).click();
