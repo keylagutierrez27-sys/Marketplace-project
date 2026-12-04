@@ -1,3 +1,4 @@
+import {AuthLayout} from '../../ui/ported/AuthLayout';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSession } from '../../app/session.js';
@@ -20,7 +21,7 @@ export function PublicAccountFlow({ kind, go }: { kind: 'register' | 'verify' | 
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo completar la solicitud.'); }
     finally { setBusy(false); setPassword(''); setRepeat(''); }
   }
-  return <section className="account-flow card"><h1>{({ register: 'Crea tu cuenta', verify: 'Confirma tu correo', recover: 'Recupera tu acceso', reset: 'Nueva contraseña' })[kind]}</h1>
+  return <AuthLayout mode={kind==='register'?'registro':'login'}><section className="account-flow card"><h1>{({ register: 'Crea tu cuenta', verify: 'Confirma tu correo', recover: 'Recupera tu acceso', reset: 'Nueva contraseña' })[kind]}</h1>
     <p>Registro público con Supabase Auth. Confirma tu correo para comprar y publicar. No se requiere correo institucional.</p>
     {kind === 'reset' && !recovery ? <p role="alert">Abre el enlace de recuperación válido en el mismo navegador que lo solicitó.</p> : <form onSubmit={event => void submit(event)}>
       {kind !== 'reset' && <><label htmlFor="public-email">Correo electrónico</label><input id="public-email" type="email" autoComplete="email" value={email} required disabled={busy} onChange={e => setEmail(e.target.value)} /></>}
@@ -29,5 +30,5 @@ export function PublicAccountFlow({ kind, go }: { kind: 'register' | 'verify' | 
     </form>}
     {message && <p role="status">{message}</p>}{error && <p role="alert">{error}</p>}
     <div className="account-links"><button className="text-button" onClick={() => go({ page: 'access', returnTo: { page: 'catalog' } })}>Iniciar sesión</button><button className="text-button" onClick={() => go({ page: 'catalog' })}>Volver al catálogo</button></div>
-  </section>;
+  </section></AuthLayout>;
 }

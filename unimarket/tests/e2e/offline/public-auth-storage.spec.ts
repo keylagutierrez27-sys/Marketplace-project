@@ -64,17 +64,19 @@ test('Auth público y JFIF: registro, login, recarga, destino sin publicación a
     await page.getByRole('button',{name:'Entrar',exact:true}).click();
     await expect(page.getByRole('heading',{name:'Crear producto',exact:true})).toBeVisible();
     await page.reload();await expect(page.getByRole('heading',{name:'Crear producto',exact:true})).toBeVisible();
+    for(const [label,value] of [['Título','Producto sintético'],['Descripción','Prueba sin proveedor real'],['Categoría','Libros'],['Precio','1.23'],['Conservación','Sintético']]) await page.getByLabel(label!,{exact:true}).fill(value!);
+    await page.getByRole('button',{name:'Continuar a fotos',exact:true}).click();
     const jpeg=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=32;canvas.height=24;canvas.getContext('2d')!.fillRect(0,0,32,24);return Array.from(atob(canvas.toDataURL('image/jpeg').split(',')[1]!),c=>c.charCodeAt(0));});
     await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'sintetica.jfif',mimeType:'image/jfif',buffer:Buffer.from(jpeg)});
-    await expect(page.getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toBeVisible();
     await page.getByRole('button',{name:'Retirar imagen 1',exact:true}).click();
-    await expect(page.getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toHaveCount(0);
+    await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toHaveCount(0);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     expect(productsCreated).toBe(before);
     // Explicit submission only: SDK upload is intercepted, never sent to a provider.
-    for(const [label,value] of [['Título','Producto sintético'],['Descripción','Prueba sin proveedor real'],['Categoría','Libros'],['Precio','1.23'],['Conservación','Sintético']]) await page.getByLabel(label!,{exact:true}).fill(value!);
     await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'sintetica.jfif',mimeType:'image/jfif',buffer:Buffer.from(jpeg)});
-    await expect(page.getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toBeVisible();
+    await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img',{name:'Imagen de publicación 1: sintetica.jpg',exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Revisar publicación',exact:true}).click();
     await page.getByRole('button',{name:'Publicar producto',exact:true}).click();
     await expect(page.getByRole('status')).toContainText('Publicación creada y confirmada por la API');
     expect(productsCreated).toBe(before+1);expect(uploads).toBe(before+1);expect(attachments).toBe(before+1);

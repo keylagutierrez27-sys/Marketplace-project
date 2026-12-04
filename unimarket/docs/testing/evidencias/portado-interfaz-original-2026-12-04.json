@@ -1,0 +1,496 @@
+{
+  "date": "2026-12-04",
+  "project": "E:/Marketplace-project-publication/unimarket",
+  "branch": "principal",
+  "head": "c6c8cc4",
+  "verify": {
+    "exitCode": 0,
+    "profile": "offline-no-sql",
+    "jest": {
+      "suites": 15,
+      "passed": 691
+    },
+    "clients": 27,
+    "openapi": 18,
+    "e2e": {
+      "passed": 31,
+      "duration": "1.9m",
+      "browser": "Edge"
+    },
+    "resources": 6,
+    "build": {
+      "web": true,
+      "api": true,
+      "jsKB": 613.05,
+      "jsGzipKB": 169.32,
+      "cssKB": 77.82
+    },
+    "remoteAcceptance": false
+  },
+  "T034Changed": false,
+  "newDependencies": {
+    "tailwindcss": "4.3.3",
+    "@tailwindcss/vite": "4.3.3",
+    "lucide-react": "0.546.0",
+    "@fontsource-variable/dm-sans": "5.3.0",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0"
+  },
+  "gitStatus": [
+    {
+      "status": " M",
+      "path": "apps/web/package.json"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/app/App.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/app/main.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/app/navigation.ts"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/access/AccessView.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/access/PublicAccountFlow.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/CatalogView.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/OwnedProducts.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/ProductDetail.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/ProductForm.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/catalog/StorageImages.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/experience/ExperienceAccount.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/experience/ExperienceOperations.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/experience/ExperiencePublic.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/experience/LocalImages.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/features/requests/RequestsView.tsx"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/src/shared/styles.css"
+    },
+    {
+      "status": " M",
+      "path": "apps/web/vite.config.ts"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/acuerdo-pago.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/acceso.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-768.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-desktop.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/detalle-publico.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/publicar.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitud-detalle.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-768.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-recibidas.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/inicio.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/notificaciones.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/perfil.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-1280.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-390.png"
+    },
+    {
+      "status": " M",
+      "path": "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/tutorias.png"
+    },
+    {
+      "status": " M",
+      "path": "package-lock.json"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/first-delivery-ui.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/home-products.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/public-auth-storage.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/ui-expanded-journeys.spec.ts"
+    },
+    {
+      "status": " M",
+      "path": "tests/e2e/offline/ui-synthetic-demo.spec.ts"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/public/reference-unimarket/"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/features/catalog/PublishLayout.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/features/experience/PaymentReport.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/features/experience/PaymentSettings.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/features/experience/SddPortal.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/shared/AccountMenu.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/shared/AccountNavigation.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/shared/ReferenceVisuals.tsx"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/shared/zip-design.css"
+    },
+    {
+      "status": "??",
+      "path": "apps/web/src/ui/"
+    },
+    {
+      "status": "??",
+      "path": "docs/sdd/09-publicar-detalle-tutoria.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/sdd/10-adaptacion-zip-frontend.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/sdd/11-portado-interfaz-original.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/interfaz-zip-2026-12-04.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/interfaz-zip-2026-12-04.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/interfaz-zip-2026-12-04/"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/portado-interfaz-original-2026-12-04.json"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/portado-interfaz-original-2026-12-04.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/publicar-tutoria-2026-12-04.md"
+    },
+    {
+      "status": "??",
+      "path": "docs/testing/evidencias/publicar-tutoria-2026-12-04/"
+    },
+    {
+      "status": "??",
+      "path": "tests/frontend-reference-assets.test.mjs"
+    }
+  ],
+  "reviewedTreeFiles": [
+    "apps/web/package.json",
+    "apps/web/public/reference-unimarket/font-licenses/dm-sans-OFL.txt",
+    "apps/web/public/reference-unimarket/font-licenses/jetbrains-mono-OFL.txt",
+    "apps/web/public/reference-unimarket/font-licenses/plus-jakarta-sans-OFL.txt",
+    "apps/web/public/reference-unimarket/hero_unsch_campus_1796402114549.jpg",
+    "apps/web/public/reference-unimarket/product_calculus_book_1796402114725.jpg",
+    "apps/web/public/reference-unimarket/product_physics_notes_1796402115403.jpg",
+    "apps/web/public/reference-unimarket/product_tech_gear_1796402115310.jpg",
+    "apps/web/public/reference-unimarket/service_design_web_1796402116021.jpg",
+    "apps/web/public/reference-unimarket/tutoria_calculo_virtual_1796402116326.jpg",
+    "apps/web/src/app/App.tsx",
+    "apps/web/src/app/main.tsx",
+    "apps/web/src/app/navigation.ts",
+    "apps/web/src/features/access/AccessView.tsx",
+    "apps/web/src/features/access/PublicAccountFlow.tsx",
+    "apps/web/src/features/catalog/CatalogView.tsx",
+    "apps/web/src/features/catalog/OwnedProducts.tsx",
+    "apps/web/src/features/catalog/ProductDetail.tsx",
+    "apps/web/src/features/catalog/ProductForm.tsx",
+    "apps/web/src/features/catalog/PublishLayout.tsx",
+    "apps/web/src/features/catalog/StorageImages.tsx",
+    "apps/web/src/features/experience/ExperienceAccount.tsx",
+    "apps/web/src/features/experience/ExperienceOperations.tsx",
+    "apps/web/src/features/experience/ExperiencePublic.tsx",
+    "apps/web/src/features/experience/LocalImages.tsx",
+    "apps/web/src/features/experience/PaymentReport.tsx",
+    "apps/web/src/features/experience/PaymentSettings.tsx",
+    "apps/web/src/features/experience/SddPortal.tsx",
+    "apps/web/src/features/requests/RequestsView.tsx",
+    "apps/web/src/shared/AccountMenu.tsx",
+    "apps/web/src/shared/AccountNavigation.tsx",
+    "apps/web/src/shared/ReferenceVisuals.tsx",
+    "apps/web/src/shared/styles.css",
+    "apps/web/src/shared/zip-design.css",
+    "apps/web/src/ui/ported/AgreementsFrame.tsx",
+    "apps/web/src/ui/ported/AuthLayout.tsx",
+    "apps/web/src/ui/ported/CatalogBridge.tsx",
+    "apps/web/src/ui/ported/CatalogView.tsx",
+    "apps/web/src/ui/ported/ListingCard.tsx",
+    "apps/web/src/ui/ported/ListingDetailFrame.tsx",
+    "apps/web/src/ui/ported/Navbar.tsx",
+    "apps/web/src/ui/ported/NavigationBridge.tsx",
+    "apps/web/src/ui/ported/NotificationsFrame.tsx",
+    "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+    "apps/web/src/ui/ported/PaymentRegisterFrame.tsx",
+    "apps/web/src/ui/ported/PaymentSettingsFrame.tsx",
+    "apps/web/src/ui/ported/PendingAccountPanel.tsx",
+    "apps/web/src/ui/ported/ProfileFrame.tsx",
+    "apps/web/src/ui/ported/RequestsFrame.tsx",
+    "apps/web/src/ui/ported/SddPortalView.tsx",
+    "apps/web/src/ui/ported/SlotsSelector.tsx",
+    "apps/web/src/ui/ported/catalog-port.ts",
+    "apps/web/src/ui/ported/format.ts",
+    "apps/web/src/ui/ported/ported.css",
+    "apps/web/src/ui/ported/types.ts",
+    "apps/web/vite.config.ts",
+    "docs/sdd/09-publicar-detalle-tutoria.md",
+    "docs/sdd/10-adaptacion-zip-frontend.md",
+    "docs/sdd/11-portado-interfaz-original.md",
+    "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-1280.png",
+    "docs/testing/evidencias/inicio-productos-2026-12-04/inicio-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04.json",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04.md",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/inicio-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/inicio-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/pagos-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/pagos-390.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/sdd-1280.png",
+    "docs/testing/evidencias/interfaz-zip-2026-12-04/sdd-390.png",
+    "docs/testing/evidencias/portado-interfaz-original-2026-12-04.json",
+    "docs/testing/evidencias/portado-interfaz-original-2026-12-04.md",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04.md",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-detalles-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-detalles-390.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-revision-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/publicar-revision-390.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/tutoria-1280.png",
+    "docs/testing/evidencias/publicar-tutoria-2026-12-04/tutoria-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/acuerdo-pago.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/acceso.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-768.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/catalogo-desktop.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/detalle-publico.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/publicar.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitud-detalle.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-768.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/core/solicitudes-recibidas.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/imagenes-publicas-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/inicio.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/notificaciones.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-pendiente-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/p2p-publico-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/perfil.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-1280.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/servicios-390.png",
+    "docs/testing/evidencias/ui-sprint2-cierre-brechas-2026-12-03/tutorias.png",
+    "package-lock.json",
+    "tests/e2e/offline/first-delivery-ui.spec.ts",
+    "tests/e2e/offline/home-products.spec.ts",
+    "tests/e2e/offline/public-auth-storage.spec.ts",
+    "tests/e2e/offline/ui-expanded-journeys.spec.ts",
+    "tests/e2e/offline/ui-synthetic-demo.spec.ts",
+    "tests/frontend-reference-assets.test.mjs"
+  ],
+  "frontendAndTestHashes": {
+    "apps/web/package.json": "e4897ccbd8f2945c386eca72b37ad8022d1013f136b42010527c95e00a16c595",
+    "apps/web/public/reference-unimarket/font-licenses/dm-sans-OFL.txt": "6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7",
+    "apps/web/public/reference-unimarket/font-licenses/jetbrains-mono-OFL.txt": "403581b69dac5cff4079205e01c6b467e56af449ecbd7247693ddb1baafa005b",
+    "apps/web/public/reference-unimarket/font-licenses/plus-jakarta-sans-OFL.txt": "e07fd1167c2aaaa6fb965dd66e1e73b13c9c95b76b2d648b6e938780f30b37af",
+    "apps/web/public/reference-unimarket/hero_unsch_campus_1796402114549.jpg": "53daaecfbddfa82fb1ec980a765796dae95c763b6bafb8025d9f2422109c4d14",
+    "apps/web/public/reference-unimarket/product_calculus_book_1796402114725.jpg": "1cda02eade997ac043ca2cd6d57bffcce6e5c6faea47d3445440ae2a66c7678a",
+    "apps/web/public/reference-unimarket/product_physics_notes_1796402115403.jpg": "10434f7a056b328e1b5f8476177641f2e448171ddb289b8b647e4248fdef911c",
+    "apps/web/public/reference-unimarket/product_tech_gear_1796402115310.jpg": "6b473ebaa7f3320f809e47db747ace634b7dc84b4db81d72cf82a7242d203aa5",
+    "apps/web/public/reference-unimarket/service_design_web_1796402116021.jpg": "d4f11c17a39e908af895a70a45628276009db7bce9781f38fa794a8557583786",
+    "apps/web/public/reference-unimarket/tutoria_calculo_virtual_1796402116326.jpg": "ec324ca7775621a3794a6a59cde8b1342fac651bdf62695b9deb5591dfd75fe3",
+    "apps/web/src/app/App.tsx": "eefb1bfa429e991c6ca403516e9ceca2da9fe602d3354f368cad724708d5c0db",
+    "apps/web/src/app/main.tsx": "f91749ec4fa06a9602e53d38a0365dc0ebd5c817336e49264dbaa17db943df14",
+    "apps/web/src/app/navigation.ts": "9f1bc35d6851d5c79d79336545b7ce51b3378650db8804a15323a9dc8fc6183c",
+    "apps/web/src/features/access/AccessView.tsx": "ef2286766e2c94e778189f3a5aa6457a16ff469da7452217bc88a049da12128d",
+    "apps/web/src/features/access/PublicAccountFlow.tsx": "16d753c600dacad5f713d89f5c439cab4c02baf580c43b41ff80b522934486f2",
+    "apps/web/src/features/catalog/CatalogView.tsx": "b493bd27424fe758dcbd7066cec1a3f3aa247b6e12a0d2be010fed481b1c17c1",
+    "apps/web/src/features/catalog/OwnedProducts.tsx": "d3f9b19fc96cd21a64f97ba82e57e38f40855fea02a0c633d7af886678ffc233",
+    "apps/web/src/features/catalog/ProductDetail.tsx": "679006b6a6dd11dccc06b494d2296f7e271762fe984e04a3a8327821c9e835ce",
+    "apps/web/src/features/catalog/ProductForm.tsx": "df8fdbc847912d2474b25cf4eb6e46ba311d28b9c3c72e713e9fd3b4fe28b700",
+    "apps/web/src/features/catalog/PublishLayout.tsx": "970e29cc554226de867fb322e5ac95c47155745790ea349c5a370ed647257187",
+    "apps/web/src/features/catalog/StorageImages.tsx": "a7455d87b77a887d1bf34dbeb23901820c4345c0ee3ef54ce36d3607cd3bd130",
+    "apps/web/src/features/experience/ExperienceAccount.tsx": "94b3f26fa8785ed7d692910cb15b62012cb9bc33bf872635ef3b65d1cfd88ff8",
+    "apps/web/src/features/experience/ExperienceOperations.tsx": "ff39b22d879c46cb88885023693a58e8f912366847a14936361ced071dd92224",
+    "apps/web/src/features/experience/ExperiencePublic.tsx": "820ba631998a7bf592642fa623f93632473a8b610892e8ff8939e98f334ca725",
+    "apps/web/src/features/experience/LocalImages.tsx": "38337b8e4d61024ebd42a5b8d1bd598a350cc8b87023f76599f43aad53941b91",
+    "apps/web/src/features/experience/PaymentReport.tsx": "97705cf79aa0bac591eb35ae243ccc9c4555aad693255ef5d88dd93433ccde48",
+    "apps/web/src/features/experience/PaymentSettings.tsx": "845df38e7543069f6726362d41db75888da6ef2ded48dfd101852c14115dfa75",
+    "apps/web/src/features/experience/SddPortal.tsx": "e84f6697f6ec92d952499f65c2763b9b11a62811ca155c7a1c0f72a67550780f",
+    "apps/web/src/features/requests/RequestsView.tsx": "bfbfb59e23327d15683fe8c3c01aa3a827abf5fbfb8533a1938b13dd900c247e",
+    "apps/web/src/shared/AccountMenu.tsx": "d47ef415496dea05722afe7c82fc2806e9d0db1a0c75a8a50a31f18ae34fe121",
+    "apps/web/src/shared/AccountNavigation.tsx": "9a84e334874d4bb8e43b29fe5f42633299e1e5fc5986563c649e7f3a2e70b038",
+    "apps/web/src/shared/ReferenceVisuals.tsx": "c987f978f8d3b1fe4e552269417dd18555daee60e845935600f33ae56c007d03",
+    "apps/web/src/shared/styles.css": "abab1c02f7958b276fb191d465a3283503ba1df6404545e68377c513962d7288",
+    "apps/web/src/shared/zip-design.css": "a4a02cd43680801e237d2d2382d679152694bb46e293a92d412c142cc6c5d31c",
+    "apps/web/src/ui/ported/AgreementsFrame.tsx": "8a1e736d9d2ec0c703cd1b0b1268f4dc241d98353163a3cc4e70bf50c1f96ba9",
+    "apps/web/src/ui/ported/AuthLayout.tsx": "83cfe169ce3e41083d757ced1a8fd15eabdc23408a2f6275501aa1780f3052f6",
+    "apps/web/src/ui/ported/CatalogBridge.tsx": "7b64d5d8d6b0d4898fb77703c8e9f15ec93fd94bd0e521aa2533f1433ab0c3fb",
+    "apps/web/src/ui/ported/CatalogView.tsx": "77ab105b905c4860f15910db3c1154c0b70fcd10ab533b54806269e24cdfa01d",
+    "apps/web/src/ui/ported/ListingCard.tsx": "7eef660a464554b7db8c8abb2eb3dda6a6802950e305066309ee50fd4a0f5631",
+    "apps/web/src/ui/ported/ListingDetailFrame.tsx": "d1c58c58e9c59d2efd828edcfcc2c7ee172207342255941ace0034e69a9aec53",
+    "apps/web/src/ui/ported/Navbar.tsx": "a4af835615c71a5487de519b60460054da56d6cc338a09ce2710e1b2a2cee355",
+    "apps/web/src/ui/ported/NavigationBridge.tsx": "03d2420adbb389aa9abe68abd1768ec652a916b25fa7c8ee4d0f060f42dc6a3a",
+    "apps/web/src/ui/ported/NotificationsFrame.tsx": "3897bfcd2e281188b6c54aa940eb3f2479b1ce22ecca599230566ab54ada30ec",
+    "apps/web/src/ui/ported/OwnPublicationsFrame.tsx": "2d71a6f44afdd44378abe6adb7bed2a123c5cb702730a49ffa19092ad356aed3",
+    "apps/web/src/ui/ported/PaymentRegisterFrame.tsx": "13264e98d975de5431363ab4a23a86f1af62b72e18c49edf3002a093405d1fad",
+    "apps/web/src/ui/ported/PaymentSettingsFrame.tsx": "3267da607c1b3e7357a83b887c05a2940ff5405f0d263485b261ba429f60be9b",
+    "apps/web/src/ui/ported/PendingAccountPanel.tsx": "5b46b20148d57000bc17502dd753ef0e2d2e1154ec0a959bd52fb0649b8e34c3",
+    "apps/web/src/ui/ported/ProfileFrame.tsx": "b463164855682fcf000c4fb70ebc7a27a80905ccd1a424ee60666ba4e269b711",
+    "apps/web/src/ui/ported/RequestsFrame.tsx": "365c28d035ce4e2ac4f3d79d8b65ceed0e3ef466954dc69cbf85e6e79e088aa6",
+    "apps/web/src/ui/ported/SddPortalView.tsx": "b790b30c2a30b8c2c44ecca0fed199131fa5e132fb06a9b14b87330e443a3fb3",
+    "apps/web/src/ui/ported/SlotsSelector.tsx": "d59175331334cfd9c9e9be8ac9c06db5b0c656faebda7867d164f36203de36bb",
+    "apps/web/src/ui/ported/catalog-port.ts": "84a608ea4bf292b52ad422228b4b4b4458b2e66268735b63b82349ff83b2331a",
+    "apps/web/src/ui/ported/format.ts": "bc4c902af812916e59e01dc2fe19f46f3ba82af018f37a85ff4beb0453cf4730",
+    "apps/web/src/ui/ported/ported.css": "9f23439c70c5a4b1f45b6d41abb12e43f1e9e4e833c10aa23708e3e52c41c1eb",
+    "apps/web/src/ui/ported/types.ts": "bf350b12804390ef9453cf58a2ec5d7dc26c24d74c3eb72d6bc201f9fd70bbaf",
+    "apps/web/vite.config.ts": "fe9782d0acd607824b402886c330ff88145fe514d1d64cd4eccea68e330f5803",
+    "tests/e2e/offline/first-delivery-ui.spec.ts": "bc53a88c37198d385be8049dc068e75aad1feff2e67d11a0b342efe49f317c13",
+    "tests/e2e/offline/home-products.spec.ts": "19b4ef62e65732db70349ed5a34455016a37bac24b1b26149286cde6aa882919",
+    "tests/e2e/offline/public-auth-storage.spec.ts": "9be5c8c187d83bf0eed357ff41df4c352ae14c6c3a8b794e04d99e22459f737e",
+    "tests/e2e/offline/ui-expanded-journeys.spec.ts": "f765197a21234959ff953181f9c53df32fcfdfe1d8d3c88ec51c30bc059fec0d",
+    "tests/e2e/offline/ui-synthetic-demo.spec.ts": "c50f20f1e10e4621e7fb805f855a084fd753ea3cb1ec567b26dc5f928908815f",
+    "tests/frontend-reference-assets.test.mjs": "284ea0f4b63adffc2e277008a08b609e699902215b6a0324c0dc137c6c81a826"
+  },
+  "note": "Includes pre-existing mixed changes and regenerated screenshots; not an isolated patch. No commit/push."
+}
