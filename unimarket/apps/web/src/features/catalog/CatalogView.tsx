@@ -1,3 +1,4 @@
+import { CampusHero } from '../../shared/ReferenceVisuals.js';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useSession } from '../../app/session.js';
@@ -26,13 +27,10 @@ export function CatalogView({ openProduct, home=false, all, unavailable }: { ope
   if(selected)return <ProductDetail id={selected} back={()=>{setSelected(null);setRevision(n=>n+1);}}/>;
   const shown=home&&!filtering?items.slice(0,4):items;
   return <section className={home?'real-home':'real-catalog'} aria-label={home?'Inicio público':'Catálogo público'}>
-    <div className="market-hero">
-      <div className="market-hero-copy"><p className="eyebrow">COMUNIDAD UNIVERSITARIA</p><h1>{home?<>Compra, vende y<br/>aprende en la <span>UNSCH</span></>:<>Encuentra lo que <span>necesitas</span></>}</h1><p>El mercado estudiantil de la Universidad Nacional de San Cristóbal de Huamanga.</p>
+    <CampusHero title={home?<>Compra, vende y<br/>aprende en la <span>UNSCH</span></>:<>Encuentra lo que <span>necesitas</span></>} description="El mercado estudiantil de la Universidad Nacional de San Cristóbal de Huamanga.">
         <form className="market-search" onSubmit={search}><label className="sr-only" htmlFor="catalog-search">Buscar publicaciones</label><span aria-hidden="true">⌕</span><input id="catalog-search" value={draft.q} maxLength={100} onChange={e=>setDraft({...draft,q:e.target.value})} placeholder="¿Qué estás buscando?"/><button>Buscar</button></form>
         <div className="market-shortcuts" aria-label="Accesos por categoría"><button className="secondary" onClick={()=>category('Libros')}>▤ Libros</button><button className="secondary" onClick={()=>category('Materiales')}>✎ Materiales</button><button className="secondary" onClick={()=>unavailable?.('tutoring')}>◇ Tutorías</button><button className="secondary" onClick={()=>unavailable?.('service')}>◉ Diseño</button></div>
-      </div>
-      <div className="market-campus"><div className="campus-art" aria-hidden="true"><i/><i/><i/><i/><i/></div><p>Fotografía del campus pendiente de un recurso local autorizado.</p></div>
-    </div>
+    </CampusHero>
     <details className="market-filter-panel" open={!home||filtering}><summary>Filtrar publicaciones</summary><form className="market-filters card" onSubmit={search} aria-label="Filtros del catálogo">
       <div><label htmlFor="filter-category">Categoría</label><input id="filter-category" value={draft.category} maxLength={80} onChange={e=>setDraft({...draft,category:e.target.value})} placeholder="Todas las categorías"/></div>
       <div><label htmlFor="filter-min">Precio mínimo (S/)</label><input id="filter-min" inputMode="decimal" value={draft.min_price} onChange={e=>setDraft({...draft,min_price:e.target.value})} placeholder="0.00"/></div>

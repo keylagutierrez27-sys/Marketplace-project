@@ -1,0 +1,78 @@
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss";
+@import "../../shared/styles.css" layer(legacy);
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+@source "../../";
+
+@theme {
+  --font-display: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+
+  --color-unsch-burgundy: #6B1222;
+  --color-unsch-burgundy-dark: #520C19;
+  --color-unsch-burgundy-light: #8A1C30;
+  --color-unsch-gold: #E3B03B;
+  --color-unsch-gold-hover: #D29E26;
+  --color-unsch-ivory: #F9F6F1;
+  --color-unsch-sand: #F2ECE3;
+  --color-unsch-ink: #2D161A;
+  --color-unsch-muted: #6E5659;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-unsch-ivory);
+    color: var(--color-unsch-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer components {
+ .ported-ui {background:#F9F6F1;color:#2D161A;min-height:100vh;font-family:var(--font-sans)}
+ .ported-ui :where(header,nav,main){margin:0;max-width:none;padding:0;border:0;background:transparent;color:inherit;display:block}
+ .ported-ui :where(p,h1,h2,h3,h4){margin:0;color:inherit;line-height:1.5;letter-spacing:normal}
+ .ported-ui :where(h1,h2,h3,h4){font-family:var(--font-display)}
+ .ported-ui :where(button){background:transparent;color:inherit;border:0;border-radius:0;padding:0;cursor:pointer;font:inherit}
+ .ported-ui :where(input,textarea,select){@apply w-full px-3 py-2.5 rounded-xl border border-[#E0D6C8] bg-white text-sm text-[#2D161A];}
+ .ported-ui :where(input[type=checkbox],input[type=radio]){@apply w-4 h-4 shrink-0 accent-[#6B1222];}
+ .ported-ui :where(label){@apply block text-sm font-bold text-[#6B1222] mb-1.5;}
+ .ported-ui .card{@apply bg-white rounded-2xl border border-[#E8DFD3] p-6;box-shadow:none;max-width:none}
+ .ported-ui .card :where(h1){@apply text-2xl font-extrabold;}.ported-ui .card :where(h2){@apply text-lg font-bold mb-3;}.ported-ui .card :where(h3){@apply text-base font-bold;}
+ .ported-ui .card :where(p){@apply text-sm my-2;}
+ .ported-ui .card :where(button:not(.text-button):not(.secondary)){@apply px-4 py-2.5 rounded-xl bg-[#6B1222] text-white text-sm font-semibold;}
+ .ported-ui .card :where(button.secondary){@apply px-4 py-2.5 rounded-xl border border-[#E0D6C8] text-sm font-semibold text-[#6B1222];}
+ .ported-ui .card :where(button.text-button){@apply text-[#6B1222] text-sm underline;}
+ .ported-ui .card :where(label){@apply mt-4;}.ported-ui .card :where(textarea){@apply min-h-24;}
+ .ported-ui .callout{@apply rounded-xl bg-[#FDF3D7]/70 px-4 py-3 text-xs text-[#2D161A] my-3;}
+ .ported-ui .field-error,.ported-ui [role=alert]{@apply text-[#B42318] text-sm;}
+ .ported-ui .text-button{@apply text-[#6B1222] text-sm underline underline-offset-4;}.ported-ui .secondary{@apply border border-[#E0D6C8] rounded-xl text-[#6B1222] px-4 py-2.5;}
+ .ported-ui .full-width{width:100%}.ported-ui .muted{@apply text-xs text-[#6E5659];}
+ .ported-ui :where(button:disabled){opacity:.6;cursor:not-allowed}
+ .ported-ui :where(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible){outline:3px solid #a36d05;outline-offset:3px}
+ .ported-ui .skip-link{z-index:100}
+ .ported-ui .request-stats{@apply grid grid-cols-3 gap-4}.ported-ui .request-list{@apply grid gap-4 my-5}.ported-ui .request-row{@apply flex flex-wrap items-center justify-between gap-4}.ported-ui .request-actions{@apply flex gap-2 flex-wrap}.ported-ui .heading-row{@apply flex flex-wrap justify-between items-center gap-4 my-6}
+ .ported-ui .product-fields{@apply grid grid-cols-1 sm:grid-cols-3 gap-x-4}.ported-ui .product-fields .field-title,.ported-ui .product-fields .field-description{@apply sm:col-span-3}
+ .ported-ui .product-wizard fieldset{border:0;padding:0;margin:0;min-width:0}.ported-ui .product-wizard legend{@apply text-lg font-bold mb-3}
+ .ported-ui .wizard-actions{@apply flex flex-wrap justify-between gap-3 pt-4 mt-5 border-t border-[#F2ECE3]}
+ .ported-ui .local-images img{max-width:100%}.ported-ui .local-images{margin:0}.ported-ui .local-images figcaption{@apply text-xs text-[#6E5659]}
+ .ported-ui .storage-gallery-main{@apply aspect-[16/10] bg-white rounded-2xl overflow-hidden border border-[#E8DFD3]}.ported-ui .storage-gallery-main img{@apply w-full h-full object-cover}.ported-ui .storage-gallery-thumbs{@apply grid grid-cols-4 gap-3 mt-3}.ported-ui .storage-gallery-thumbs button{@apply rounded-xl border-2 border-[#E8DFD3] overflow-hidden p-0}.ported-ui .storage-gallery-thumbs [aria-pressed=true]{@apply border-[#E3B03B]}.ported-ui .storage-gallery-thumbs img{@apply w-full aspect-[4/3] object-cover}
+ .ported-ui .tutoring-main-image .reference-image img{width:100%;aspect-ratio:16/10;object-fit:cover}.ported-ui .reference-image{margin:0;position:relative}.ported-ui .reference-image figcaption{@apply absolute bottom-2 left-2 px-2 py-1 rounded bg-white/90 text-[10px] text-[#6E5659]}
+ .ported-ui .profile-summary{@apply bg-white border border-[#E8DFD3] rounded-2xl p-6 flex items-center gap-5}.ported-ui .profile-view-grid{@apply grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6}.ported-ui .payment-settings-grid{@apply grid grid-cols-1 lg:grid-cols-[1.25fr_1fr] gap-7}.ported-ui .payment-preview dl{@apply grid grid-cols-[75px_1fr] gap-3 text-sm}.ported-ui .payment-preview dd{margin:0}.ported-ui .qr-placeholder{@apply bg-[#F9F6F1] rounded-xl p-6 text-center my-4}.ported-ui .qr-placeholder span{@apply text-5xl text-[#9D8576]}
+ .ported-ui .workspace-grid{@apply grid grid-cols-1 lg:grid-cols-2 gap-6}.ported-ui .account-links{@apply flex flex-wrap gap-3 my-3}.ported-ui .agreement-status{@apply grid grid-cols-2 lg:grid-cols-4 gap-4 my-6}
+ .ported-ui .publication-art{max-width:100%}.ported-ui .preview-card .local-images img{@apply w-full aspect-[4/3] object-cover rounded-xl}.ported-ui .preview-card .price{@apply inline-block px-2 py-1 rounded-lg bg-[#FDF3D7] text-lg font-bold my-3}
+ .ported-ui [hidden]{display:none!important}
+}
+
+@layer components{.ported-ui .access.card,.ported-ui .account-flow.card{border:0;padding:0;box-shadow:none;margin:0;background:transparent}.ported-ui input[type=file]{max-width:100%;min-width:0}}

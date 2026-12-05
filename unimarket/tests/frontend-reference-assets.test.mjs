@@ -1,0 +1,6 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+const assets={"apps/web/public/reference-unimarket/product_physics_notes_1796402115403.jpg": "10434f7a056b328e1b5f8476177641f2e448171ddb289b8b647e4248fdef911c", "apps/web/public/reference-unimarket/product_calculus_book_1796402114725.jpg": "1cda02eade997ac043ca2cd6d57bffcce6e5c6faea47d3445440ae2a66c7678a", "apps/web/public/reference-unimarket/hero_unsch_campus_1796402114549.jpg": "53daaecfbddfa82fb1ec980a765796dae95c763b6bafb8025d9f2422109c4d14", "apps/web/public/reference-unimarket/tutoria_calculo_virtual_1796402116326.jpg": "ec324ca7775621a3794a6a59cde8b1342fac651bdf62695b9deb5591dfd75fe3", "apps/web/public/reference-unimarket/service_design_web_1796402116021.jpg": "d4f11c17a39e908af895a70a45628276009db7bce9781f38fa794a8557583786", "apps/web/public/reference-unimarket/product_tech_gear_1796402115310.jpg": "6b473ebaa7f3320f809e47db747ace634b7dc84b4db81d72cf82a7242d203aa5"};
+for(const [path,hash]of Object.entries(assets))test("Recurso local conserva bytes del ZIP: "+path,()=>{const bytes=readFileSync(new URL("../"+path,import.meta.url));assert.equal(createHash("sha256").update(bytes).digest("hex"),hash);assert.equal(bytes[0],255);assert.equal(bytes[1],216);});

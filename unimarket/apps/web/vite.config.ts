@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import type { UserConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { publicEnvironmentDefinitions, readSupabaseConfiguration } from '../../config/environment.mjs';
 import { apiBaseUrl } from './src/infrastructure/api-client.js';
 
@@ -9,7 +10,7 @@ export default defineConfig(({ command }): UserConfig => {
   if (process.env.UNIMARKET_UI_DEMO && !demo) throw new Error('Modo de demostración no válido.');
   if (demo && (command !== 'serve' || process.env.UNIMARKET_ENV_SOURCE !== 'process')) throw new Error('La demo sintética solo puede servirse localmente en modo process.');
   return {
-  plugins: [react()],
+  plugins: [react(),tailwindcss()],
   // Explicit loader: no automatic .env variants or arbitrary VITE_* exposure.
   envDir: false,
   envPrefix: [],

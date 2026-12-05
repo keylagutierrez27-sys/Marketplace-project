@@ -61,6 +61,17 @@ export function createPublicationStorage(token: () => string | null, transport?:
     detach: async (product,path) => await client().rpc('unimarket_detach_product_image',{p_product_id:product,p_path:path}),
     remove: path => client().storage.from(publicationBucket).remove([path]),
   };
+  // In-memory retry journal: same File/product/user -> same object, never a new product.
+  const journals = new Map<string, Map<File,{path:string;uploaded:boolean;attempted:boolean;linked:boolean}>>();
+  const inFlight = new Set<string>();
+  function storageFailure(error: unknown): Error {
+    const value=error as {code?:unknown;statusCode?:unknown;status?:unknown}|null;
+    const code=String(value?.code??value?.statusCode??value?.status??'');
+    const reason=['42501','403','AccessDenied','Unauthorized'].includes(code)?'Permisos de Storage o RPC insuficientes.':
+      ['404','PGRST202','NoSuchBucket','BucketNotFound'].includes(code)?'Falta el bucket o una función de imágenes; revisa las migraciones pendientes.':
+      ['413','EntityTooLarge'].includes(code)?'El archivo supera el límite de Storage.':'Respuesta de Storage no confirmada.';
+    return new Error('El producto existe, pero no se confirmó el guardado de todas las fotos. '+reason+' Reintenta las fotos de este registro, no vuelvas a crear el producto.');
+  }
   async function entries(product: string, owned=false):Promise<{path:string;blob:Blob}[]> {
     if (!uuid.test(product)) throw new Error('Publicación inválida.');
     try {
@@ -81,13 +92,43 @@ export function createPublicationStorage(token: () => string | null, transport?:
     async upload(user: string, product: string, files: File[]) {
       if (!token() || !uuid.test(user) || !uuid.test(product)) throw new Error('Se requiere sesión válida.');
       if (!files.length || files.length > imageCountLimit) throw new Error('Selecciona entre 1 y 5 imágenes.');
-      const prepared = await Promise.all(files.map(file => prepare(file)));
-      for (const file of prepared) {
-        const path = `${product}/${crypto.randomUUID()}.${file.type === 'image/jpeg' ? 'jpg' : 'png'}`;
-        try {
-          if ((await remote.upload(path, file, file.type)).error || (await remote.attach(product, path)).error) throw new Error();
-        } catch { throw new Error('El producto existe, pero no se confirmó el guardado de todas las fotos. No vuelvas a crear el producto.'); }
-      }
+      const key=`${user}:${product}`;
+      if(inFlight.has(key))throw new Error('Ya se están guardando las imágenes.');
+      inFlight.add(key);
+      try {
+        const prepared = await Promise.all(files.map(file => prepare(file)));
+        let journal=journals.get(key);if(!journal){journal=new Map();journals.set(key,journal);}
+        for(let index=0;index<files.length;index++) {
+          const original=files[index]!,file=prepared[index]!;
+          let item=journal.get(original);
+          if(!item){item={path:`${product}/${crypto.randomUUID()}.${file.type==='image/jpeg'?'jpg':'png'}`,uploaded:false,attempted:false,linked:false};journal.set(original,item);}
+          if(!item.uploaded) {
+            if(item.attempted) {
+              // A lost upload response is uncertain. Read this exact object before retrying.
+              let probe;try{probe=await remote.download(item.path);}catch{throw storageFailure(null);}
+              if(probe.data&&!probe.error){
+                const a=new Uint8Array(await file.arrayBuffer()),b=new Uint8Array(await probe.data.arrayBuffer());
+                if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw storageFailure(null);
+                item.uploaded=true;
+              } else if(String((probe.error as {statusCode?:unknown;status?:unknown}|null)?.statusCode??(probe.error as {status?:unknown}|null)?.status)!=='404')throw storageFailure(probe.error);
+            }
+            if(!item.uploaded){
+              item.attempted=true;
+              let result;try{result=await remote.upload(item.path,file,file.type);}catch{throw storageFailure(null);}
+              if(result.error)throw storageFailure(result.error);
+              item.uploaded=true;
+            }
+          }
+          if(!item.linked){
+            let result;try{result=await remote.attach(product,item.path);}catch{throw storageFailure(null);}
+            if(result.error)throw storageFailure(result.error);
+            item.linked=true; // attach RPC is idempotent for this exact path.
+          }
+        }
+        let result;try{result=await remote.paths(product,true);}catch{throw storageFailure(null);}
+        const linkedPaths:unknown=result.data;
+        if(result.error||!Array.isArray(linkedPaths)||files.some(file=>!linkedPaths.includes(journal!.get(file)!.path)))throw storageFailure(result.error);
+      } finally {inFlight.delete(key);}
     },
     async read(product:string):Promise<Blob[]> {return (await entries(product)).map(item=>item.blob);},
   };

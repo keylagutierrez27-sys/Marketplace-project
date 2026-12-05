@@ -1,8 +1,8 @@
+import {RequestsFrame} from '../../ui/ported/RequestsFrame';
 import { useEffect, useRef, useState } from 'react';
 import { useSession } from '../../app/session.js';
 import { ApiError } from '../../infrastructure/api-client.js';
 import type { Decision, PurchaseRequest } from '../../infrastructure/api-client.js';
-import { statusLabel } from './RequestAction.js';
 export function RequestsView({ direction: chosen = 'sent', changeDirection, open }: { direction?: 'sent' | 'received'; changeDirection?(direction: 'sent' | 'received'): void; open?(id: string): void } = {}) {
   const { actor, api } = useSession();
   const [localDirection, setLocalDirection] = useState<'sent' | 'received'>(chosen);
@@ -36,23 +36,5 @@ export function RequestsView({ direction: chosen = 'sent', changeDirection, open
       } catch { if (mounted.current) setItems([]); }
     } finally { deciding.current = false; if (mounted.current) setDecisionBusy(false); }
   }
-  return <section><div className="page-heading"><p className="eyebrow">TU ACTIVIDAD</p><h1>Mis solicitudes</h1><p>Consulta lo que enviaste y responde al interés en tus publicaciones.</p></div>
-    <div className="heading-row"><div role="group" aria-label="Dirección de solicitudes">
-      <button disabled={decisionBusy} aria-pressed={direction === 'sent'} onClick={() => setDirection('sent')}>Enviadas</button>{' '}
-      <button disabled={decisionBusy} aria-pressed={direction === 'received'} onClick={() => setDirection('received')}>Recibidas</button>
-    </div><button disabled={busy || decisionBusy} onClick={() => setRevision(n => n + 1)}>Actualizar solicitudes</button></div>
-    {busy && <p role="status">Cargando solicitudes…</p>}{error && <p role="alert">{error}</p>}
-    {!busy && !error && !items.length && <p>No hay solicitudes en esta lista.</p>}
-    {!busy && !error && <div className="request-stats" aria-label="Resumen de esta lista">{(['pending', 'accepted', 'rejected'] as const).map(status => <div className="card" key={status}><span>{status === 'pending' ? 'Pendientes' : status === 'accepted' ? 'Aceptadas' : 'Rechazadas'}</span><strong>{items.filter(x => x.status === status).length}</strong><small>En esta lista</small></div>)}</div>}
-    <div className="request-list">{items.map(item => <article className="card request-row" key={item.id}>
-      <div className="request-emblem" aria-hidden="true">↗</div><div className="request-copy"><p className="category">Solicitud de compra</p><h2><span className={`status-badge ${item.status}`}>{statusLabel[item.status]}</span></h2><p className="reference">Producto: {item.product_id}</p>
-      <p className="reference">Solicitud: {item.id}</p><p>Creada: <time dateTime={item.created_at}>{item.created_at}</time></p>
-      {item.decided_at && <p>Decisión: <time dateTime={item.decided_at}>{item.decided_at}</time></p>}</div>
-      <div className="request-actions">{open && <button className="secondary" onClick={() => open(item.id)}>Ver solicitud</button>}
-      {item.seller_id === actor?.user_id && item.status === 'pending' && <>
-        <button disabled={decisionBusy} onClick={() => void decide(item.id, 'accepted')}>Aceptar para continuar</button>{' '}
-        <button disabled={decisionBusy} onClick={() => void decide(item.id, 'rejected')}>Rechazar solicitud</button>
-      </>}</div>
-    </article>)}</div>
-  </section>;
+  return <section>{busy?<h1 className="text-3xl font-extrabold">Mis solicitudes</h1>:<RequestsFrame reqTab={direction} setReqTab={setDirection} busy={decisionBusy} open={id=>open?.(id)} decide={(id,status)=>void decide(id,status)} displayedRequests={items.map(item=>({id:item.id,canDecide:item.seller_id===actor?.user_id&&item.status==='pending',status:item.status==='pending'?'pendiente':item.status==='accepted'?'aceptada':'rechazada',listing_title:`Producto: ${item.product_id}`,listing_price:null,counterpart_name:'Perfil no disponible',counterpart_school:'',selected_date:item.created_at,selected_slot:'',notes:`Solicitud: ${item.id}${item.decided_at?' · Decisión: '+item.decided_at:''}`}))}/>}<button disabled={busy||decisionBusy} className="secondary" onClick={()=>setRevision(n=>n+1)}>Actualizar solicitudes</button>{busy&&<p role="status">Cargando solicitudes…</p>}{error&&<p role="alert">{error}</p>}</section>;
 }
