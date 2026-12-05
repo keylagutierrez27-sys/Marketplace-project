@@ -42,3 +42,21 @@ El bundle Vite expone las tres variables `VITE_*`: son configuración pública y
 Resultado local del 04/12/2026: `node --test tests/docker-production.test.mjs`, **5 aprobadas, 0 fallidas**; `node --check docker/server.mjs`, salida **0**. No son una build Docker ni prueba HTTP del contenedor. En esta revisión no se encontró `docker` en PATH ni Docker Desktop en su ruta habitual; no se instaló nada. Quedan pendientes build Linux, arranque y smoke del contenedor, escaneo de imagen, digest de bases, conexión real, aceptación RLS, límites de recursos y publicación. No se modificaron tareas ni se afirmó producción lista/segura por esas comprobaciones.
 
 Fuentes: [Docker: argumentos y secretos](https://docs.docker.com/build/building/variables/), [Railway: Dockerfiles](https://docs.railway.com/builds/dockerfiles), [Variables](https://docs.railway.com/variables), [Monorepos](https://docs.railway.com/deployments/monorepo). La configuración sigue el contrato actual de `config/environment.mjs`, `apps/web/vite.config.ts` y la composición Express existente.
+
+
+## Desarrollo local contra la API HTTPS — corrección CORS 2026-12-04
+
+La topología anterior de mismo origen sigue siendo el valor predeterminado. Si Vite local llama directamente a Railway, la petición GET /api/v1/session con Authorization/JSON requiere preflight. Se añade una excepción **opt-in solo para un servicio de desarrollo**, sin habilitar CORS de producción ni modificar Supabase.
+
+Variables nuevas de runtime del servicio API de desarrollo (no variables VITE ni build args):
+
+| Variable | Configuración del caso confirmado |
+|---|---|
+| UNIMARKET_DEPLOYMENT_ENV | development |
+| UNIMARKET_DEV_CORS_ORIGINS | http://127.0.0.1:5173 |
+
+La segunda admite una lista separada por comas de hasta cinco orígenes loopback exactos, con puerto; sin wildcard, rutas, credenciales ni parámetros. localhost y 127.0.0.1 son orígenes distintos y no se permiten implícitamente. Si hay lista pero la primera variable no es development, el proceso se detiene. No activar estas variables en un servicio realmente productivo. NODE_ENV=production del build Docker no identifica por sí solo si el servicio es el entorno dedicado de desarrollo; debe confirmarlo la operadora. El texto production en un dominio generado tampoco lo demuestra.
+
+Middleware en composición bajo /api/v1, antes del parseo/routers/Auth; preflight permitido 204, orígenes desconocidos 403, métodos GET/HEAD/POST/PATCH y solo Authorization/Content-Type. Respuesta con origen exacto, Vary y no-store; sin Access-Control-Allow-Credentials. CORS no reemplaza Auth/RLS. Sin configuración no se añaden cabeceras CORS, y se conserva la aplicación del mismo host detrás de TLS. Assets y adaptador CORS Workers no cambian.
+
+[Diagnóstico y evidencia](../testing/evidencias/cors-desarrollo-2026-12-04.md). Requiere publicar el código revisado en el servicio de desarrollo y configurarlo allí para cambiar la respuesta remota; este trabajo no hace commit/push ni redeploy. No se cambia la validación HTTPS de VITE_API_BASE_URL.

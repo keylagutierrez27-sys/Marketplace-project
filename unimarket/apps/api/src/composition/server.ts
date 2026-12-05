@@ -1,4 +1,5 @@
 import { createApp, createApiDependencies } from './app.js';
+import {readDevelopmentCors} from './development-cors.js';
 import { createNodeDocs } from './node-docs.js';
 import { readSupabaseConfiguration } from '../../../../config/environment.mjs';
 
@@ -9,7 +10,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
   throw new Error('PORT debe ser un entero entre 1 y 65535.');
 }
 
-const server = createApp(createApiDependencies(configuration), createNodeDocs()).listen(port, '127.0.0.1', () => {
+const server = createApp(createApiDependencies(configuration), createNodeDocs(), {developmentOrigins:readDevelopmentCors(process.env)}).listen(port, '127.0.0.1', () => {
   console.info(`UniMarket API local: http://127.0.0.1:${port}/api/v1/health`);
 });
 
