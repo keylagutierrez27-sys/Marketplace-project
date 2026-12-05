@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "origin": "http://127.0.0.1:5173",
+  "endpoint": "https://marketplace-project-production-91a162e6.up.railway.app/api/v1/session",
+  "remoteProbe": {
+    "method": "OPTIONS",
+    "attempts": 1,
+    "credentials": false,
+    "bodyRecorded": false,
+    "status": 200,
+    "exactOriginAllowed": false,
+    "authorizationHeaderAllowed": false,
+    "contentTypeHeaderAllowed": false
+  },
+  "localTests": {
+    "targetedPassed": 15,
+    "technicalPassed": 97,
+    "typecheckExitCode": 0,
+    "apiBuildExitCode": 0,
+    "fullVerifyExecuted": false
+  },
+  "railwayFixDeployed": false,
+  "supabaseQueried": false,
+  "sqlExecuted": false,
+  "T034Changed": false
+}

@@ -1,4 +1,5 @@
 import express from 'express';
+import {developmentCors} from './development-cors.js';
 import type { Router } from 'express';
 import { createAccess } from '../modules/users/public.js';
 import type { AccessPorts } from '../modules/users/application/access-ports.js';
@@ -41,10 +42,11 @@ export function createApiDependencies(configuration: SupabaseRequestConfiguratio
   };
 }
 
-export function createApp(dependencies?: ApiDependencies, docs?: Router, options: { catalogCache?: CatalogCache | null } = {}) {
+export function createApp(dependencies?: ApiDependencies, docs?: Router, options: { catalogCache?: CatalogCache | null; developmentOrigins?: readonly string[] } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(noStore);
+  if(options.developmentOrigins?.length)app.use('/api/v1',developmentCors(options.developmentOrigins));
   app.use(express.json({ limit: '64kb' }));
   if (docs) app.use(docs);
 

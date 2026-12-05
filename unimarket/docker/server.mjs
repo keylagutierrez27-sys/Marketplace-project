@@ -1,6 +1,7 @@
 import express from 'express';
 import { fileURLToPath } from 'node:url';
 import { createApp, createApiDependencies } from '../apps/api/dist/composition/app.js';
+import {readDevelopmentCors} from '../apps/api/dist/composition/development-cors.js';
 import { createNodeDocs } from '../apps/api/dist/composition/node-docs.js';
 import { readSupabaseConfiguration } from '../config/environment.mjs';
 
@@ -12,7 +13,7 @@ if (process.env.UNIMARKET_ENV_SOURCE !== 'process' ||
 const port = Number(process.env.PORT ?? 8080);
 if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT inválido.');
 const configuration = readSupabaseConfiguration('api');
-const api = createApp(createApiDependencies(configuration), createNodeDocs());
+const api = createApp(createApiDependencies(configuration), createNodeDocs(), {developmentOrigins:readDevelopmentCors(process.env)});
 const app = express();
 app.disable('x-powered-by');
 app.use((_request, response, next) => {
