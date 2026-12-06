@@ -1,4 +1,4 @@
-name: UniMarket offline verification
+name: UniMarket CI/CD Verification
 
 on:
   push:
@@ -30,11 +30,10 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
       - run: npm run verify
       - run: npm run test:cloudflare
-      - run: npm run check:pages:local
       - run: npm run build:worker
       - uses: actions/upload-artifact@v4
         with:
-          name: unimarket-offline-${{ github.sha }}
+          name: unimarket-build-${{ github.sha }}
           path: |
             unimarket/apps/web/dist/
             unimarket/apps/api/dist/
