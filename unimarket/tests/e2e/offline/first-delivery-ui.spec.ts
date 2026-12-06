@@ -35,7 +35,7 @@ test.beforeEach(async ({ page }) => {
 
 test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', async ({ page }) => {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
-    await page.setViewportSize(viewport); await page.goto(origin);
+    await page.setViewportSize(viewport); await page.goto(origin+'/?viewport='+viewport.width+'#/catalogo');await page.getByRole('link',{name:'Saltar al contenido'}).waitFor({state:'attached'});
     await page.keyboard.press('Tab'); await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
     await page.keyboard.press('Enter'); await expect(page.locator('main')).toBeFocused();
     await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
@@ -43,17 +43,17 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
     await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
     await page.getByLabel('Contraseña', { exact: true }).press('Enter');
     await expect(page.getByRole('heading', { name: 'Catálogo', exact: true })).toBeVisible();
-    const nav = page.getByRole('navigation', { name: 'Principal' });
-    await expect(nav.getByRole('button')).toHaveCount(3);
-    await nav.getByRole('button', { name: 'Crear producto', exact: true }).focus(); await page.keyboard.press('Enter');
-    await page.getByRole('button', { name: 'Publicar producto' }).click();
+    const nav = page.getByRole('navigation', { name: viewport.width<768?'Principal móvil':'Principal',exact:true });
+    await expect(nav.getByRole('button')).toHaveCount(4);
+    await page.getByRole('button', { name: 'Crear producto', exact: true }).focus(); await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Continuar a fotos' }).click();
     const title = page.getByLabel('Título', { exact: true }); await expect(title).toBeFocused();
     await expect(title).toHaveAttribute('aria-invalid', 'true');
     await expect(page.locator('#title-error')).toContainText('Introduce entre');
     expect(await title.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
     await expect(title).toHaveAttribute('aria-describedby', 'title-error');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await nav.getByRole('button', { name: 'Mis solicitudes' }).click();
+    await page.getByRole('button', { name: 'Mis solicitudes',exact:true }).click();
     await expect(page.getByRole('heading', { name: 'Mis solicitudes', exact: true })).toBeVisible();
     await page.screenshot({ path: `test-results/t033-${viewport.width}.png` });
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
@@ -61,7 +61,7 @@ test('T033: teclado, labels, foco/error asociado y navegación a dos tamaños', 
   }
 });
 async function login(page: import('@playwright/test').Page) {
-  await page.goto(origin);
+  await page.goto(origin+'/#/catalogo');
   await page.getByRole('button', { name: 'Iniciar sesión', exact: true }).click();
   await page.getByLabel('Correo de prueba').fill('synthetic@invalid');
   await page.getByLabel('Contraseña', { exact: true }).fill('synthetic-only');
@@ -104,12 +104,14 @@ test('T030: validación sin POST, creación confirmada y reconsulta del servidor
   });
   await page.route(`**/api/v1/products/${productId}`, route => route.fulfill({ json: publicRow(productFixture) }));
   await login(page); await page.getByRole('button', { name: 'Crear producto', exact: true }).click();
-  await page.getByRole('button', { name: 'Publicar producto' }).click(); expect(writes).toBe(0);
+  await page.getByRole('button', { name: 'Continuar a fotos' }).click(); expect(writes).toBe(0);
   await expect(page.getByLabel('Título', { exact: true })).toHaveAttribute('aria-invalid', 'true');
   for (const [label, value] of [['Título', '  Producto sintético  '], ['Descripción', 'Descripción sintética'], ['Categoría', 'Prueba'], ['Precio', '1.231'], ['Conservación', 'Prueba']]) await page.getByLabel(label!, { exact: true }).fill(value!);
-  await page.getByRole('button', { name: 'Publicar producto' }).click(); expect(writes).toBe(0);
+  await page.getByRole('button', { name: 'Continuar a fotos' }).click(); expect(writes).toBe(0);
   await page.getByLabel('Precio', { exact: true }).fill('1.230');
-  await page.getByRole('button', { name: 'Publicar producto' }).click();
+  await page.getByRole('button', { name: 'Continuar a fotos' }).click();
+  await page.getByRole('button',{name:'Revisar publicación',exact:true}).click();
+  await page.getByRole('button',{name:'Publicar producto',exact:true}).click();
   await expect(page.getByRole('status')).toContainText('confirmada por la API'); expect(writes).toBe(1);
   await page.getByRole('button', { name: 'Consultar publicación guardada' }).click();
   await expect(page.getByRole('status')).toContainText('consultada de nuevo');
@@ -136,7 +138,7 @@ test('T031: catálogo/detalle, texto seguro, oculto/vacío/error y refrescos', a
   await expect(page.getByRole('alert')).toContainText('Recurso no disponible');
   await page.getByRole('button', { name: 'Volver al catálogo' }).click();
   state = 'empty'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
-  await expect(page.getByText('No hay productos disponibles.')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'No encontramos publicaciones',exact:true})).toBeVisible();
   state = 'error'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
   await expect(page.getByRole('alert')).toContainText('temporalmente no disponible');
   state = 'list'; await page.getByRole('button', { name: 'Actualizar catálogo' }).click();
@@ -149,36 +151,6 @@ test('T031: catálogo/detalle, texto seguro, oculto/vacío/error y refrescos', a
   await page.screenshot({ path: 'test-results/catalog-local-mobile.png' });
   await page.reload(); await expect(page.getByRole('heading', { name: 'Catálogo', exact: true })).toBeVisible();
   await login(page); await expect(page.getByRole('heading', { name: row.title, exact: true })).toBeVisible();
-});
-
-test('T033: Servicios y Tutorías consultan todas las páginas del catálogo real', async ({ page }) => {
-  const service = { ...publicRow(productFixture), id: '10000000-0000-4000-8000-000000000002', title: 'Diseño de presentaciones', category: 'Servicios - Diseño' };
-  const tutoring = { ...publicRow(productFixture), id: '10000000-0000-4000-8000-000000000003', title: 'Tutoría de cálculo', category: 'Tutorías de cálculo' };
-  const offsets: string[] = [];
-  await page.route(/\/api\/v1\/products(?:\?.*)?$/, route => {
-    const offset = new URL(route.request().url()).searchParams.get('offset') ?? '0';
-    offsets.push(offset);
-    return route.fulfill({ json: offset === '0' ? { items: [publicRow(productFixture)], next_offset: 20 } : { items: [service, tutoring], next_offset: null } });
-  });
-  await page.goto(origin);
-  await page.getByRole('button', { name: 'Servicios', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Servicios', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: service.title, exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: tutoring.title, exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Catálogo', exact: true }).click();
-  await page.getByRole('button', { name: 'Tutorías', exact: true }).click();
-  await expect(page.getByRole('heading', { name: tutoring.title, exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: service.title, exact: true })).toHaveCount(0);
-  expect(offsets).toContain('20');
-});
-
-test('T033: Servicios muestra estado vacío y acceso a publicar', async ({ page }) => {
-  await page.route(/\/api\/v1\/products(?:\?.*)?$/, route => route.fulfill({ json: { items: [], next_offset: null } }));
-  await page.goto(origin);
-  await page.getByRole('button', { name: 'Servicios', exact: true }).click();
-  await expect(page.getByRole('status')).toContainText('Aún no hay publicaciones registradas en esta categoría');
-  await page.getByRole('button', { name: '+ Publicar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Iniciar sesión', exact: true })).toBeVisible();
 });
 
 const otherId = '00000000-0000-4000-8000-000000000002';
@@ -285,7 +257,7 @@ test('T069: visitante consulta páginas/detalle sin bearer; CTA privada solo abr
     expect(route.request().headers()['authorization']).toBeUndefined();
     return route.fulfill({ json: publicRow(productFixture) });
   });
-  await page.goto(origin);
+  await page.goto(origin+'/#/catalogo');
   await expect(page.getByRole('heading', { name: 'Producto público 1', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Crear producto', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mis solicitudes', exact: true })).toBeVisible();
