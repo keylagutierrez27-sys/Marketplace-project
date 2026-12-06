@@ -31,7 +31,6 @@ export function RequestDetail({ id, back }: { id: string; back(): void }) {
       <p>{item.status === 'pending' ? 'La solicitud está pendiente de respuesta del propietario.' : item.status === 'accepted' ? 'El propietario aceptó continuar. No hay pago ni venta confirmada.' : 'El propietario rechazó la solicitud.'}</p>
       {mode === 'synthetic' && <p className="callout">Resultado sintético en memoria. No es una operación real.</p>}
       <dl><dt>Referencia de solicitud</dt><dd>{item.id}</dd><dt>Publicación vinculada</dt><dd>{item.product_id}</dd><dt>Creación</dt><dd><time dateTime={item.created_at}>{item.created_at}</time></dd>{item.decided_at && <><dt>Decisión registrada</dt><dd><time dateTime={item.decided_at}>{item.decided_at}</time></dd></>}</dl>
-      {mode!=='synthetic'&&item.status==='accepted'&&<a className="button" href={`#/acuerdos/${item.id}`}>Gestionar acuerdo y pago P2P</a>}
       <p className="muted">La referencia permite consultar la solicitud aunque la publicación deje de estar visible.</p>
       {item.seller_id === actor?.user_id && item.status === 'pending' && <div className="request-actions"><button disabled={busy} onClick={() => void decide('accepted')}>Aceptar para continuar</button><button className="secondary" disabled={busy} onClick={() => void decide('rejected')}>Rechazar solicitud</button></div>}
     </article>}

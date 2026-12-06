@@ -58,7 +58,7 @@ test('composición única: routers/casos reales, infraestructura doble y no-stor
       headers: { ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}), 'Content-Type': 'application/json' },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
-    assert.equal(response.headers.get('cache-control'), body===undefined&&/^\/products(?:\/[^/?]+)?$/.test(path)&&response.status===200?'public, max-age=0, must-revalidate':'no-store');
+    assert.equal(response.headers.get('cache-control'), 'no-store');
     assert.equal(response.headers.get('x-powered-by'), null);
     return { status: response.status, data: await response.json() };
   }

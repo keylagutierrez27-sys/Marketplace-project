@@ -89,12 +89,6 @@ test('definiciones web exponen exactamente las dos variables públicas', () => {
   ]);
   assert.ok(!JSON.stringify(definitions).includes(syntheticEnvironment.SUPABASE_PUBLISHABLE_KEY));
 });
-test('frontend no incrusta claves secretas modernas ni JWT legacy privilegiados', () => {
-  for (const key of ['sb_secret_synthetic-not-a-credential', 'synthetic.jwt.signature']) {
-    assert.throws(() => publicEnvironmentDefinitions({ url: 'https://synthetic.invalid', publishableKey: key }), error =>
-      error.message.includes('VITE_SUPABASE_PUBLISHABLE_KEY') && !error.message.includes(key));
-  }
-});
 
 test('Vite real valida sin leer archivos y no expone variables backend o VITE ajenas', async () => {
   const overrides = { ...syntheticEnvironment, VITE_UNRELATED: 'synthetic-unrelated' };

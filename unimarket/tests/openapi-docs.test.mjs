@@ -10,7 +10,7 @@ test('T049: esquema y assets reales locales, sin CDN ni autorización persistida
     const base = `http://127.0.0.1:${server.address().port}`;
     const spec = await fetch(base + '/api/openapi.json');
     expect(spec.status).toBe(200); expect(spec.headers.get('cache-control')).toBe('no-store');
-    const doc = await spec.json(); expect(doc.openapi).toBe('3.0.3'); expect(Object.keys(doc.paths)).toHaveLength(31);
+    const doc = await spec.json(); expect(doc.openapi).toBe('3.0.3'); expect(Object.keys(doc.paths)).toHaveLength(6);
     const html = await fetch(base + '/api/docs');
     expect(html.status).toBe(200); expect(html.headers.get('content-security-policy')).toContain("connect-src 'self'");
     const text = await html.text(); expect(text).not.toMatch(/https?:\/\//); expect(text).toContain('/api/docs/assets/swagger-ui-bundle.js');

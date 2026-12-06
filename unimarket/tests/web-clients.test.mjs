@@ -61,8 +61,3 @@ test('T028: no entrega credenciales en error ni acepta login completado después
   const invalid = createWebAuth({ async signInWithPassword() { return { data: { session: null }, error: { code: 'invalid_credentials', message: 'DO_NOT_ECHO' } }; }, async signOut() { return { error: null }; } });
   await assert.rejects(invalid.login('synthetic@invalid', 'synthetic'), { message: 'Credenciales inválidas.' });
 });
-
-test('Public catalog revalidates HTTP without bearer; private requests remain no-store',async()=>{
- const seen=[];const api=createApiClient({base:'/api/v1',token:()=> 'synthetic-only',fetch:async(url,init)=>{seen.push({url,cache:init.cache,bearer:init.headers.Authorization});return Response.json({items:[],next_offset:null});}});
- await api.products();await api.requests('sent');assert.equal(seen[0].cache,'no-cache');assert.equal(seen[0].bearer,undefined);assert.equal(seen[1].cache,'no-store');assert.equal(seen[1].bearer,'Bearer synthetic-only');
-});

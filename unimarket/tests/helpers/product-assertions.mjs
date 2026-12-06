@@ -54,8 +54,7 @@ export function assertNoProductWrite(before, after, insertCalls) {
 
 export function assertProductObservation(item, observation) {
   check(observation.status === item.status, 'Estado HTTP de producto incorrecto.');
-  const publicSuccess=['list','detail'].includes(item.kind)&&observation.status===200;
-  check(observation.cacheControl === (publicSuccess?'public, max-age=0, must-revalidate':'no-store'), 'Política de caché de producto incorrecta: solo lecturas públicas exitosas permiten revalidación.');
+  check(observation.cacheControl === 'no-store', 'Respuesta autenticada debe usar no-store.');
   if (item.kind === 'create') {
     assertProductDto(observation.body, { ...item.expectedInput, owner_id: item.actorId });
     check(observation.insertCalls.length === 1 && keys(observation.insertCalls[0], productFields),
