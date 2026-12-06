@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: unimarket
+
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,8 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version-file: .nvmrc
+          node-version-file: unimarket/.nvmrc
           cache: npm
+          cache-dependency-path: unimarket/package-lock.json
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -31,80 +36,9 @@ jobs:
         with:
           name: unimarket-offline-${{ github.sha }}
           path: |
-            apps/web/dist/
-            apps/api/dist/
-            apps/api/generated/openapi.json
-            apps/api/dist-worker/
-            coverage/jest/
+            unimarket/apps/web/dist/
+            unimarket/apps/api/dist/
+            unimarket/apps/api/generated/openapi.json
+            unimarket/apps/api/dist-worker/
+            unimarket/coverage/jest/
           if-no-files-found: error
-
-  # No deployment unless explicitly enabled AND approved public configuration exists.
-  release-pages:
-    needs: verify
-    if: ${{ !cancelled() && needs.verify.result == 'success' && github.event_name == 'push' && github.event.repository.fork == false && github.ref == 'refs/heads/main' && vars.UNIMARKET_PAGES_DEPLOY_ENABLED == 'approved' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: pages-development
-    env:
-      UNIMARKET_ENV_SOURCE: process
-      UNIMARKET_RELEASE_APPROVED: ${{ vars.UNIMARKET_RELEASE_APPROVED }}
-      UNIMARKET_WEB_ORIGIN: ${{ vars.UNIMARKET_WEB_ORIGIN }}
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci --ignore-scripts
-      - run: node scripts/pages-release.mjs build
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unimarket-pages-${{ github.sha }}
-          path: apps/web/dist/
-          if-no-files-found: error
-
-  deploy-pages:
-    needs: [verify, release-pages]
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs['release-pages'].result == 'success' && github.event_name == 'push' && github.event.repository.fork == false && github.ref == 'refs/heads/main' && vars.UNIMARKET_PAGES_DEPLOY_ENABLED == 'approved' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment: pages-development
-    concurrency:
-      group: unimarket-pages-development
-      cancel-in-progress: false
-    env:
-      UNIMARKET_ENV_SOURCE: process
-      UNIMARKET_RELEASE_APPROVED: ${{ vars.UNIMARKET_RELEASE_APPROVED }}
-      UNIMARKET_WEB_ORIGIN: ${{ vars.UNIMARKET_WEB_ORIGIN }}
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
-      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - uses: actions/download-artifact@v4
-        with:
-          name: unimarket-pages-${{ github.sha }}
-          path: apps/web/dist/
-      - run: node scripts/pages-release.mjs check
-      - name: Validate Pages project name
-        env:
-          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
-        shell: bash
-        run: '[[ "$PAGES_PROJECT" =~ ^[a-z0-9][a-z0-9-]{0,57}$ ]]'
-      # T064: leave disabled until permissions, API HTTPS/CORS/Auth and CI evidence exist.
-      - uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          quiet: true
-          command: pages deploy apps/web/dist --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT }} --branch=main
