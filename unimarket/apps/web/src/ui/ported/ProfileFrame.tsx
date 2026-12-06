@@ -2,7 +2,7 @@ import type {ReactNode} from 'react';
 import {BookOpen,Pencil,Star} from 'lucide-react';
 import {getInitials,formatSoles} from './format';
 import type {ReviewItem} from './types';
-export function ProfileFrame({user,publicationCount,myListings,reviews,editor,onEdit,onOwn,editable=true,title='Mi perfil',reviewsAvailable=true}:{user:{first_name:string;last_name:string;school:string;email:string;rating_avg:number|null;completed_agreements:number|null};publicationCount:number|null;myListings:{id:string;title:string;price:string|null;status:string;image?:ReactNode}[];reviews:ReviewItem[];editor:ReactNode;onEdit():void;onOwn():void;editable?:boolean;title?:string;reviewsAvailable?:boolean}){return (
+export function ProfileFrame({user,publicationCount,myListings,reviews,editor,onEdit,onOwn,editable=true,title='Mi perfil',reviewsAvailable=true,listingsAvailable=true,avatar}:{user:{first_name:string;last_name:string;school:string;email:string;rating_avg:number|null;completed_agreements:number|null};publicationCount:number|null;myListings:{id:string;title:string;price:string|null;status:string;image?:ReactNode}[];reviews:ReviewItem[];editor:ReactNode;onEdit():void;onOwn():void;editable?:boolean;title?:string;reviewsAvailable?:boolean;listingsAvailable?:boolean;avatar?:ReactNode}){return (
 
             <div className="space-y-6">
               <div>
@@ -14,7 +14,7 @@ export function ProfileFrame({user,publicationCount,myListings,reviews,editor,on
                 <div className="flex flex-wrap items-center justify-between gap-6">
                   <div className="flex items-center gap-4">
                     <span className="w-16 h-16 rounded-full bg-[#6B1222] text-white font-display text-2xl font-bold flex items-center justify-center">
-                      {getInitials(`${user.first_name} ${user.last_name}`)}
+                      {avatar??getInitials(`${user.first_name} ${user.last_name}`)}
                     </span>
                     <div>
                       <h2 className="font-display text-xl font-bold text-[#2D161A]">
@@ -60,15 +60,16 @@ export function ProfileFrame({user,publicationCount,myListings,reviews,editor,on
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <section className="bg-white rounded-2xl border border-[#E8DFD3] p-5 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h3 className="font-display text-lg font-bold text-[#2D161A]">Mis publicaciones recientes</h3>
-                    <button
+                    <h3 className="font-display text-lg font-bold text-[#2D161A]">{editable?'Mis publicaciones recientes':'Publicaciones'}</h3>
+                    {editable&&<button
                       type="button"
                       onClick={onOwn}
                       className="text-xs font-bold text-[#6B1222] hover:underline cursor-pointer"
                     >
                       Ver todas
-                    </button>
+                    </button>}
                   </div>
+                  {!listingsAvailable&&<p className="text-sm text-[#6E5659]">No se consultó una lista de publicaciones en esta ventana. {editable?'Usa Ver todas para consultar tus productos.':'Consulta el catálogo para explorar publicaciones disponibles.'}</p>}
                   {myListings.slice(0, 3).map((item) => (
                     <div
                       key={item.id}

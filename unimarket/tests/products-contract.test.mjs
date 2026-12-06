@@ -33,7 +33,7 @@ function expectedObservation(item) {
       ? { code: 'bad_request', message: 'Solicitud mal formada.' } : { code: 'not_found', message: 'Recurso no encontrado.' } },
   };
   return {
-    status: 200, cacheControl: 'no-store', body: item.kind === 'detail' ? publicRow(item.expectedRows[0]) : { items: item.expectedRows.map(publicRow), next_offset: null },
+    status: 200, cacheControl: 'public, max-age=0, must-revalidate', body: item.kind === 'detail' ? publicRow(item.expectedRows[0]) : { items: item.expectedRows.map(publicRow), next_offset: null },
     repeatIds: item.expectedRows.map(row => row.id),
   };
 }

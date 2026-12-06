@@ -9,6 +9,11 @@ export default {
   transform: {},
   injectGlobals: false,
   testMatch: [
+    '<rootDir>/tests/new-modules.test.mjs',
+    '<rootDir>/tests/trust-reviews.test.mjs',
+    '<rootDir>/tests/operations-http.test.mjs',
+    '<rootDir>/tests/transaction-domain.test.mjs',
+    '<rootDir>/tests/account-vertical.test.mjs',
     '<rootDir>/tests/home-products.test.mjs',
     '<rootDir>/tests/jest-bootstrap.test.mjs',
     '<rootDir>/tests/http-foundation.test.mjs',
@@ -28,7 +33,7 @@ export default {
   cacheDirectory: '<rootDir>/test-results/jest-cache',
   collectCoverage: false, // Enabled explicitly by test:coverage; no approved threshold yet.
   coverageProvider: 'v8',
-  collectCoverageFrom: ['apps/api/dist/modules/{users,catalog,agreements}/**/*.js'],
+  collectCoverageFrom: ['apps/api/dist/modules/{users,catalog,tutoring,agreements,payments,trust,notifications,administration}/**/*.js'],
   coverageDirectory: '<rootDir>/coverage/jest',
   coverageReporters: ['text-summary', 'json', 'json-summary', 'lcov', 'html'],
   watchman: false,

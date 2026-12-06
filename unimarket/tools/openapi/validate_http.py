@@ -16,19 +16,30 @@ try:
         parsed = urlsplit(capture['path'])
         matches = [(path, re.fullmatch(re.sub(r'\{[^}]+\}', r'([^/]+)', path), parsed.path)) for path in doc['paths']]
         matches = [(path, match) for path, match in matches if match]
+        if parsed.path in doc['paths']:
+            matches = [(path, match) for path, match in matches if path == parsed.path]
         require(len(matches) == 1, 'unmapped_route')
         path, match = matches[0]
         method = capture['method'].lower()
         require(method in doc['paths'][path], 'unmapped_method')
         op = doc['paths'][path][method]
         observed.add((method, path))
-        expected_security = [] if method == 'get' and path in ['/products', '/products/{id}'] else [{'bearerAuth': []}]
+        expected_security = [] if method == 'get' and path in ['/products', '/products/{id}', '/profiles/{id}', '/profiles/{id}/reputation', '/categories', '/tutoring/availability'] else [{'bearerAuth': []}]
         require(op.get('security', doc['security']) == expected_security, 'security_mismatch')
-        require(capture['cache_control'] == 'no-store', 'cache_mismatch')
+        expected_cache = 'public, max-age=0, must-revalidate' if method == 'get' and path in ['/products', '/products/{id}'] and capture['status'] in [200, 304] else 'no-store'
+        require(capture['cache_control'] == expected_cache, 'cache_mismatch')
         status = str(capture['status'])
         require(status in op['responses'], 'undocumented_status')
-        schema = op['responses'][status]['content']['application/json']['schema']
-        profile.instance(schema, capture['response'])
+        if status == '304':
+            require(capture['response'] is None, 'unexpected_304_body')
+        else:
+            if path == '/admin/report.xlsx' and status == '200':
+                import base64
+                content = base64.b64decode(capture['response'], validate=True)
+                require(len(content) < 1000000 and content.startswith(b'PK\x03\x04'), 'invalid_xlsx_capture')
+            else:
+                schema = op['responses'][status]['content']['application/json']['schema']
+                profile.instance(schema, capture['response'])
         if capture['status'] < 400:
             query = parse_qs(parsed.query)
             names = re.findall(r'\{([^}]+)\}', path)

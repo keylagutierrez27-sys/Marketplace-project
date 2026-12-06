@@ -1,0 +1,390 @@
+{
+  "date": "2026-12-06",
+  "target": "UniMarket Desarrollo",
+  "project_ref": "ogyjoclxktnhadovvlja",
+  "channel": "authenticated Supabase CLI db query with explicit --remote reference",
+  "application": "Previous six files preserved; reviews and dedicated business-conflict upgrade, then authority/incidents/administration/tutoring applied incrementally after isolated SQL tests. No blanket db push.",
+  "files": [
+    {
+      "path": "supabase/candidates/20261205000100_missing_owner_image_rpcs.sql",
+      "sha256": "8b684f1c2968d13542eea17f94bae41c4c2311733d668b54b861ad5e258eb372"
+    },
+    {
+      "path": "supabase/candidates/20261205000300_product_owner_availability.sql",
+      "sha256": "49357fa237b19eeb99e9ad24c64edeab33c18bbce2c88566b038536e456ded06"
+    },
+    {
+      "path": "supabase/candidates/20261205000200_account_profile_receiver.sql",
+      "sha256": "6fa810889af55c8be54b3184347d6ffa6ac3dbcf273f2b673fdf35aef1e159f9"
+    },
+    {
+      "path": "supabase/candidates/20261205000400_private_profile_avatars.sql",
+      "sha256": "399bd963d2ad2396c118af04eb855df0ddb39f321c6ccd6ad2c8faa7405ab456"
+    },
+    {
+      "path": "supabase/candidates/20261205000500_request_notifications.sql",
+      "sha256": "9ec855d8944921bb2f3a9b2f7d79e01f3b512322e38540b3c0cd7d2d75020843"
+    },
+    {
+      "path": "supabase/candidates/20261206000100_operations.sql",
+      "sha256": "1097d285b7052e58ef0bd2b6de1d64b3f85d70f2dc7b6e0fb6a8bd6260f3c0eb"
+    },
+    {
+      "path": "supabase/candidates/20261206000200_reviews.sql",
+      "sha256": "bdedb1181203b6d68460fa50744e50c25aaf94595aab10e8fb758280d08cd3b4",
+      "applied": true
+    },
+    {
+      "path": "supabase/candidates/20261206000300_review_business_conflicts.sql",
+      "sha256": "9fa9d395540a1a98a6bedd8aa126745578a5362fb3bf06cc09ed315bf6646755",
+      "applied": true
+    },
+    {
+      "path": "supabase/candidates/20261206000400_administration_authority.sql",
+      "sha256": "f62be007c62c00cd4cf85a82b38800e9abfecd90cd085702ca6295432b36740b"
+    },
+    {
+      "path": "supabase/candidates/20261206000500_incidents.sql",
+      "sha256": "3d1acdc631205b1deacf1e9c61ead2ed4c1f8ed967a792a17658e84b24ce9959"
+    },
+    {
+      "path": "supabase/candidates/20261206000600_administration_commands.sql",
+      "sha256": "37460d4cf79faebdeea81be5787f634bd78bcca92e221968dc99c6326caa2fd5"
+    },
+    {
+      "path": "supabase/candidates/20261206000700_tutoring.sql",
+      "sha256": "bfe8392e1833fab8a2788aee70c231a3623aff5cda4782e91d41f02f9eafcdda"
+    }
+  ],
+  "verified": {
+    "operation_table": true,
+    "attempt_table": true,
+    "command_rpc": true,
+    "command_authenticated_execute": true,
+    "command_anon_execute": false,
+    "receipt_bucket_private": true,
+    "operation_tables_rls": true,
+    "operation_function_bodies_match_candidate": true,
+    "operation_function_bodies_compared": 5
+  },
+  "previous_real_metadata": {
+    "private_tables_with_rls": 6,
+    "private_tables_direct_select_for_anon_or_authenticated": false,
+    "bucket_ids": [
+      "unimarket-publications",
+      "unimarket-avatars",
+      "unimarket-receipts"
+    ],
+    "all_buckets_private": true,
+    "bucket_size_limit_bytes": 5242880,
+    "bucket_mime_types": [
+      "image/jpeg",
+      "image/png"
+    ]
+  },
+  "limits": [
+    "No production changes or deployment",
+    "Real API/Auth/JWT/RPC/Storage acceptance uses explicitly labeled temporary fixtures; browser E2E intercepts API",
+    "No bank verification or money transfer",
+    "T034 historical run unchanged",
+    "Services/tutoring listing catalog and original remaining SDD gates are not certified by reservation support",
+    "No real administrator assigned; temporary MFA fixture only"
+  ],
+  "reviews": {
+    "rls": true,
+    "direct_api_table_read": false,
+    "authenticated_write_rpc": true,
+    "anonymous_write_rpc": false,
+    "public_aggregate_rpc": true,
+    "idempotent_reapplication": true
+  },
+  "live_reviews_acceptance": {
+    "passed": true,
+    "cleanup": true,
+    "checks": [
+      "incomplete_operation_rejected",
+      "outsider_rating_rejected",
+      "unlinked_seller_and_outsider_receipt_denied",
+      "linked_receiver_only_private_receipt",
+      "one_immutable_rating_per_participant",
+      "public_aggregate_from_completed_fixture"
+    ],
+    "scope": "Real local API + Supabase Auth/JWT/RPC/Storage, synthetic labeled fixtures; no bank verification; frontend UI E2E uses intercepted API"
+  },
+  "modules_audit": {
+    "functions": [
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_admin_access",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_admin_command",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_admin_snapshot",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_attach_incident_file",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": true,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_categories",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_incident",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_own_incidents",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_own_reservations",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_report_incident",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_reservation",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": true,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_tutor_availability",
+        "safe_path": true
+      },
+      {
+        "anonymous_execute": false,
+        "authenticated_execute": true,
+        "definer": true,
+        "name": "unimarket_tutoring_command",
+        "safe_path": true
+      }
+    ],
+    "incident_bucket": {
+      "limit_bytes": 5242880,
+      "mime": [
+        "image/jpeg",
+        "image/png"
+      ],
+      "private": true
+    },
+    "storage_policy_inventory": [
+      {
+        "command": "d",
+        "definition_hash": "1cce258c4e7e213ba9de11f6be3e1919",
+        "name": "unimarket_avatar_delete"
+      },
+      {
+        "command": "a",
+        "definition_hash": "857d443d445bbe758dc8ee0619fce985",
+        "name": "unimarket_avatar_insert"
+      },
+      {
+        "command": "r",
+        "definition_hash": "3634210e7a4f6b154d15ab7f88950326",
+        "name": "unimarket_avatar_read"
+      },
+      {
+        "command": "d",
+        "definition_hash": "a203293d78ffb0221a7e62d8cfd8b67d",
+        "name": "unimarket_images_delete"
+      },
+      {
+        "command": "a",
+        "definition_hash": "8d57171ef35d49e2cc3578ebe9c84fc4",
+        "name": "unimarket_images_insert"
+      },
+      {
+        "command": "r",
+        "definition_hash": "7a3d12e9cc628ab794a9c8af225c852a",
+        "name": "unimarket_images_read"
+      },
+      {
+        "command": "a",
+        "definition_hash": "f6a1febef05792317b0fdbc4910f047e",
+        "name": "unimarket_incident_files_insert_v1"
+      },
+      {
+        "command": "r",
+        "definition_hash": "aa868d515761b83345c9d11ffe7ab38c",
+        "name": "unimarket_incident_files_read_v1"
+      },
+      {
+        "command": "a",
+        "definition_hash": "4a46e8585d79845ab141c7dc623bc059",
+        "name": "unimarket_receipts_insert_v1"
+      },
+      {
+        "command": "r",
+        "definition_hash": "e69d8e2bdd28256c9860ef9bec75664e",
+        "name": "unimarket_receipts_read_v1"
+      }
+    ],
+    "tables": [
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "administrators_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "audit_entries_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "categories_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "incident_events_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "incidents_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "publication_blocks_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "reservations_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "reviews_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "tutor_slots_v1",
+        "rls": true
+      },
+      {
+        "anonymous_read": false,
+        "authenticated_read": false,
+        "name": "tutoring_attempts_v1",
+        "rls": true
+      }
+    ]
+  },
+  "live_transactional_acceptance": {
+    "passed": true,
+    "cleanup": true,
+    "checks": [
+      "reservation_requires_confirmed_receipt",
+      "incomplete_operation_rejected",
+      "outsider_rating_rejected",
+      "unlinked_seller_and_outsider_receipt_denied",
+      "linked_receiver_only_private_receipt",
+      "confirmed_participants_only_location",
+      "reschedule_preserves_old_until_counterparty_accepts",
+      "concurrent_confirmations_one_winner_payment_retained_and_failed_reschedule_keeps_old_slot",
+      "incident_private_reference_and_outsider_denied",
+      "admin_role_plus_mfa_required",
+      "category_update_archive_and_account_moderation_audited",
+      "admin_aal2_audit_moderation_private_evidence_and_xlsx",
+      "one_immutable_rating_per_participant",
+      "public_aggregate_from_completed_fixture"
+    ],
+    "scope": "Real local compiled API + Development Auth (temporary confirmed fixtures, actual JWT and MFA), RPC and Storage. Three agreements; concurrent confirmations. No bank verification; UI E2E is separate and intercepts API. No real administrator or existing user changed."
+  },
+  "local_verification": {
+    "command": "npm run verify",
+    "exit_code": 0,
+    "profile": "offline-no-sql",
+    "jest": {
+      "passed": 759,
+      "suites": 20
+    },
+    "e2e": {
+      "passed": 45
+    },
+    "openapi": {
+      "paths": 31,
+      "operations": 38,
+      "schemas": 38,
+      "http_captures": 163
+    },
+    "web_client_tests": 44,
+    "coverage_api": {
+      "lines": {
+        "covered": 1054,
+        "total": 1092,
+        "percent": 96.52
+      },
+      "branches": {
+        "covered": 851,
+        "total": 992,
+        "percent": 85.78
+      },
+      "functions": {
+        "covered": 202,
+        "total": 225,
+        "percent": 89.77
+      }
+    },
+    "builds": [
+      "web",
+      "api"
+    ],
+    "limitations": [
+      "Vite warns minified chunk above 500 kB; build succeeded",
+      "Coverage is local, not a CI artifact",
+      "No remote email-confirmation or Railway acceptance"
+    ]
+  }
+}

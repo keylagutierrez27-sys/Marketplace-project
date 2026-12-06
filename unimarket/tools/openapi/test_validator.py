@@ -15,12 +15,21 @@ class ValidatorTests(unittest.TestCase):
 
     def test_current_document_and_versions(self):
         counts = self.profile().validate()
-        self.assertEqual((counts["paths"], counts["operations"], counts["schemas"]), (8, 11, 11))
+        self.assertEqual((counts["paths"], counts["operations"], counts["schemas"]), (31, 38, 38))
         self.assertGreater(counts["examples"], 0)
 
     def test_external_reference_rejected_without_retrieval(self):
         profile = self.profile()
         profile.schemas["Price"] = {"$ref": "https://synthetic.invalid/never-fetch"}
+        with self.assertRaises(ProfileError) as caught:
+            profile.validate()
+        self.assertEqual(caught.exception.category, "external_reference_forbidden")
+
+    def test_external_reference_category_does_not_depend_on_schema_order(self):
+        profile = self.profile()
+        profile.schemas["Price"] = {"$ref": "https://synthetic.invalid/never-fetch"}
+        profile.schemas = dict(reversed(list(profile.schemas.items())))
+        profile.document["components"]["schemas"] = profile.schemas
         with self.assertRaises(ProfileError) as caught:
             profile.validate()
         self.assertEqual(caught.exception.category, "external_reference_forbidden")

@@ -1,6 +1,6 @@
-import type {ReactNode} from 'react';import {BookOpen,Trash2} from 'lucide-react';import {formatSoles} from './format';
+import type {ReactNode} from 'react';import {BookOpen} from 'lucide-react';import {formatSoles} from './format';
 export type OwnRow={id:string;image?:ReactNode;title:string;price:string|null;status:string;category:string;type:string};
-export function OwnPublicationsFrame({myListings,create,open,edit,pause}:{myListings:OwnRow[];create():void;open(id:string):void;edit(id:string):void;pause?:(id:string)=>void}){return (
+export function OwnPublicationsFrame({myListings,create,open,edit,pause,busy=false}:{myListings:OwnRow[];create():void;open(id:string):void;edit(id:string):void;pause?:(id:string)=>void;busy?:boolean}){return (
 
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -9,7 +9,7 @@ export function OwnPublicationsFrame({myListings,create,open,edit,pause}:{myList
                   <p className="text-sm text-[#6E5659]">Administra los productos, servicios y tutorías que ofreces.</p>
                 </div>
                 <button
-                  type="button"
+                  type="button" disabled={busy}
                   onClick={create}
                   className="px-4 py-2 rounded-xl bg-[#6B1222] text-white text-sm font-bold cursor-pointer"
                 >
@@ -21,7 +21,7 @@ export function OwnPublicationsFrame({myListings,create,open,edit,pause}:{myList
                 <div className="bg-white rounded-2xl border border-[#E8DFD3] p-8 text-center">
                   <p className="font-bold text-[#2D161A]">No tienes publicaciones activas aún.</p>
                   <button
-                    type="button"
+                    type="button" disabled={busy}
                     onClick={create}
                     className="mt-3 px-4 py-2 rounded-lg bg-[#E3B03B] text-[#2D161A] text-sm font-bold cursor-pointer"
                   >
@@ -52,27 +52,20 @@ export function OwnPublicationsFrame({myListings,create,open,edit,pause}:{myList
                       </div>
                       <div className="flex items-center gap-2">
                         <button
-                          type="button"
+                          type="button" disabled={busy}
                           onClick={()=>open(item.id)}
                           className="px-3 py-1.5 rounded-lg border border-[#E0D6C8] text-xs font-semibold hover:bg-[#F9F6F1] cursor-pointer"
                         >
                           Ver
-                        </button><button type="button" onClick={()=>edit(item.id)} aria-label={`Editar ${item.title}`} className="px-3 py-1.5 rounded-lg border border-[#E0D6C8] text-xs font-semibold">Editar</button>
+                        </button><button type="button" disabled={busy} onClick={()=>edit(item.id)} aria-label={`Editar ${item.title}`} className="px-3 py-1.5 rounded-lg border border-[#E0D6C8] text-xs font-semibold">Editar</button>
                         <button
                           type="button"
-                          disabled={!pause} title={pause?'':'Pausar por API todavía no está integrado'} aria-label={`${item.status==='disponible'?'Pausar':'Reactivar'} ${item.title}`} onClick={()=>pause?.(item.id)}
+                          disabled={busy||!pause} title={pause?'':'Pausar por API todavía no está integrado'} aria-label={`${item.status==='disponible'?'Pausar':'Reactivar'} ${item.title}`} onClick={()=>pause?.(item.id)}
                           className="px-3 py-1.5 rounded-lg border border-[#E0D6C8] text-xs font-semibold hover:bg-[#F9F6F1] cursor-pointer"
                         >
                           {item.status === 'disponible' ? 'Pausar' : 'Activar'}
                         </button>
-                        <button
-                          type="button"
-                          disabled title="No hay contrato de borrado integrado; no se eliminará la publicación"
-                          aria-label="Eliminar publicación"
-                          className="p-2 rounded-lg text-[#B42318] hover:bg-[#FEF3F2] cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+
                       </div>
                     </div>
                   ))}

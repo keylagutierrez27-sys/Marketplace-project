@@ -1,0 +1,23 @@
+{
+  "name": "UniMarket",
+  "short_name": "UniMarket",
+  "lang": "es",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#6B1222",
+  "background_color": "#F9F6F1",
+  "icons": [
+    {
+      "src": "/brand/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

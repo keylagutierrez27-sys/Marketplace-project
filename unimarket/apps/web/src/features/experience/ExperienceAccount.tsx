@@ -1,3 +1,4 @@
+import {RemoteProfile} from './RemoteAccount.js';
 import {OwnPublicationsFrame} from '../../ui/ported/OwnPublicationsFrame';
 import {ProfileFrame} from '../../ui/ported/ProfileFrame';
 import { validateProduct } from '../catalog/product-validation.js';
@@ -58,11 +59,11 @@ export function AccountFlow({ kind, go }: {
 export function ProfileView({ id,onOwn }: {
     id?: string;onOwn?():void;
 }) {
-    const { local } = useSession();
+    const { local, actor } = useSession();
     const [message, setMessage] = useState(''), [photo, setPhoto] = useState<File[]>(() => !id && local?.avatar() ? [local.avatar()!] : []);
     const [, refresh] = useState(0);
     const [editing,setEditing]=useState(false);
-    if (!local)return <ProfileFrame title={id?'Perfil del oferente':'Mi perfil'} editable={false} reviewsAvailable={false} user={{first_name:'Perfil no integrado',last_name:'',school:'No se han consultado datos de perfil',email:'',rating_avg:null,completed_agreements:null}} publicationCount={null} myListings={[]} reviews={[]} onEdit={()=>{}} onOwn={()=>onOwn?.()} editor={<p className="callout">La API actual no incluye edición de perfil ni reputación. No se presentan datos o contadores inventados. Tus productos siguen disponibles en Mis publicaciones.</p>}/>;
+    if (!local)return <RemoteProfile key={id??actor?.user_id??"visitor"} id={id} onOwn={onOwn}/>;
     let profile;
     try {
         profile = local.publicProfile(id ?? local.profile().id);
@@ -80,7 +81,7 @@ export function ProfileView({ id,onOwn }: {
         setMessage(e instanceof Error ? e.message : 'No se pudo guardar.');
     } }
     const own=id?[]:local.ownOffers();
-    return <><ProfileFrame editable={!id} title={id?'Perfil del oferente':'Mi perfil'} user={{first_name:profile.name,last_name:'',school:profile.school,email:profile.verified?'Correo verificado en la demo':'Verificación pendiente',rating_avg:profile.average,completed_agreements:id?null:local.agreements().filter(a=>local.completed(a)).length}} publicationCount={id?null:own.length} myListings={own.map(o=>({id:o.id,title:o.title,price:o.price,status:o.available?'Disponible':'Pausada',image:local.ownPictures(o.id).length?<LocalImages files={local.ownPictures(o.id)} cover/>:undefined}))} reviews={profile.reviews.map(r=>({id:r.id,rating:r.stars,comment:r.comment,created_at:'',reviewer_name:'Participante de demo',reviewer_school:''}))} onEdit={()=>setEditing(v=>!v)} onOwn={()=>onOwn?.()} editor={!id&&editing?<form className="card" onSubmit={submit}><h2>Editar perfil</h2><label>Nombre visible<input name="name" defaultValue={profile.name} required/></label><label>Escuela profesional<input name="school" defaultValue={profile.school} required/></label><label>Descripción del perfil<textarea name="description" defaultValue={profile.description}/></label><LocalImagePicker label="Fotografía sintética opcional" files={photo} onChange={setPhoto} multiple={false}/><p>Solo previsualización en memoria. Integración y política de Storage pendientes; no uses fotos reales.</p><button>Guardar perfil</button>{message && <p role="status">{message}</p>}</form>:null}/><p className="text-xs text-[#6E5659]">Perfil sintético; no se exponen comprobantes, datos de pago ni enlaces privados.</p></>;
+    return <><ProfileFrame listingsAvailable={!id} editable={!id} title={id?'Perfil del oferente':'Mi perfil'} user={{first_name:profile.name,last_name:'',school:profile.school,email:profile.verified?'Correo verificado en la demo':'Verificación pendiente',rating_avg:profile.average,completed_agreements:id?null:local.agreements().filter(a=>local.completed(a)).length}} publicationCount={id?null:own.length} myListings={own.map(o=>({id:o.id,title:o.title,price:o.price,status:o.available?'Disponible':'Pausada',image:local.ownPictures(o.id).length?<LocalImages files={local.ownPictures(o.id)} cover/>:undefined}))} reviews={profile.reviews.map(r=>({id:r.id,rating:r.stars,comment:r.comment,created_at:'',reviewer_name:'Participante de demo',reviewer_school:''}))} onEdit={()=>setEditing(v=>!v)} onOwn={()=>onOwn?.()} editor={!id&&editing?<form className="card" onSubmit={submit}><h2>Editar perfil</h2><label>Nombre visible<input name="name" defaultValue={profile.name} required/></label><label>Escuela profesional<input name="school" defaultValue={profile.school} required/></label><label>Descripción del perfil<textarea name="description" defaultValue={profile.description}/></label><LocalImagePicker label="Fotografía sintética opcional" files={photo} onChange={setPhoto} multiple={false}/><p>Solo previsualización en memoria. Integración y política de Storage pendientes; no uses fotos reales.</p><button>Guardar perfil</button>{message && <p role="status">{message}</p>}</form>:null}/><p className="text-xs text-[#6E5659]">Perfil sintético; no se exponen comprobantes, datos de pago ni enlaces privados.</p></>;
 
 }
 export function OwnPublications({ go }: {

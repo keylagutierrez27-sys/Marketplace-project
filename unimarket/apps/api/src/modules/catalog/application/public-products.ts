@@ -1,6 +1,7 @@
 import { createProductInput } from '../domain/product.js';
 import { CatalogFailure, productId } from './products.js';
 import { parseProductSearch } from './product-search.js';
+export type {ProductSearch} from './product-search.js';
 import type { ProductSearch } from './product-search.js';
 export interface PublicProduct {
   id: string; title: string; description: string; category: string; price_amount: string;

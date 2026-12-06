@@ -10,7 +10,10 @@ const mode = process.argv[2];
 try {
   let args;
   let env;
-  if (mode === 'offline') {
+  if (mode === 'technical' || mode === 'build') {
+    env = offlineEnvironment();
+    args = [process.env.npm_execpath, 'run', mode === 'technical' ? 'test:technical' : 'build'];
+  } else if (mode === 'offline') {
     env = offlineEnvironment();
     args = [process.env.npm_execpath, 'test'];
   } else if (mode === 'jest' || mode === 'jest-list' || mode === 'coverage') {

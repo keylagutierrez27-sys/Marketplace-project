@@ -12,12 +12,13 @@ export interface ProductRepository {
   detail(id: string, jwt: string): Promise<Product | null>;
   owned?(id: string, userId: string, jwt: string): Promise<Product | null>;
   listOwned?(userId: string, jwt: string): Promise<Product[]>;
+  setAvailability?(id:string,userId:string,available:boolean,jwt:string):Promise<Product|null>;
   update?(id: string, userId: string, input: ProductInput, jwt: string): Promise<Product | null>;
 }
 export interface ListingReader { readAvailable(id: string, jwt: string): Promise<Product> }
 export class CatalogFailure extends Error {
   readonly safe = true;
-  constructor(readonly code: 'not_found' | 'bad_request' | 'provider_unavailable') { super('Catálogo no disponible.'); }
+  constructor(readonly code: 'forbidden' | 'not_found' | 'bad_request' | 'provider_unavailable') { super('Catálogo no disponible.'); }
 }
 export function productId(id: unknown): asserts id is string {
   if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new CatalogFailure('bad_request');
@@ -55,6 +56,20 @@ export function createProductCases(access: AccessService, repository: ProductRep
       const rows = await repository.listOwned(current.user_id,jwt);
       if (rows.some(row => row.owner_id !== current.user_id)) throw new CatalogFailure('provider_unavailable');
       return { items: rows.map(productDto) };
+    },
+    async availability(id:string,input:unknown,jwt:string) {
+      const actor=await access.requireEnabled(jwt);productId(id);
+      if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==1||typeof (input as {is_available?:unknown}).is_available!=='boolean')throw new ProductValidation(['body']);
+      if(!repository.owned||!repository.setAvailability)throw new CatalogFailure('provider_unavailable');
+      const before=await repository.owned(id.toLowerCase(),actor.user_id,jwt);
+      if(!before||before.owner_id!==actor.user_id)throw new CatalogFailure('not_found');
+      const available=(input as {is_available:boolean}).is_available;
+      const raw=await repository.setAvailability(id.toLowerCase(),actor.user_id,available,jwt);
+      if(!raw)throw new CatalogFailure('not_found');
+      const row=productDto(raw);
+      if(row.id!==before.id||row.owner_id!==actor.user_id||row.is_available!==available||row.created_at!==before.created_at)throw new CatalogFailure('provider_unavailable');
+      try{cache?.invalidate();}catch{/* Every catalog read still checks the authorized source. */}
+      return row;
     },
     async update(id: string, input: unknown, jwt: string) {
       const current = await access.requireEnabled(jwt); productId(id);

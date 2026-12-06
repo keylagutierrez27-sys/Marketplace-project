@@ -1,0 +1,3496 @@
+{
+  "scope": "static_only_not_acceptance",
+  "modules": [
+    {
+      "module": "administration",
+      "files": [
+        {
+          "path": "apps/api/src/modules/administration/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/administration/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/administration/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/administration/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/administration/public.ts",
+          "kind": "placeholder_or_metadata"
+        },
+        {
+          "path": "apps/api/src/modules/administration/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "agreements",
+      "files": [
+        {
+          "path": "apps/api/src/modules/agreements/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/application/decide-request.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/application/read-requests.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/application/request-ports.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/application/send-request.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/domain/purchase-request.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/infrastructure/supabase-requests.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/public.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/agreements/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "catalog",
+      "files": [
+        {
+          "path": "apps/api/src/modules/catalog/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/application/catalog-cache.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/application/product-search.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/application/products.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/application/public-products.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/domain/product.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/infrastructure/catalog-cache.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/infrastructure/supabase-products.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/infrastructure/supabase-public-products.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/public.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/catalog/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "notifications",
+      "files": [
+        {
+          "path": "apps/api/src/modules/notifications/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/application/notices.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/domain/notice.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/infrastructure/supabase-notices.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/presentation/notice-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/public.ts",
+          "kind": "placeholder_or_metadata"
+        },
+        {
+          "path": "apps/api/src/modules/notifications/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "payments",
+      "files": [
+        {
+          "path": "apps/api/src/modules/payments/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/payments/application/receiver.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/payments/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/payments/domain/receiver.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/payments/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/payments/infrastructure/supabase-receiver.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/payments/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/payments/presentation/receiver-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/payments/public.ts",
+          "kind": "placeholder_or_metadata"
+        },
+        {
+          "path": "apps/api/src/modules/payments/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "trust",
+      "files": [
+        {
+          "path": "apps/api/src/modules/trust/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/trust/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/trust/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/trust/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/trust/public.ts",
+          "kind": "placeholder_or_metadata"
+        },
+        {
+          "path": "apps/api/src/modules/trust/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "tutoring",
+      "files": [
+        {
+          "path": "apps/api/src/modules/tutoring/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/tutoring/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/tutoring/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/tutoring/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/tutoring/public.ts",
+          "kind": "placeholder_or_metadata"
+        },
+        {
+          "path": "apps/api/src/modules/tutoring/README.md",
+          "kind": "documentation"
+        }
+      ]
+    },
+    {
+      "module": "users",
+      "files": [
+        {
+          "path": "apps/api/src/modules/users/application/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/users/application/access-ports.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/application/get-session.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/application/profiles.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/domain/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/users/domain/actor.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/domain/profile.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/infrastructure/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/users/infrastructure/supabase-access.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/infrastructure/supabase-profiles.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/presentation/.gitkeep",
+          "kind": "empty"
+        },
+        {
+          "path": "apps/api/src/modules/users/presentation/profile-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/presentation/session-routes.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/public.ts",
+          "kind": "implementation_or_contract"
+        },
+        {
+          "path": "apps/api/src/modules/users/README.md",
+          "kind": "documentation"
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 80,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 83,
+      "tag": "a",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": true,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 89,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 89,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 89,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/app/App.tsx",
+      "line": 89,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 15,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 20,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 22,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 24,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 24,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 25,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 27,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 27,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 27,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 28,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/AccessView.tsx",
+      "line": 29,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 26,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 27,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 28,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 28,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 29,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/access/PublicAccountFlow.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 31,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 31,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 31,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 32,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 34,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 34,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 35,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 36,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 37,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 38,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 39,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 39,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 41,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 41,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 42,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 43,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 46,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 48,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/CatalogView.tsx",
+      "line": 48,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/OwnedProducts.tsx",
+      "line": 19,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/OwnerImages.tsx",
+      "line": 9,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/OwnerImages.tsx",
+      "line": 9,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductDetail.tsx",
+      "line": 20,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductDetail.tsx",
+      "line": 22,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductDetail.tsx",
+      "line": 22,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 76,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 80,
+      "tag": "textarea",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 81,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 87,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 87,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 87,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 90,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/ProductForm.tsx",
+      "line": 92,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/PublishLayout.tsx",
+      "line": 5,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/PublishLayout.tsx",
+      "line": 35,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/catalog/StorageImages.tsx",
+      "line": 17,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 54,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 57,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 57,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 57,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 84,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 84,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 84,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 84,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 84,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 95,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 95,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceAccount.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 25,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 31,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 71,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "select",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 73,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 74,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 75,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 89,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 96,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 96,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 96,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperienceOperations.tsx",
+      "line": 96,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 46,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 47,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 47,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 47,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 47,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 48,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 49,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 49,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 83,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 83,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 83,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/ExperiencePublic.tsx",
+      "line": 83,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/LocalImages.tsx",
+      "line": 9,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/LocalImages.tsx",
+      "line": 15,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "select",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "textarea",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 22,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 24,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 24,
+      "tag": "input",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 24,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentPanel.tsx",
+      "line": 24,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentReport.tsx",
+      "line": 2,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentSettings.tsx",
+      "line": 13,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentSettings.tsx",
+      "line": 13,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentSettings.tsx",
+      "line": 13,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentSettings.tsx",
+      "line": 13,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/PaymentSettings.tsx",
+      "line": 13,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 24,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "textarea",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 26,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteAccount.tsx",
+      "line": 35,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/experience/RemoteNotifications.tsx",
+      "line": 12,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestAction.tsx",
+      "line": 18,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestAction.tsx",
+      "line": 20,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestAction.tsx",
+      "line": 20,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestDetail.tsx",
+      "line": 27,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestDetail.tsx",
+      "line": 27,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestDetail.tsx",
+      "line": 35,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestDetail.tsx",
+      "line": 35,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/features/requests/RequestsView.tsx",
+      "line": 39,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountMenu.tsx",
+      "line": 9,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountMenu.tsx",
+      "line": 9,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountNavigation.tsx",
+      "line": 7,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountNavigation.tsx",
+      "line": 7,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountNavigation.tsx",
+      "line": 7,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountNavigation.tsx",
+      "line": 10,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/shared/AccountNavigation.tsx",
+      "line": 28,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 17,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 83,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 90,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 109,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 117,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 134,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 142,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/AgreementsFrame.tsx",
+      "line": 159,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 225,
+      "tag": "form",
+      "events": [
+        "onSubmit"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 230,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 237,
+      "tag": "button",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 274,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 294,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 299,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 316,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 321,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 339,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 358,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 378,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 394,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 402,
+      "tag": "input",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 413,
+      "tag": "summary",
+      "events": [],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 413,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 413,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 415,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 422,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 451,
+      "tag": "select",
+      "events": [
+        "onChange"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 469,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 490,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 507,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 507,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 507,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/CatalogView.tsx",
+      "line": 507,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/ListingCard.tsx",
+      "line": 87,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/ListingDetailFrame.tsx",
+      "line": 11,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/ListingDetailFrame.tsx",
+      "line": 15,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 57,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 71,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 92,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 107,
+      "tag": "button",
+      "events": [
+        "onKeyDown",
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 137,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 150,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 166,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 175,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/Navbar.tsx",
+      "line": 189,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NavigationBridge.tsx",
+      "line": 12,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NavigationBridge.tsx",
+      "line": 12,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NotificationsFrame.tsx",
+      "line": 10,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NotificationsFrame.tsx",
+      "line": 26,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NotificationsFrame.tsx",
+      "line": 56,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/NotificationsFrame.tsx",
+      "line": 62,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+      "line": 11,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+      "line": 23,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+      "line": 54,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+      "line": 60,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/OwnPublicationsFrame.tsx",
+      "line": 61,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/PaymentRegisterFrame.tsx",
+      "line": 6,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/ProfileFrame.tsx",
+      "line": 25,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/ProfileFrame.tsx",
+      "line": 64,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 12,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 21,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 79,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 93,
+      "tag": "button",
+      "events": [],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "check_form_submit_or_blocked"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 103,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 114,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/RequestsFrame.tsx",
+      "line": 121,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SddPortalView.tsx",
+      "line": 10,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SddPortalView.tsx",
+      "line": 33,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SddPortalView.tsx",
+      "line": 101,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SddPortalView.tsx",
+      "line": 112,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SddPortalView.tsx",
+      "line": 124,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": true,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    },
+    {
+      "file": "apps/web/src/ui/ported/SlotsSelector.tsx",
+      "line": 3,
+      "tag": "button",
+      "events": [
+        "onClick"
+      ],
+      "disabled": false,
+      "hasDestination": false,
+      "review": "inspect_handler_and_backend"
+    }
+  ],
+  "routes": [
+    {
+      "file": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "method": "POST",
+      "path": "/api/v1/requests"
+    },
+    {
+      "file": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/requests"
+    },
+    {
+      "file": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/requests/:id"
+    },
+    {
+      "file": "apps/api/src/modules/agreements/presentation/request-routes.ts",
+      "method": "POST",
+      "path": "/api/v1/requests/:id/decision"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/my/products"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/my/products/:id"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "POST",
+      "path": "/api/v1/products/:id/availability"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "PATCH",
+      "path": "/api/v1/products/:id"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "POST",
+      "path": "/api/v1/products"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/products"
+    },
+    {
+      "file": "apps/api/src/modules/catalog/presentation/product-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/products/:id"
+    },
+    {
+      "file": "apps/api/src/modules/notifications/presentation/notice-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/notifications"
+    },
+    {
+      "file": "apps/api/src/modules/notifications/presentation/notice-routes.ts",
+      "method": "POST",
+      "path": "/api/v1/notifications/:id/read"
+    },
+    {
+      "file": "apps/api/src/modules/payments/presentation/receiver-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/me/payment-settings"
+    },
+    {
+      "file": "apps/api/src/modules/payments/presentation/receiver-routes.ts",
+      "method": "PATCH",
+      "path": "/api/v1/me/payment-settings"
+    },
+    {
+      "file": "apps/api/src/modules/users/presentation/profile-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/profiles/:id"
+    },
+    {
+      "file": "apps/api/src/modules/users/presentation/profile-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/me/profile"
+    },
+    {
+      "file": "apps/api/src/modules/users/presentation/profile-routes.ts",
+      "method": "PATCH",
+      "path": "/api/v1/me/profile"
+    },
+    {
+      "file": "apps/api/src/modules/users/presentation/session-routes.ts",
+      "method": "GET",
+      "path": "/api/v1/session"
+    }
+  ]
+}

@@ -9,7 +9,7 @@ const env={UNIMARKET_DEPLOYMENT_ENV:'development',UNIMARKET_DEV_CORS_ORIGINS:loc
 async function start(t,options={}){let calls=0;const unexpected=()=>{calls++;throw Error('Provider must not be called');};const app=createApp({access:{verifyIdentity:unexpected,readMembership:unexpected},products:{},publicProducts:{},requests:{}},undefined,options);const server=app.listen(0,'127.0.0.1');t.after(()=>new Promise(resolve=>{server.close(resolve);server.closeAllConnections();}));await once(server,'listening');return {url:`http://127.0.0.1:${server.address().port}`,calls:()=>calls};}
 test('lista exacta, sin wildcard ni origen remoto; configuración inválida nunca imprime valores',()=>{
  assert.deepEqual(readDevelopmentCors(env),[local]);assert.deepEqual(readDevelopmentCors({}),[]);
- for(const origin of ['*','null','http://127.0.0.1:5173/','http://127.0.0.1:5173/path','http://127.0.0.1:5173?private=sentinel','https://remote.example','http://user:PRIVATE@localhost:5173','http://127.0.0.1:5173,'])assert.throws(()=>readDevelopmentCors({...env,UNIMARKET_DEV_CORS_ORIGINS:origin}),e=>!e.message.includes(origin)&&!e.message.includes('PRIVATE'));
+ for(const origin of ['http://localhost:5173','http://127.0.0.1:5174','http://127.0.0.1:5173,http://localhost:5173','*','null','http://127.0.0.1:5173/','http://127.0.0.1:5173/path','http://127.0.0.1:5173?private=sentinel','https://remote.example','http://user:PRIVATE@localhost:5173','http://127.0.0.1:5173,'])assert.throws(()=>readDevelopmentCors({...env,UNIMARKET_DEV_CORS_ORIGINS:origin}),e=>!e.message.includes(origin)&&!e.message.includes('PRIVATE'));
  assert.throws(()=>developmentCors(['*']));
 });
 test('orígenes de desarrollo requieren opt-in explícito; no se habilitan en producción',()=>{

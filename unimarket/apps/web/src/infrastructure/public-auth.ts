@@ -1,7 +1,9 @@
+import type {SupabaseClient} from '@supabase/supabase-js';
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseConfiguration } from './supabase-configuration.js';
 interface Session { access_token: string; user: { id: string; email_confirmed_at?: string } }
 export interface PublicAuthProvider {
+  mfa?:SupabaseClient['auth']['mfa'];
   signInWithPassword(input: { email: string; password: string }): Promise<{ data: { session: Session | null }; error: unknown }>;
   signOut(options: { scope: 'local' }): Promise<{ error: unknown }>;
   signUp(input: { email: string; password: string; options: { emailRedirectTo: string } }): Promise<{ error: unknown }>;
@@ -64,6 +66,19 @@ export function createPublicAuth(provider?: PublicAuthProvider) {
   }
   return {
     token: () => session?.access_token ?? null,
+    async mfaFactors(){if(!auth.mfa||!session)throw new Error(safe);const current=generation;const r=await auth.mfa.listFactors();if(r.error||current!==generation||!session)throw new Error(safe);return r.data.totp.filter(f=>f.status==='verified').map(f=>({id:f.id}));},
+    async mfaEnroll(){if(!auth.mfa||!session)throw new Error(safe);const current=generation;const r=await auth.mfa.enroll({factorType:'totp',friendlyName:'UniMarket administración'});if(r.error||current!==generation||!session)throw new Error(safe);return {id:r.data.id,qr:r.data.totp.qr_code};},
+    async mfaVerify(factorId:string,code:string){
+      if(!auth.mfa||!session||!/^\d{6}$/.test(code))throw new Error('Introduce el código de seis dígitos.');
+      const current=generation,actor=session.user.id;
+      const r=await auth.mfa.challengeAndVerify({factorId,code});
+      if(current!==generation||!acceptSession||!session){if(!acceptSession)forgetBrowserCredentials();throw new Error(safe);}
+      if(r.error)throw new Error('No se pudo verificar el segundo factor.');
+      const result=await auth.getSession();
+      if(current!==generation||!acceptSession||!session){if(!acceptSession)forgetBrowserCredentials();throw new Error(safe);}
+      if(result.error||!result.data.session?.user.email_confirmed_at||result.data.session.user.id!==actor)throw new Error(safe);
+      session=result.data.session;
+    },
     async initialize() {
       if (!acceptSession) return false;
       const current = generation;

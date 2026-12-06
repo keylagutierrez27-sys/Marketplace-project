@@ -5,7 +5,7 @@ export function readDevelopmentCors(env: Record<string,string|undefined>): reado
   if(!value)return [];
   if(env.UNIMARKET_DEPLOYMENT_ENV!=='development')throw new Error('UNIMARKET_DEV_CORS_ORIGINS requiere UNIMARKET_DEPLOYMENT_ENV=development.');
   const items=value.split(',').map(x=>x.trim());
-  if(items.length>5)throw new Error('UNIMARKET_DEV_CORS_ORIGINS no válido.');
+  if(items.length!==1||items[0]!=='http://127.0.0.1:5173')throw new Error('UNIMARKET_DEV_CORS_ORIGINS no válido para el origen de desarrollo autorizado.');
   for(const origin of items){
     try{
       const url=new URL(origin);

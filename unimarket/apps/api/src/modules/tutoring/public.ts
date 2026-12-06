@@ -1,2 +1,3 @@
-// Public contracts will be defined in later authorized tasks. No business API in T02.
-export {};
+export {createTutoring} from './application/tutoring.js';
+export type {TutoringRepository} from './application/tutoring.js';
+export type {Reservation,TutorSlot} from './application/tutoring.js';

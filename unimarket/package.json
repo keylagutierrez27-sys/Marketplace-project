@@ -29,7 +29,7 @@
     "check:supabase": "node scripts/check-supabase.mjs",
     "check:supabase:config": "python scripts/check-supabase.py",
     "build": "npm run build --workspaces",
-    "test": "npm run test:technical",
+    "test": "node scripts/run-tests.mjs technical",
     "preview:mvp": "node scripts/preview-mvp.mjs",
     "preview:mvp:manual": "node scripts/preview-mvp-manual.mjs",
     "test:mvp-preview": "node --test tests/mvp-dry-run.test.mjs tests/mvp-manual-dry-run.test.mjs",
@@ -46,14 +46,16 @@
     "check:openapi": "node scripts/check-openapi.mjs",
     "test:openapi": "node scripts/check-openapi.mjs --test",
     "test:composition": "npm run build --workspace @unimarket/api && node --test --test-isolation=none tests/api-smoke.test.mjs tests/architecture.test.mjs",
-    "test:web-clients": "tsc -p tsconfig.web-tests.json && node --test --test-isolation=none tests/web-clients.test.mjs tests/public-auth-storage.test.mjs",
+    "test:web-clients": "tsc -p tsconfig.web-tests.json && node --test --test-isolation=none tests/web-clients.test.mjs tests/public-auth-storage.test.mjs tests/avatar-storage.test.mjs tests/incident-storage.test.mjs tests/brand-assets.test.mjs",
     "test:public-registration:sql": "node --test --test-isolation=none tests/public-registration-sql.test.mjs",
     "test:ui:running": "node scripts/test-ui-running.mjs",
     "test:coverage": "node scripts/run-tests.mjs coverage",
     "test:coverage:gates": "node scripts/check-jest-gates.mjs",
     "test:docs": "npm run build --workspace @unimarket/api && node scripts/run-tests.mjs docs",
     "test:technical": "npm run build --workspace @unimarket/api && node --test --test-isolation=none tests/architecture.test.mjs tests/api-smoke.test.mjs tests/environment.test.mjs tests/supabase-connectivity.test.mjs tests/mvp-dry-run.test.mjs tests/mvp-manual-dry-run.test.mjs tests/test-execution.test.mjs",
-    "test:sql": "node --test --test-isolation=none --test-reporter=dot tests/mvp-migration.test.mjs"
+    "test:sql": "node --test --test-isolation=none --test-reporter=dot tests/mvp-migration.test.mjs",
+    "lint": "npm run typecheck && npm run check:architecture",
+    "build:offline": "node scripts/run-tests.mjs build"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.0",

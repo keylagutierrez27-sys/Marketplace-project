@@ -1,5 +1,5 @@
 import {useState} from 'react';import {Check} from 'lucide-react';import type {NotificationItem} from './types';
-export function NotificationsFrame({notifications,read,readAll,open}:{notifications:NotificationItem[];read(id:string):void;readAll():void;open(id:string):void}){const [notifFilter,setNotifFilter]=useState<'all'|'unread'|'solicitud'|'pago'>('all');const unreadCount=notifications.filter(x=>!x.is_read).length;const filteredNotifs=notifications.filter(n=>notifFilter==='unread'?!n.is_read:notifFilter==='solicitud'?n.category==='solicitud':notifFilter==='pago'?n.category==='pago'||n.category==='acuerdo':true);return (
+export function NotificationsFrame({notifications,read,readAll,open,busy=false}:{notifications:NotificationItem[];read(id:string):void;readAll():void;open(id:string):void;busy?:boolean}){const [notifFilter,setNotifFilter]=useState<'all'|'unread'|'solicitud'|'pago'>('all');const unreadCount=notifications.filter(x=>!x.is_read).length;const filteredNotifs=notifications.filter(n=>notifFilter==='unread'?!n.is_read:notifFilter==='solicitud'?n.category==='solicitud':notifFilter==='pago'?n.category==='pago'||n.category==='acuerdo':true);return (
 
             <div className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-4">
@@ -9,7 +9,7 @@ export function NotificationsFrame({notifications,read,readAll,open}:{notificati
                 </div>
                 <button
                   type="button"
-                  disabled={!unreadCount} onClick={readAll}
+                  disabled={busy||!unreadCount} onClick={readAll}
                   className="inline-flex items-center gap-1.5 text-xs font-bold text-[#6B1222] hover:underline cursor-pointer"
                 >
                   <Check className="w-4 h-4" /> Marcar todas como leídas
@@ -55,11 +55,11 @@ export function NotificationsFrame({notifications,read,readAll,open}:{notificati
                       </div>
                       <button
                         type="button"
-                        onClick={()=>open(n.id)}
+                        disabled={busy} onClick={()=>open(n.id)}
                         className="px-4 py-1.5 rounded-xl bg-[#6B1222] text-white text-xs font-bold shrink-0 cursor-pointer"
                       >
                         {n.action_label}
-                      </button><button type="button" onClick={()=>read(n.id)} className="text-xs text-[#6B1222] underline">Marcar como leída</button>
+                      </button><button type="button" disabled={busy||!!n.is_read} onClick={()=>read(n.id)} className="text-xs text-[#6B1222] underline">Marcar como leída</button>
                     </div>
                   ))
                 )}

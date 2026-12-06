@@ -1,5 +1,5 @@
 import type {ReactNode} from 'react';import {QrCode} from 'lucide-react';
-export function PaymentSettingsFrame({form,method,holder,destination}:{form:ReactNode;method:string;holder:string;destination:string}){return (
+export function PaymentSettingsFrame({form,method,holder,destination,sharingAvailable=true}:{form:ReactNode;method:string;holder:string;destination:string;sharingAvailable?:boolean}){return (
 
             <div className="space-y-6">
               <div>
@@ -14,7 +14,7 @@ export function PaymentSettingsFrame({form,method,holder,destination}:{form:Reac
 
                 <div className="payment-preview space-y-4">
                   <div className="bg-white rounded-2xl border border-[#E8DFD3] p-5 space-y-3">
-                    <h3 className="font-display text-base font-bold text-[#2D161A]">Así verán tu medio de pago</h3>
+                    <h3 className="font-display text-base font-bold text-[#2D161A]">{sharingAvailable?'Así verán tu medio de pago':'Tu configuración privada'}</h3>
                     <span className="inline-block px-2.5 py-0.5 rounded bg-[#E3B03B] text-[#2D161A] text-xs font-bold">
                       Pago directo · {method}
                     </span>

@@ -1,3 +1,5 @@
+import {RemoteTutoring} from '../features/experience/RemoteTutoring.js';
+import {RemoteAdministration} from '../features/experience/RemoteAdministration.js';
 import {AuthLayout} from '../ui/ported/AuthLayout';
 import {PaymentReport} from '../features/experience/PaymentReport';
 import {NavigationBridge} from '../ui/ported/NavigationBridge';
@@ -57,6 +59,8 @@ function Content() {
   const returnTo = route.page === 'access' ? route.returnTo : { page: 'catalog' } as Destination;
   let screen;
   if (access) screen = <AccessView returnTo={returnTo} go={go} back={() => go(returnTo.page === 'product' ? { page: 'product', id: returnTo.id } : returnTo.page==='offer'?{page:'offer',id:returnTo.id}:{ page: 'catalog' })} />;
+  else if(route.page==='reservations')screen=<RemoteTutoring/>;
+  else if(route.page==='administration')screen=<RemoteAdministration/>;
   else if(route.page==='home')screen=<CatalogBridge mode="inicio" go={go}/>;
   else if(route.page==='explore')screen=<CatalogBridge mode={route.kind==='service'?'servicios':'tutorias'} go={go}/>;
   else if(route.page==='offer')screen=<OfferDetail key={route.id} id={route.id} go={go} enter={requireAccess}/>;

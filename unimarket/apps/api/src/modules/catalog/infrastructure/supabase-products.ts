@@ -9,6 +9,13 @@ export function createSupabaseProducts(clientForJwt: (jwt: string) => SupabaseCl
     try { return productDto(row as Product); } catch { throw new CatalogFailure('provider_unavailable'); }
   };
   return {
+    async setAvailability(id,userId,available,jwt) {
+      try {
+        const {data,error}=await clientForJwt(jwt).rpc('unimarket_product_availability',{p_product_id:id,p_available:available});
+        if(error)throw new CatalogFailure(error.code==='42501'?'forbidden':'provider_unavailable');if(data===null)return null;
+        const row=decode(data);if(row.owner_id!==userId)throw new Error();return row;
+      }catch(e){if(e instanceof CatalogFailure)throw e;throw new CatalogFailure('provider_unavailable');}
+    },
     async owned(id, userId, jwt) {
       try {
         const { data, error } = await clientForJwt(jwt).from('unimarket_products').select(productProjection).eq('id',id).eq('owner_id',userId).maybeSingle();

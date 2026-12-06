@@ -29,6 +29,7 @@ async function fixture(page:Page){
   if(url.pathname==='/api/v1/session')return route.fulfill({json:{user_id:uid,enabled:true}});
   if(url.pathname==='/api/v1/my/products')return route.fulfill({json:{items:[state.row]}});
   if(url.pathname.startsWith('/api/v1/my/products/'))return route.fulfill({status:url.pathname.endsWith(id)?200:404,json:url.pathname.endsWith(id)?state.row:{error:{code:'not_found'}}});
+  if(url.pathname===`/api/v1/products/${id}/availability`&&method==='POST'){state.row.is_available=route.request().postDataJSON().is_available;return route.fulfill({json:state.row});}
   if(url.pathname==='/api/v1/products'&&method==='GET'){
    state.queries.push(url);if(state.failList)return route.fulfill({status:503,json:{error:{code:'provider_unavailable'}}});
    const q=url.searchParams.get('q')?.toLocaleLowerCase()??'',category=url.searchParams.get('category');
@@ -91,3 +92,5 @@ test('No avanza ni publica mientras se valida una foto; PNG inválido conserva s
  await page.evaluate(()=>(window as unknown as {releaseImage:()=>void}).releaseImage());await expect(page.getByRole('button',{name:'Revisar publicación',exact:true})).toBeEnabled();await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img')).toHaveCount(1);
  await page.getByLabel('Fotos de la publicación',{exact:true}).setInputFiles({name:'bad.png',mimeType:'image/png',buffer:Buffer.from('not a png')});await expect(page.getByRole('alert')).toContainText('Se conservan');await expect(page.getByRole('region',{name:'Selección: Fotos de la publicación',exact:true}).getByRole('img')).toHaveCount(1);expect(state.writes).toBe(0);
 });
+
+test('Mis publicaciones: retirar y reactivar usa confirmación API, conserva producto e historial',async({page})=>{const state=await fixture(page);await page.goto(origin+'/#/mis-publicaciones');await login(page);await page.getByRole('button',{name:`Pausar ${state.row.title}`,exact:true}).click();await expect(page.getByRole('status')).toContainText('Publicación retirada');expect(state.row.is_available).toBe(false);await page.reload();await expect(page.getByRole('button',{name:`Reactivar ${state.row.title}`,exact:true})).toBeVisible();await page.getByRole('button',{name:`Reactivar ${state.row.title}`,exact:true}).click();await expect(page.getByRole('status')).toContainText('Disponibilidad confirmada');expect(state.row.is_available).toBe(true);expect(state.writes).toBe(0);});

@@ -86,12 +86,7 @@ LocalValidator = validators.extend(Draft4Validator, {
 
 
 class Profile:
-    expected_operations = {
-        ("get", "/my/products"), ("get", "/my/products/{id}"), ("patch", "/products/{id}"),
-        ("get", "/session"), ("get", "/products"), ("post", "/products"),
-        ("get", "/products/{id}"), ("get", "/requests"), ("post", "/requests"),
-        ("get", "/requests/{id}"), ("post", "/requests/{id}/decision"),
-    }
+    expected_operations = {('post', '/requests/{id}/decision'), ('get', '/admin/access'), ('get', '/incidents'), ('post', '/products/{id}/availability'), ('get', '/profiles/{id}'), ('get', '/agreements/{id}/review'), ('get', '/tutoring/{id}'), ('post', '/agreements/{id}/commands'), ('get', '/agreements/{id}'), ('get', '/admin'), ('post', '/products'), ('get', '/requests'), ('patch', '/me/profile'), ('post', '/tutoring/commands'), ('get', '/requests/{id}'), ('post', '/admin/commands'), ('get', '/notifications'), ('get', '/tutoring/availability'), ('patch', '/me/payment-settings'), ('post', '/incidents'), ('get', '/tutoring'), ('get', '/session'), ('patch', '/products/{id}'), ('get', '/profiles/{id}/reputation'), ('get', '/categories'), ('get', '/my/products/{id}'), ('post', '/agreements/{id}/review'), ('get', '/agreements'), ('get', '/incidents/{id}'), ('post', '/requests'), ('get', '/my/products'), ('get', '/me/profile'), ('get', '/admin/report.xlsx'), ('get', '/products'), ('get', '/me/payment-settings'), ('post', '/notifications/{id}/read'), ('post', '/incidents/{id}/evidence'), ('get', '/products/{id}')}
     schema_keys = {
         "$ref", "type", "format", "description", "properties", "required", "additionalProperties",
         "items", "enum", "nullable", "pattern", "minLength", "maxLength", "minItems", "maxItems",
@@ -186,7 +181,10 @@ class Profile:
         except Exception:
             raise ProfileError("invalid_instance") from None
 
-    def content(self, value):
+    def content(self, value, binary=False):
+        if binary:
+            require(value == {"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {"schema": {"type": "string", "format": "binary"}}}, "invalid_binary_content")
+            return
         keys(value, ["application/json"], ["application/json"])
         media = value["application/json"]
         keys(media, ["schema", "example"], ["schema"])
@@ -208,6 +206,21 @@ class Profile:
         require(doc["components"]["securitySchemes"] == {"bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}}, "invalid_security")
         require(doc["security"] == [{"bearerAuth": []}], "invalid_security")
         require(isinstance(self.schemas, dict) and self.schemas)
+        # Check references before any example validation, independent of schema order.
+        # This never follows a URI; only the supported local schema registry is allowed.
+        def references(node):
+            if isinstance(node, dict):
+                if "$ref" in node:
+                    ref = node["$ref"]
+                    require(isinstance(ref, str) and ref.startswith("#/components/schemas/"), "external_reference_forbidden")
+                    require(ref.removeprefix("#/components/schemas/") in self.schemas, "unresolved_reference")
+                for key, child in node.items():
+                    if key != "example":
+                        references(child)
+            elif isinstance(node, list):
+                for child in node:
+                    references(child)
+        references(doc)
         for name, schema in self.schemas.items():
             require(re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name) is not None, "invalid_schema_name")
             self.schema(schema)
@@ -227,7 +240,7 @@ class Profile:
                 if "tags" in op:
                     require(isinstance(op["tags"], list) and all(isinstance(tag, str) for tag in op["tags"]))
                 ids.add(op["operationId"])
-                expected_security = [] if method == "get" and path in ["/products", "/products/{id}"] else [{"bearerAuth": []}]
+                expected_security = [] if method == "get" and path in ["/products", "/products/{id}", "/profiles/{id}", "/profiles/{id}/reputation", "/categories", "/tutoring/availability"] else [{"bearerAuth": []}]
                 require(op.get("security", doc["security"]) == expected_security, "invalid_security")
                 parameters = op.get("parameters", [])
                 require(isinstance(parameters, list))
@@ -250,12 +263,15 @@ class Profile:
                 require(isinstance(op["responses"], dict) and any(str(code).startswith("2") for code in op["responses"]))
                 for status, response in op["responses"].items():
                     require(isinstance(status, str) and re.fullmatch(r"[1-5][0-9]{2}", status) is not None)
-                    keys(response, ["description", "headers", "content"], ["description", "headers", "content"])
+                    not_modified = status == "304" and method == "get" and path in ["/products", "/products/{id}"]
+                    keys(response, ["description", "headers"] if not_modified else ["description", "headers", "content"], ["description", "headers"] if not_modified else ["description", "headers", "content"])
                     require(isinstance(response["description"], str) and response["description"])
                     keys(response["headers"], ["Cache-Control"], ["Cache-Control"])
                     keys(response["headers"]["Cache-Control"], ["schema", "description"], ["schema"])
-                    require(response["headers"]["Cache-Control"]["schema"] == {"type": "string", "enum": ["no-store"]}, "invalid_cache_policy")
-                    self.content(response["content"])
+                    expected_cache = "public, max-age=0, must-revalidate" if method == "get" and path in ["/products", "/products/{id}"] and status in ["200", "304"] else "no-store"
+                    require(response["headers"]["Cache-Control"]["schema"] == {"type": "string", "enum": [expected_cache]}, "invalid_cache_policy")
+                    if not not_modified:
+                        self.content(response["content"], binary=path == "/admin/report.xlsx" and method == "get" and status == "200")
                 self.operations.append((method, path))
         require(set(self.operations) == self.expected_operations, "contract_operations_mismatch")
         return {"operations": len(self.operations), "paths": len(doc["paths"]), "schemas": len(self.schemas), "examples": self.examples}

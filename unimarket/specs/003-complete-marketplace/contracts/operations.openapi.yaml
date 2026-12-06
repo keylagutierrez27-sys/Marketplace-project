@@ -1,0 +1,72 @@
+openapi: 3.1.0
+info:
+  title: UniMarket - contrato incremental de acuerdos
+  version: 0.1.0-review
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+paths:
+  /agreements:
+    get:
+      operationId: listOwnAgreements
+      responses:
+        '200':
+          description: Acuerdos del participante habilitado; Cache-Control no-store
+        '401':
+          description: Sesión requerida
+        '503':
+          description: RPC no disponible
+  /agreements/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    get:
+      operationId: readOwnAgreement
+      responses:
+        '200':
+          description: Estado e historial autorizado
+        '404':
+          description: No existe o no es participante
+  /agreements/{id}/commands:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: {type: string, format: uuid}
+    post:
+      operationId: mutateOwnAgreement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [action, revision, key]
+              properties:
+                action:
+                  type: string
+                  enum: [create, revise, accept, fulfill, receive, cancel, report, observe, clarify, confirm_payment, refund]
+                revision: {type: integer, minimum: 0}
+                key: {type: string, format: uuid}
+                terms: {type: string, minLength: 1, maxLength: 5000}
+                amount_cents: {type: integer, minimum: 0, maximum: 9007199254740991}
+                reason: {type: string, minLength: 1, maxLength: 1000}
+                receipt_path: {type: string}
+      responses:
+        '200':
+          description: Estado confirmado; misma clave y payload repiten respuesta original
+        '403':
+          description: Actor no autorizado
+        '409':
+          description: Revisión obsoleta, clave reutilizada con otro payload o estado incompatible
+        '422':
+          description: Campos inválidos
+        '503':
+          description: Persistencia no disponible
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer}

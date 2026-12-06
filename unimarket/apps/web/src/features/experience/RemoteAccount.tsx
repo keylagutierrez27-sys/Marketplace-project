@@ -1,0 +1,46 @@
+import {LocalImagePicker,LocalImages} from './LocalImages.js';
+import {useEffect,useState} from 'react';
+import type {FormEvent} from 'react';
+import {useSession} from '../../app/session.js';
+import type {AccountProfile,ReceiverSettings,PublicReputation} from '../../infrastructure/api-client.js';
+import {ProfileFrame} from '../../ui/ported/ProfileFrame.js';
+import {PaymentSettingsFrame} from '../../ui/ported/PaymentSettingsFrame.js';
+import {paymentMethods} from './payment-methods.js';
+export function RemoteProfile({id,onOwn}:{id?:string|undefined;onOwn?:((()=>void))|undefined}) {
+ const {api,actor,avatars}=useSession();
+ const [photos,setPhotos]=useState<File[]>([]),[preparingPhoto,setPreparingPhoto]=useState(false),[photoRevision,setPhotoRevision]=useState(0);
+ const [row,setRow]=useState<AccountProfile|null>(null),[values,setValues]=useState({name:'',school:'',description:''}),[busy,setBusy]=useState(true),[error,setError]=useState(''),[message,setMessage]=useState(''),[editing,setEditing]=useState(false),[revision,setRevision]=useState(0);
+ const[reputation,setReputation]=useState<PublicReputation|null>(null),[reputationError,setReputationError]=useState('');
+ useEffect(()=>{let active=true;setReputation(null);setReputationError('');if(!row?.user_id)return;if(!api.reputation){setReputationError('Contrato de reputación no disponible.');return;}void api.reputation(row.user_id).then(value=>{if(active)setReputation(value);}).catch(()=>{if(active)setReputationError('Reputación no disponible; no se muestran cifras estimadas.');});return()=>{active=false;};},[api,row?.user_id]);
+ useEffect(()=>{let active=true;setBusy(true);setError('');setMessage('');
+  const operation=id?api.profile?.(id):api.ownProfile?.();
+  if(!operation){setError('El contrato de perfil no está disponible en esta versión de API.');setBusy(false);return;}
+  void operation.then(profile=>{if(!active)return;setRow(profile);setValues({name:profile?.name??'',school:profile?.school??'',description:profile?.description??''});setEditing(!profile&&!id);}).catch(()=>{if(active)setError('No se pudo consultar el perfil. Comprueba la API y la candidata de perfil antes de guardar.');}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};
+ },[api,id,actor?.user_id,revision]);
+ async function save(event:FormEvent) {event.preventDefault();if(busy||preparingPhoto||!api.saveProfile)return;setBusy(true);setMessage('');setError('');
+  try {const next=await api.saveProfile(values);setRow(next);setValues({name:next.name,school:next.school,description:next.description});if(photos.length){if(!avatars||!actor)throw Error('avatar_not_available');await avatars.upload(actor.user_id,photos[0]!);setPhotos([]);setPhotoRevision(n=>n+1);}setEditing(false);setMessage('Perfil confirmado por la API.'+(photos.length?' Foto confirmada en Storage y su referencia.':''));}
+  catch{setError('No se confirmó el guardado completo del perfil y sus imágenes. Los campos y la foto se conservan para reintentar; el texto podría estar guardado. Revisa API, Storage y permisos.');}
+  finally{setBusy(false);}
+ }
+ if(busy&&!row)return <p role="status">Cargando perfil…</p>;
+ if(error&&!row&&!editing)return <section className="card"><h1>{id?'Perfil del oferente':'Mi perfil'}</h1><p role="alert">{error}</p><button onClick={()=>setRevision(n=>n+1)}>Reintentar consulta</button></section>;
+ async function removePhoto(){if(busy||!avatars||!actor)return;setBusy(true);setError('');setMessage('');try{await avatars.detach(actor.user_id);setPhotoRevision(n=>n+1);setMessage('Foto retirada del perfil tras confirmar la referencia.');}catch{setError('No se confirmó el retiro de la foto.');}finally{setBusy(false);}}
+ return <><ProfileFrame avatar={row?<AvatarPhoto user={row.user_id} revision={photoRevision}/>:undefined} listingsAvailable={false} editable={!id} title={id?'Perfil del oferente':'Mi perfil'} reviewsAvailable={false} user={{first_name:row?.name??'Completa tu perfil',last_name:'',school:row?.school??'',email:row?.email_verified?'Correo confirmado':'',rating_avg:reputation?.average??null,completed_agreements:null}} publicationCount={null} myListings={[]} reviews={[]} onOwn={()=>onOwn?.()} onEdit={()=>setEditing(x=>!x)} editor={editing&&!id?<form onSubmit={save} className="card" aria-label="Editar perfil propio"><label>Nombre visible<input required maxLength={320} value={values.name} onChange={e=>setValues({...values,name:e.target.value})}/></label><label>Escuela profesional<input required value={values.school} onChange={e=>setValues({...values,school:e.target.value})}/></label><label>Descripción del perfil<textarea value={values.description} onChange={e=>setValues({...values,description:e.target.value})}/></label><LocalImagePicker label="Foto del perfil PNG, JPEG/JPG o JFIF" files={photos} onChange={setPhotos} multiple={false} persistent disabled={busy||preparingPhoto||!avatars} onBusyChange={setPreparingPhoto}/>{photos.length>0&&<LocalImages files={photos} synthetic={false}/>}<p>Vista previa local; guardar confirma texto y foto por separado. No se muestra éxito completo si una parte falla.</p><button disabled={busy||preparingPhoto}>{busy?'Guardando…':'Guardar perfil'}</button><button type="button" className="secondary" disabled={busy||!avatars} onClick={()=>void removePhoto()}>Retirar foto del perfil</button></form>:<p>{row?.description}</p>}/>{reputation&&<p aria-label="Reputación comprobada">{reputation.count} valoraciones de operaciones completadas.</p>}{reputationError&&<p role="note">{reputationError}</p>}{message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}<p role="note" className="callout">La foto depende del bucket privado de avatares y sus RPC revisadas. La reputación solo incluye valoraciones de operaciones completadas. El perfil público no incluye correo, datos de pago ni comprobantes.</p></>;
+}
+export function RemoteReceiver() {
+ const {api,actor}=useSession();const [values,setValues]=useState<ReceiverSettings>({method:'Yape',holder:'',destination:''}),[busy,setBusy]=useState(true),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState(''),[revision,setRevision]=useState(0);
+ useEffect(()=>{let active=true;setBusy(true);setError('');setLoaded(false);
+  if(!api.receiver){setError('Contrato de receptor no disponible.');setBusy(false);return;}
+  void api.receiver().then(value=>{if(active){setValues(value??{method:'Yape',holder:'',destination:''});setLoaded(true);}}).catch(()=>{if(active)setError('No se pudieron consultar los datos privados del receptor. Comprueba la candidata pendiente de la API.');}).finally(()=>{if(active)setBusy(false);});return()=>{active=false;};
+ },[api,actor?.user_id,revision]);
+ async function save(e:FormEvent){e.preventDefault();if(busy||!loaded||!api.saveReceiver)return;setBusy(true);setError('');setMessage('');try{setValues(await api.saveReceiver(values));setMessage('Configuración privada confirmada por la API. No se procesó ni verificó dinero.');}catch{setError('No se confirmó el guardado. Los datos se conservan para un reintento explícito.');}finally{setBusy(false);}}
+ return <PaymentSettingsFrame method={values.method} holder={values.holder} destination={values.destination} sharingAvailable={false} form={<form className="card receiver-card" aria-label="Configurar receptor privado" onSubmit={save}><h2>Mis datos de receptor</h2><p>No introduzcas PIN, claves bancarias, contraseñas ni credenciales de billeteras. Para la validación de desarrollo usa solo datos sintéticos.</p>{busy&&<p role="status">{loaded?'Guardando configuración…':'Cargando configuración privada…'}</p>}<fieldset disabled={busy||!loaded}><legend>Datos para pago externo</legend><label>Medio acordado<select value={values.method} onChange={e=>setValues({...values,method:e.target.value as ReceiverSettings['method']})}>{paymentMethods.map(method=><option key={method}>{method}</option>)}</select></label><label>Nombre del titular<input required value={values.holder} onChange={e=>setValues({...values,holder:e.target.value})}/></label><label>Dato de destino<input required value={values.destination} onChange={e=>setValues({...values,destination:e.target.value})}/></label><button>Guardar configuración privada</button></fieldset>{error&&<><p role="alert">{error}</p>{!loaded&&<button type="button" onClick={()=>setRevision(n=>n+1)}>Reintentar consulta</button>}</>}{message&&<p role="status">{message}</p>}<p role="note">QR, acceso de la contraparte, reportes y revisión de pagos aún requieren su contrato de acuerdo aceptado y Storage privado. Esta configuración no confirma un pago.</p></form>}/>;
+}
+
+function AvatarPhoto({user,revision}:{user:string;revision:number}) {
+ const {avatars}=useSession();const [src,setSrc]=useState(''),[failed,setFailed]=useState(false);
+ useEffect(()=>{let active=true,url='';setSrc('');setFailed(false);if(!avatars)return;
+ void avatars.read(user).then(blob=>{if(active&&blob){url=URL.createObjectURL(blob);setSrc(url);}}).catch(()=>{if(active)setFailed(true);});
+ return()=>{active=false;if(url)URL.revokeObjectURL(url);};},[avatars,user,revision]);
+ return src?<img className="w-16 h-16 rounded-full object-cover" src={src} alt="Foto del perfil"/>:<span aria-label={failed?'Foto no disponible':'Perfil sin foto'}>U</span>;
+}

@@ -1,5 +1,5 @@
 export type Destination = { page: 'catalog' } | { page: 'publish' } |
-  { page: 'home' | 'register' | 'verify' | 'recover' | 'reset' | 'profile' | 'own' | 'agreements' | 'notifications' | 'incidents' | 'paymentSettings' | 'sdd' } |
+  { page: 'administration' | 'reservations' | 'administration' | 'home' | 'register' | 'verify' | 'recover' | 'reset' | 'profile' | 'own' | 'agreements' | 'notifications' | 'incidents' | 'paymentSettings' | 'sdd' } |
   { page: 'explore'; kind: 'service' | 'tutoring' } | { page: 'offer'; id: string; action?: 'request' | 'reserve' } |
   { page: 'paymentReport' | 'agreement' | 'editOffer' | 'editProduct' | 'publicProfile'; id: string } | { page: 'publishOffer'; kind: 'service' | 'tutoring' } |
   { page: 'product'; id: string; request?: boolean } | { page: 'requests'; direction?: 'sent' | 'received' } |
@@ -11,7 +11,7 @@ export function destination(value: string): Destination | null {
   if (!value.startsWith('/') || value.startsWith('//') || value.length > 350 || /[\\\r\n#]/.test(value)) return null;
   let url: URL; try { url = new URL(value, 'https://navigation.invalid'); } catch { return null; }
   if (url.origin !== 'https://navigation.invalid') return null;
-  const staticRoutes: Record<string, Destination> = {'/inicio':{page:'home'},'/sdd':{page:'sdd'},'/configuracion-pagos':{page:'paymentSettings'},'/registro':{page:'register'},'/verificar':{page:'verify'},'/recuperar':{page:'recover'},'/perfil':{page:'profile'},'/mis-publicaciones':{page:'own'},'/acuerdos':{page:'agreements'},'/notificaciones':{page:'notifications'},'/incidencias':{page:'incidents'},'/servicios':{page:'explore',kind:'service'},'/tutorias':{page:'explore',kind:'tutoring'},'/publicar-servicio':{page:'publishOffer',kind:'service'},'/publicar-tutoria':{page:'publishOffer',kind:'tutoring'}};
+  const staticRoutes: Record<string, Destination> = {'/reservas':{page:'reservations'},'/administracion':{page:'administration'},'/inicio':{page:'home'},'/sdd':{page:'sdd'},'/configuracion-pagos':{page:'paymentSettings'},'/registro':{page:'register'},'/verificar':{page:'verify'},'/recuperar':{page:'recover'},'/perfil':{page:'profile'},'/mis-publicaciones':{page:'own'},'/acuerdos':{page:'agreements'},'/notificaciones':{page:'notifications'},'/incidencias':{page:'incidents'},'/servicios':{page:'explore',kind:'service'},'/tutorias':{page:'explore',kind:'tutoring'},'/publicar-servicio':{page:'publishOffer',kind:'service'},'/publicar-tutoria':{page:'publishOffer',kind:'tutoring'}};
   if(!url.search && Object.hasOwn(staticRoutes,url.pathname))return staticRoutes[url.pathname]!;
   if ((url.pathname === '/' || url.pathname === '/catalogo') && !url.search) return { page: 'catalog' };
   if (url.pathname === '/publicar' && !url.search) return { page: 'publish' };
@@ -46,6 +46,8 @@ export function parseRoute(hash: string): Route {
 }
 export function routePath(route: Route): string {
   switch (route.page) {
+    case 'reservations': return '/reservas';
+    case 'administration': return '/administracion';
     case 'home': return '/inicio';
     case 'sdd': return '/sdd';
     case 'paymentSettings': return '/configuracion-pagos';
@@ -74,4 +76,4 @@ export function routePath(route: Route): string {
     case 'access': return `/acceso?volver=${encodeURIComponent(routePath(route.returnTo))}`;
   }
 }
-export const isPrivate = (route: Route) => ['paymentReport','paymentSettings','publish', 'requests', 'request','profile','own','agreements','agreement','notifications','incidents','editOffer','editProduct','publishOffer'].includes(route.page);
+export const isPrivate = (route: Route) => ['reservations','administration','paymentReport','paymentSettings','publish', 'requests', 'request','profile','own','agreements','agreement','notifications','incidents','editOffer','editProduct','publishOffer'].includes(route.page);

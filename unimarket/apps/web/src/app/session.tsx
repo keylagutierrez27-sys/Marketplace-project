@@ -1,3 +1,7 @@
+import {createIncidentStorage} from '../infrastructure/incident-storage.js';
+import {createReceiptStorage} from '../infrastructure/receipt-storage.js';
+import {createAvatarStorage} from '../infrastructure/avatar-storage.js';
+import type {AvatarStorage} from '../infrastructure/avatar-storage.js';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createWebAuth } from '../infrastructure/supabase-auth.js';
@@ -15,6 +19,9 @@ interface SessionContext {
   local: LocalMarket | undefined;
   publicAuth: PublicAuth | undefined; recovery: boolean;
   storage: PublicationStorage | undefined;
+  incidentStorage:ReturnType<typeof createIncidentStorage>|undefined;
+  receipts:ReturnType<typeof createReceiptStorage>|undefined;
+  avatars: AvatarStorage | undefined;
   attempt(productId: string): string;
   login(email: string, password: string): Promise<void>; logout(): Promise<void>;
 }
@@ -37,6 +44,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return { auth, api, attempts, ...(mode === 'development' ? { publicAuth: auth as PublicAuth } : {}) };
   });
   const [storage] = useState(() => mode === 'development' ? createPublicationStorage(runtime.auth.token) : undefined);
+  const [incidentStorage]=useState(()=>mode==='development'?createIncidentStorage(runtime.auth.token):undefined);
+  const [receipts]=useState(()=>mode==='development'?createReceiptStorage(runtime.auth.token):undefined);
+  const [avatars]=useState(()=>mode==='development'?createAvatarStorage(runtime.auth.token):undefined);
   useEffect(() => {
     const auth = runtime.publicAuth;
     if (!auth) return;
@@ -89,7 +99,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     if (!key) { key = crypto.randomUUID(); runtime.attempts.set(productId, key); }
     return key;
   }
-  return <Context.Provider value={{ actor, busy, notice, api: runtime.api, mode, local: runtime.local, publicAuth: runtime.publicAuth, storage, recovery, attempt, login, logout }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ actor, busy, notice, api: runtime.api, mode, local: runtime.local, publicAuth: runtime.publicAuth, storage, avatars, receipts, incidentStorage, recovery, attempt, login, logout }}>{children}</Context.Provider>;
 }
 export function useSession() {
   const value = useContext(Context);

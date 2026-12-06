@@ -1,2 +1,3 @@
-// Public contracts will be defined in later authorized tasks. No business API in T02.
-export {};
+export {createAdministration} from './application/administration.js';
+export type {AdministrationRepository} from './application/administration.js';
+export type {AdminCommand,AdminSnapshot} from './application/administration.js';
